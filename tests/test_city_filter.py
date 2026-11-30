@@ -95,6 +95,13 @@ def test_state_marker_is_case_insensitive():
     assert _in_area("Brown County Music Center, 114 E Gould St, Nashville, in")
 
 
+def test_lowercase_state_words_in_venue_prose_are_not_address_markers():
+    # "in", "on", "me" are state codes but also ordinary words.
+    assert _in_area("Farmers Market, on the square")
+    assert _in_area("The Venue, in the park")
+    assert _in_area("The Venue, me")
+
+
 def test_town_in_the_configured_state_is_in_area():
     assert _in_area("Brown County Music Center, 114 E Gould St, Nashville, IN")
 

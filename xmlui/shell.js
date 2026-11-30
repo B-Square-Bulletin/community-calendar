@@ -680,16 +680,19 @@ window._xsLogs = [];
         );
       }
 
+      function eventsHeaders() {
+        return {
+          apikey: window.SUPABASE_KEY,
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+        };
+      }
+
       // At the ceiling, a full last page cannot distinguish "exactly complete"
-      // from "more remain". One probe row settles it; a failed probe warns.
+      // from "more remain". One probe row settles it; a failed probe stays
+      // truncated rather than claiming a complete calendar.
       function hasMoreAfter(city, offset) {
         if (city !== window.cityFilter) return Promise.resolve(false);
-        return fetch(eventsUrl(city, offset, 1), {
-          headers: {
-            apikey: window.SUPABASE_KEY,
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-          },
-        })
+        return fetch(eventsUrl(city, offset, 1), { headers: eventsHeaders() })
           .then(function (res) {
             return res.json();
           })
@@ -711,12 +714,7 @@ window._xsLogs = [];
         var total = 0;
         function next(offset) {
           if (city !== window.cityFilter) return Promise.resolve(null); // stale-city guard (#76)
-          return fetch(eventsUrl(city, offset), {
-            headers: {
-              apikey: window.SUPABASE_KEY,
-              'Cache-Control': 'no-cache, no-store, must-revalidate',
-            },
-          })
+          return fetch(eventsUrl(city, offset), { headers: eventsHeaders() })
             .then(function (res) {
               return res.json();
             })

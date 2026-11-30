@@ -35,12 +35,14 @@
   };
 
   // #247: merge the pages of the event prefetch into one payload. The query is
-  // ordered start_time.asc, so pages concatenate in order; a page boundary that
-  // shifts between requests can repeat a row, and deduplicating by id keeps the
-  // first occurrence so the list neither gaps nor doubles. `truncated` means the
-  // last page came back full, i.e. paging stopped before the Date window ended
-  // (the shell's ceiling). This lives before shell.js because the prefetch runs
-  // at boot, before helpers.js is injected; vitest pins it via load-shipped.
+  // ordered start_time.asc,id.asc, so pages concatenate in order; a page
+  // boundary that shifts between requests can repeat a row, and deduplicating
+  // by id keeps the first occurrence so the list neither gaps nor doubles.
+  // `truncated` means the last page came back full, i.e. paging may have
+  // stopped before the Date window ended. The shell probes one row past its
+  // ceiling and overrides this when the window is exactly full. This lives
+  // before shell.js because the prefetch runs at boot, before helpers.js is
+  // injected; vitest pins it via load-shipped.
   window.mergeEventPages = function (pages, pageSize) {
     var rows = [];
     if (!Array.isArray(pages)) return { rows: rows, truncated: false };
