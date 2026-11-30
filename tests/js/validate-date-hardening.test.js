@@ -306,6 +306,17 @@ describe('invalid-link fallbacks', () => {
       }).to
     ).toEqual('2026-09-10');
   });
+
+  it('an inverted range past the Horizon commits the coerced end date', () => {
+    const w = window.resolveCustomRange('2026-06-05', '2026-06-01', {
+      now: '2026-02-11T12:00:00Z',
+      timeZone: 'America/Indiana/Indianapolis',
+      horizonEnd: '2026-03-01T05:00:00.000Z',
+    });
+    expect(w.empty).toBe(true);
+    expect([w.from, w.to]).toEqual(['2026-06-05', '2026-06-05']);
+    expect(Date.parse(w.start) >= Date.parse(w.end)).toBe(true);
+  });
   it('canonical thismonth key decodes to the month-remainder window', () => {
     expect(
       window.decodeDateParams({ date: 'thismonth' }, { timeZone: 'America/Los_Angeles' }).preset

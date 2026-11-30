@@ -777,16 +777,18 @@ window._xsLogs = [];
             if (city !== window.cityFilter) return false; // stale-city race guard (#76)
             // Main.xmlui renders a visible notice from this flag (#247); the
             // console warning alone let a truncated calendar look complete.
+            var wasTruncated = !!window.eventsTruncated;
             window.eventsTruncated = !!payload.truncated;
             // Hash the payload once: the coalescing decision and the stored
             // lastEmitSig both need the same full-payload eventsSignature.
             var freshSig = window.eventsSignature(rows);
             // issue-82: skip the replacement when this same subscriber already
             // holds identical data — the emit would only trigger a re-render.
-            // An explicit refetch forces the emit because reasons outside the
-            // payload hash (a late exclusion payload) can change the view.
+            // An explicit refetch forces the emit, and a completeness change
+            // must repaint the truncation notice even when the rows are equal.
             if (
               !force &&
+              wasTruncated === window.eventsTruncated &&
               window.shouldSkipFreshEmit(
                 {
                   currentEmit: currentEmit,

@@ -321,6 +321,7 @@
       // Inverted or zero-length range coerces to the single `from` day.
       var next = addDays(fromParts.y, fromParts.mo, fromParts.d, 1);
       endMs = midnightMs(next.y, next.mo, next.d, tz);
+      toParts = fromParts;
     }
 
     // 180-day cap, measured in wall-clock days from `from`.

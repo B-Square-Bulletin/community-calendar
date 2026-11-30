@@ -64,7 +64,12 @@
           var fields = ['excludedSources', 'excludedCategories', 'excludedEvents'];
           for (var i = 0; i < fields.length; i++) {
             var value = v[fields[i]];
-            if (value !== undefined && !Array.isArray(value)) return null;
+            if (value === undefined) continue;
+            if (!Array.isArray(value) || value.some(function (entry) {
+              return typeof entry !== 'string';
+            })) {
+              return null;
+            }
           }
           return {
             excludedSources: v.excludedSources || [],

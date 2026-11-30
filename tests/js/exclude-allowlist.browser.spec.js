@@ -123,3 +123,14 @@ test('an allowlisted malformed payload is ignored instead of breaking ingestion'
   await expect(page.getByText('Shown Event', { exact: true })).toBeVisible({ timeout: 45000 });
   expect(await page.evaluate(() => window.externalExclusions)).toBeNull();
 });
+
+test('an allowlisted payload with non-string entries is ignored', async ({ page }) => {
+  await stubRest(page, [event(1, 'Shown Event', 'Visible Source')]);
+  // An object entry is coerced to a property key during ingestion and throws.
+  await page.route('https://raw.githubusercontent.com/**', (route) =>
+    fulfillJson(route, { excludedEvents: [{ toString: null }] })
+  );
+  await page.goto(bootUrl(ALLOWED_EXCLUDE));
+  await expect(page.getByText('Shown Event', { exact: true })).toBeVisible({ timeout: 45000 });
+  expect(await page.evaluate(() => window.externalExclusions)).toBeNull();
+});
