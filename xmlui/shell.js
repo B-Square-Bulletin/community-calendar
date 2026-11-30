@@ -731,7 +731,7 @@ window._xsLogs = [];
         return fetchPromise;
       }
 
-      function deliverFresh(promise, city) {
+      function deliverFresh(promise, city, force) {
         return promise
           .then(function (payload) {
             if (!payload || !Array.isArray(payload.rows)) return false;
@@ -752,7 +752,10 @@ window._xsLogs = [];
             var freshSig = window.eventsSignature(rows);
             // issue-82: skip the replacement when this same subscriber already
             // holds identical data — the emit would only trigger a re-render.
+            // An explicit refetch forces the emit because reasons outside the
+            // payload hash (a late exclusion payload) can change the view.
             if (
+              !force &&
               window.shouldSkipFreshEmit(
                 {
                   currentEmit: currentEmit,
@@ -837,7 +840,9 @@ window._xsLogs = [];
       window.refetchEvents = function () {
         var city = window.cityFilter;
         if (!city) return;
-        deliverFresh(startFetch(city), city);
+        // Force: a late exclusion payload does not change the REST rows, so
+        // the identical-payload skip would otherwise swallow this emit.
+        deliverFresh(startFetch(city), city, true);
       };
 
       if (window.cityFilter) {

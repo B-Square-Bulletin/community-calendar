@@ -51,6 +51,9 @@ describe('ticket 13 exclude is allowlisted and async', () => {
     expect(awaitedGroup).not.toMatch(/F\.exclusions/);
     expect(shell).toMatch(/exclusionsPromise\.then\(function/);
     expect(shell).toMatch(/window\.refetchEvents\(\)/);
+    // The late payload does not change the REST rows, so the refetch must
+    // force its emit past the identical-payload skip.
+    expect(shell).toMatch(/deliverFresh\(startFetch\(city\),\s*city,\s*true\)/);
   });
 
   it('ships no other page that still carries the synchronous exclude XHR', () => {
