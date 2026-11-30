@@ -30,12 +30,50 @@
         var isLocal = /^(localhost|127(?:\.\d+){3}|0\.0\.0\.0)$/.test(location.hostname) || location.protocol === 'file:';
         var j = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
         var t = function (u) { return fetch(u).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); };
+        // Ticket 13: a shared ?exclude= link may only load from the hosts the
+        // curator workflow publishes to; any other value is ignored without a
+        // request. The fetch is async with an abort timeout so a slow or
+        // failing source cannot freeze boot or hide events on demand — it just
+        // resolves null and the calendar renders unfiltered.
+        var EXCLUDE_HOSTS = ['api.github.com', 'raw.githubusercontent.com'];
+        var EXCLUDE_TIMEOUT_MS = 2000;
+        window.__ccStartExcludeFetch = function () {
+          var raw = new URLSearchParams(location.search).get('exclude');
+          if (!raw) return Promise.resolve(null);
+          var url;
+          try {
+            url = new URL(raw);
+          } catch (e) {
+            return Promise.resolve(null);
+          }
+          if (url.protocol !== 'https:' || EXCLUDE_HOSTS.indexOf(url.hostname) < 0) {
+            return Promise.resolve(null);
+          }
+          var ctrl = new AbortController();
+          var timer = setTimeout(function () { ctrl.abort(); }, EXCLUDE_TIMEOUT_MS);
+          var opts = { signal: ctrl.signal, headers: {} };
+          if (url.hostname === 'api.github.com') {
+            opts.headers.Accept = 'application/vnd.github.v3+json';
+          }
+          return fetch(url.href, opts)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (resp) {
+              if (!resp) return null;
+              if (resp.content && resp.encoding === 'base64') {
+                return JSON.parse(decodeURIComponent(escape(atob(resp.content))));
+              }
+              return resp;
+            })
+            .catch(function () { return null; })
+            .then(function (v) { clearTimeout(timer); return v; });
+        };
         window.__ccBootFetches = {
           localConfig: isLocal ? t('config.local.js' + _ccCacheBust) : Promise.resolve(''),
           config: j('config.json' + _ccCacheBust),
           categories: j('../categories.json' + _ccCacheBust),
           cities: j('../cities.json' + _ccCacheBust),
-          sourcePriority: j('../source_priority.json' + _ccCacheBust)
+          sourcePriority: j('../source_priority.json' + _ccCacheBust),
+          exclusions: window.__ccStartExcludeFetch()
         };
       })();
     </script>

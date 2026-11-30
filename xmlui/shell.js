@@ -56,6 +56,13 @@ window._xsLogs = [];
       categories: j('../categories.json' + bust),
       cities: j('../cities.json' + bust),
       sourcePriority: j('../source_priority.json' + bust),
+      // Ticket 13: the allowlisted, timed exclusion fetch is defined by
+      // index.html (it must start with the rest of the boot group). Pages that
+      // boot without it simply get no external exclusions.
+      exclusions:
+        typeof window.__ccStartExcludeFetch === 'function'
+          ? window.__ccStartExcludeFetch()
+          : Promise.resolve(null),
     };
   }
 
@@ -107,50 +114,59 @@ window._xsLogs = [];
   }
 
   var F = ccFetches();
-  Promise.all([F.localConfig, F.config, F.categories, F.cities, F.sourcePriority]).then(
-    function (r) {
-      var localCfg = r[0],
-        cfg = r[1];
-      // config.local.js applies first, then config.json fills gaps —
-      // same precedence as the old sync path.
-      if (localCfg) {
-        try {
-          new Function(localCfg)();
-        } catch (e) {}
-      }
-      if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
-        var globals = (cfg && cfg.appGlobals) || {};
-        window.SUPABASE_URL = window.SUPABASE_URL || globals.supabaseUrl;
-        window.SUPABASE_KEY = window.SUPABASE_KEY || globals.supabasePublishableKey;
-      }
+  Promise.all([
+    F.localConfig,
+    F.config,
+    F.categories,
+    F.cities,
+    F.sourcePriority,
+    F.exclusions || Promise.resolve(null),
+  ]).then(function (r) {
+    var localCfg = r[0],
+      cfg = r[1];
+    // Ticket 13: exclusions resolve with the rest of the boot group, so the
+    // first render either has them or renders without them — never a late
+    // repaint.
+    window.externalExclusions = r[5] || null;
+    // config.local.js applies first, then config.json fills gaps —
+    // same precedence as the old sync path.
+    if (localCfg) {
       try {
-        performance.mark('cc-config-loaded');
+        new Function(localCfg)();
       } catch (e) {}
-
-      // Per-load cache-buster; the name stays APP_VERSION because Main.xmlui
-      // and the brand-chrome tests key on it.
-      window.APP_VERSION = Date.now();
-
-      window._categories = r[2];
-      window._cities = r[3];
-      window._sourcePriority = r[4];
-      try {
-        performance.mark('cc-static-json-loaded');
-      } catch (e) {}
-
-      bootShell();
-      // Gate injection on DCL so the engine's own DOMContentLoaded
-      // listener is guaranteed dead by the time the bundle evaluates —
-      // our explicit startApp above is then the only boot path.
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-          injectScripts();
-        });
-      } else {
-        injectScripts();
-      }
     }
-  );
+    if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
+      var globals = (cfg && cfg.appGlobals) || {};
+      window.SUPABASE_URL = window.SUPABASE_URL || globals.supabaseUrl;
+      window.SUPABASE_KEY = window.SUPABASE_KEY || globals.supabasePublishableKey;
+    }
+    try {
+      performance.mark('cc-config-loaded');
+    } catch (e) {}
+
+    // Per-load cache-buster; the name stays APP_VERSION because Main.xmlui
+    // and the brand-chrome tests key on it.
+    window.APP_VERSION = Date.now();
+
+    window._categories = r[2];
+    window._cities = r[3];
+    window._sourcePriority = r[4];
+    try {
+      performance.mark('cc-static-json-loaded');
+    } catch (e) {}
+
+    bootShell();
+    // Gate injection on DCL so the engine's own DOMContentLoaded
+    // listener is guaranteed dead by the time the bundle evaluates —
+    // our explicit startApp above is then the only boot path.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        injectScripts();
+      });
+    } else {
+      injectScripts();
+    }
+  });
 
   function bootShell() {
     // Host-based theme selection from first paint: the engine reads the
@@ -184,26 +200,8 @@ window._xsLogs = [];
       } catch (e) {}
     }
 
-    window.externalExclusions = null;
-    var excludeUrl = params.get('exclude');
-    if (excludeUrl) {
-      try {
-        var exhr = new XMLHttpRequest();
-        exhr.open('GET', excludeUrl, false);
-        if (excludeUrl.indexOf('api.github.com') !== -1) {
-          exhr.setRequestHeader('Accept', 'application/vnd.github.v3+json');
-        }
-        exhr.send();
-        if (exhr.status === 200) {
-          var resp = JSON.parse(exhr.responseText);
-          if (resp.content && resp.encoding === 'base64') {
-            window.externalExclusions = JSON.parse(decodeURIComponent(escape(atob(resp.content))));
-          } else {
-            window.externalExclusions = resp;
-          }
-        }
-      } catch (e) {}
-    }
+    // External exclusions were resolved with the boot group (ticket 13);
+    // window.externalExclusions is already set or null here.
 
     window.hasLayoutModeParam = params.has('mode');
     window.layoutMode = params.get('mode') || 'list';
