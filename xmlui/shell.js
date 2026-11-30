@@ -544,6 +544,7 @@ window._xsLogs = [];
     // window.subscribeEvents; window.refetchEvents replaces events.refetch().
     (function () {
       var STORE = 'payloads';
+      window.eventsTruncated = false;
       function idbOpen() {
         return new Promise(function (resolve, reject) {
           var req = indexedDB.open('cc-events-cache', 1);
@@ -642,16 +643,22 @@ window._xsLogs = [];
         window.__ccEmitSig = (sig == null ? 'null' : sig) + '#' + emitSeq;
       }
 
-      // #247: the event prefetch's REST row cap.
-      var EVENTS_FETCH_LIMIT = 6000;
+      // #247: the prefetch pages through the Date window instead of stopping
+      // at one row cap. EVENTS_PAGE_SIZE is the request size; the ceiling is a
+      // browser-safety limit, not the normal path — reaching it means the
+      // calendar is genuinely too large and the UI shows a truncation notice.
+      var EVENTS_PAGE_SIZE = 6000;
+      var EVENTS_FETCH_CEILING = 30000;
 
-      function eventsUrl(city) {
+      function eventsUrl(city, offset) {
         return (
           window.SUPABASE_URL +
           '/rest/v1/deduplicated_events' +
           '?select=id,title,start_time,end_time,url,location,description,source,source_names,transcript,source_urls,category,image_url,all_day,merged_ids,duplicate_group,city' +
           '&order=start_time.asc&limit=' +
-          EVENTS_FETCH_LIMIT +
+          EVENTS_PAGE_SIZE +
+          '&offset=' +
+          offset +
           '&start_time=gte.' +
           window.fromDate +
           '&start_time=lte.' +
@@ -661,54 +668,73 @@ window._xsLogs = [];
         );
       }
 
+      // Fetch successive start_time.asc pages and merge them (#247). Paging
+      // stops when a short page proves the window is exhausted, when the
+      // safety ceiling is reached, or when the user switches city — the
+      // stale-city guard also guarantees a payload never mixes two cities.
+      // Resolves to {rows, truncated} or null when abandoned.
+      function fetchEventPages(city) {
+        var pages = [];
+        var total = 0;
+        function next(offset) {
+          if (city !== window.cityFilter) return Promise.resolve(null); // stale-city guard (#76)
+          return fetch(eventsUrl(city, offset), {
+            headers: {
+              apikey: window.SUPABASE_KEY,
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+            },
+          })
+            .then(function (res) {
+              return res.json();
+            })
+            .then(function (rows) {
+              if (!Array.isArray(rows)) return null;
+              pages.push(rows);
+              total += rows.length;
+              if (rows.length < EVENTS_PAGE_SIZE || total >= EVENTS_FETCH_CEILING) {
+                return window.mergeEventPages(pages, EVENTS_PAGE_SIZE);
+              }
+              return next(offset + EVENTS_PAGE_SIZE);
+            });
+        }
+        return next(0).then(function (merged) {
+          if (!merged) return null;
+          // True network completion, independent of any subscriber —
+          // cc-events-emit-fresh records delivery, which collapses to
+          // subscription time when the response wins that race.
+          try {
+            performance.mark('cc-events-fetch-resolved');
+          } catch (e) {}
+          return merged;
+        });
+      }
+
       function startFetch(city) {
         fetchCity = city;
         fetchResolvedCity = null;
-        fetchPromise = fetch(eventsUrl(city), {
-          headers: {
-            apikey: window.SUPABASE_KEY,
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-          },
-        })
-          .then(function (res) {
-            return res.json();
-          })
-          .then(function (rows) {
-            if (Array.isArray(rows)) {
-              fetchResolvedCity = city;
-              // Ordered start_time.asc: a capped page is the earliest rows
-              // only, so the far months would render silently empty (#247).
-              // shortcut: exactly 6000 events warns falsely, upgrade if a
-              // real city hits that boundary.
-              if (rows.length >= EVENTS_FETCH_LIMIT) {
-                console.warn(
-                  'Events fetch hit the ' +
-                    EVENTS_FETCH_LIMIT +
-                    '-row cap for ' +
-                    city +
-                    '; events later in the window are missing'
-                );
-              }
-              // True network completion, independent of any subscriber —
-              // cc-events-emit-fresh records delivery, which collapses to
-              // subscription time when the response wins that race.
-              try {
-                performance.mark('cc-events-fetch-resolved');
-              } catch (e) {}
-            }
-            return rows;
-          });
+        fetchPromise = fetchEventPages(city).then(function (merged) {
+          if (merged) fetchResolvedCity = city;
+          return merged;
+        });
         return fetchPromise;
       }
 
       function deliverFresh(promise, city) {
         return promise
-          .then(function (rows) {
-            if (!Array.isArray(rows)) return false;
+          .then(function (payload) {
+            if (!payload || !Array.isArray(payload.rows)) return false;
+            var rows = payload.rows;
             // rows are genuinely `city`'s rows — cache them even if the user has
             // switched away, but only emit if this city is still current.
-            idbSet('events:' + city, { at: Date.now(), rows: rows }).catch(function () {});
+            idbSet('events:' + city, {
+              at: Date.now(),
+              rows: rows,
+              truncated: !!payload.truncated,
+            }).catch(function () {});
             if (city !== window.cityFilter) return false; // stale-city race guard (#76)
+            // Main.xmlui renders a visible notice from this flag (#247); the
+            // console warning alone let a truncated calendar look complete.
+            window.eventsTruncated = !!payload.truncated;
             // Hash the payload once: the coalescing decision and the stored
             // lastEmitSig both need the same full-payload eventsSignature.
             var freshSig = window.eventsSignature(rows);
@@ -747,7 +773,12 @@ window._xsLogs = [];
       function startCacheRead(city) {
         cachedCity = city;
         cachedPromise = idbGet('events:' + city)
-          .then(unwrapCachedRows)
+          .then(function (val) {
+            return {
+              rows: unwrapCachedRows(val),
+              truncated: !!(val && val.truncated),
+            };
+          })
           .catch(function () {
             return null;
           });
@@ -764,7 +795,7 @@ window._xsLogs = [];
         // and the emit fires immediately.
         var c = cachedPromise && cachedCity === city ? cachedPromise : startCacheRead(city);
         c.then(function (cached) {
-          if (Array.isArray(cached) && !gotFresh) {
+          if (cached && Array.isArray(cached.rows) && !gotFresh) {
             if (city !== window.cityFilter) return; // stale-city guard (#76)
             // issue-82: when the network fetch has already resolved, the
             // fresh emit is imminent — a cached paint would only add a
@@ -776,9 +807,10 @@ window._xsLogs = [];
             performance.mark('cc-events-emit-cached');
             lastEmitFn = emit;
             lastEmitCity = city;
-            lastEmitSig = window.eventsSignature(cached);
+            lastEmitSig = window.eventsSignature(cached.rows);
+            window.eventsTruncated = !!cached.truncated;
             publishEmitSig(lastEmitSig);
-            emit(cached);
+            emit(cached.rows);
           }
         });
         var p = fetchPromise && fetchCity === city ? fetchPromise : startFetch(city);

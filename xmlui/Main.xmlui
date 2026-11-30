@@ -367,6 +367,11 @@
       />
     </HStack>
     <Text when="{dateTruncationLabel}" fontSize="$fontSize-sm" color="$color-text-secondary" value="{dateTruncationLabel}" />
+    <!-- #247: the event prefetch pages until the Date window ends or a
+         browser-safety ceiling is reached. The ceiling is not the normal
+         path; when it is hit, say so here instead of only warning in the
+         console, otherwise the far end of the calendar looks complete. -->
+    <Text when="{!!events.value && window.eventsTruncated}" fontSize="$fontSize-sm" color="$color-danger-500" value="Calendar truncated: not all events could be loaded, so some may be missing." />
     <!-- Empty window (#108): an explicit message plus a one-tap reset to
          Next 7 days. The guard reads the full filtered list (date + search
          + category), not the paged slice, so a stale displayStartIndex on a
