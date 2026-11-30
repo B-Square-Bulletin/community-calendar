@@ -32,7 +32,7 @@ import html as html_mod
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, ClassVar
 
 from .base import BaseScraper
@@ -41,7 +41,7 @@ from .jsonld import (
     extract_jsonld_blocks,
     parse_location,
 )
-from .timeutil import assume_utc
+from .timeutil import in_source_zone, past_in_source_zone
 
 logger = logging.getLogger(__name__)
 
@@ -105,29 +105,30 @@ class DiceVenueScraper(BaseScraper):
             self.logger.debug(f"No JSON-LD events on {dice_url}")
             return None
 
-        item = events[0]
+        return self._parse_event(events[0], dice_url)
+
+    def _parse_event(self, item: dict[str, Any], dice_url: str) -> dict[str, Any] | None:
+        """Parse one DICE MusicEvent JSON-LD dict."""
         title = html_mod.unescape(item.get("name", "Untitled"))
         start_str = item.get("startDate", "")
         if not start_str:
             return None
 
         try:
-            dtstart = datetime.fromisoformat(start_str)
+            dtstart = in_source_zone(datetime.fromisoformat(start_str), self.timezone)
         except ValueError:
             self.logger.debug(f"Bad startDate {start_str!r} on {dice_url}")
             return None
 
         # Skip past events
-        now = datetime.now(UTC)
-        start_aware = assume_utc(dtstart)
-        if start_aware < now:
+        if past_in_source_zone(start_str, dtstart, self.timezone):
             return None
 
         dtend = None
         end_str = item.get("endDate", "")
         if end_str:
             with contextlib.suppress(ValueError):
-                dtend = datetime.fromisoformat(end_str)
+                dtend = in_source_zone(datetime.fromisoformat(end_str), self.timezone)
 
         location = parse_location(item.get("location"), self.default_location)
 

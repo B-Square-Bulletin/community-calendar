@@ -137,17 +137,27 @@ class BaseScraper(ABC):
         event.add("summary", title)
         # Convert to target timezone then strip tzinfo, setting TZID explicitly
         # as a string to avoid icalendar serializing ZoneInfo objects
-        if hasattr(dtstart, "tzinfo") and dtstart.tzinfo is not None:
+        dtend = data.get("dtend")
+        if getattr(dtstart, "tzinfo", None) or getattr(dtend, "tzinfo", None):
             target_tz = ZoneInfo(self.timezone)
-            dtstart = dtstart.astimezone(target_tz)
-            dtend = data.get("dtend") or dtstart
-            dtend = dtend.astimezone(target_tz)
+
+            def _as_target(value):
+                # A naive side of a mixed pair is the source's wall clock, not
+                # the machine's local zone.
+                if value.tzinfo is None:
+                    return value.replace(tzinfo=target_tz)
+                return value.astimezone(target_tz)
+
+            dtstart = _as_target(dtstart)
+            dtend = _as_target(dtend or dtstart)
+            if dtend < dtstart:
+                dtend = dtstart
             tz_params = {"TZID": self.timezone}
             event.add("dtstart", dtstart.replace(tzinfo=None), parameters=tz_params)
             event.add("dtend", dtend.replace(tzinfo=None), parameters=tz_params)
         else:
             event.add("dtstart", dtstart)
-            event.add("dtend", data.get("dtend") or dtstart)
+            event.add("dtend", dtend or dtstart)
 
         url = data.get("url") or self.default_url
         if url:

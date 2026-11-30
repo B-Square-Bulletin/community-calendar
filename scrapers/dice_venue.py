@@ -42,14 +42,14 @@ import contextlib
 import json
 import logging
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from lib.base import BaseScraper
-from lib.timeutil import assume_utc
+from lib.timeutil import in_source_zone, past_in_source_zone
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -129,21 +129,20 @@ class DiceApiScraper(BaseScraper):
             return None
 
         try:
-            dtstart = datetime.fromisoformat(start_str)
+            dtstart = in_source_zone(datetime.fromisoformat(start_str), self.timezone)
         except ValueError:
             self.logger.debug(f"Bad date {start_str!r} for {title}")
             return None
-        dtstart = assume_utc(dtstart)
 
         # Skip past events
-        if dtstart < datetime.now(UTC):
+        if past_in_source_zone(start_str, dtstart, self.timezone):
             return None
 
         dtend = None
         end_str = item.get("date_end") or ""
         if end_str:
             with contextlib.suppress(ValueError):
-                dtend = assume_utc(datetime.fromisoformat(end_str))
+                dtend = in_source_zone(datetime.fromisoformat(end_str), self.timezone)
 
         # Location: "<venue name>, <full address>"
         venue_name = item.get("venue") or ""
