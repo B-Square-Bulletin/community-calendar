@@ -2902,6 +2902,32 @@ if (typeof window !== 'undefined') {
   window.toBigCalendarEvents = toBigCalendarEvents;
 
   // --- Dashboard helpers ---
+  // A tile's category/search are server-side predicates over the whole Date
+  // window; filtering the first page of unfiltered rows hid rare categories
+  // and later terms. Appended to the tile's deduplicated_events request.
+  // filterTileEvents below stays as a guard on the returned rows.
+  window.tileFilterParams = function (category, search) {
+    var params = '';
+    if (category) {
+      params += '&category=eq.' + encodeURIComponent(category);
+    }
+    var term = search && String(search).trim();
+    if (term) {
+      params +=
+        '&or=' +
+        encodeURIComponent(
+          '(title.ilike.*' +
+            term +
+            '*,description.ilike.*' +
+            term +
+            '*,location.ilike.*' +
+            term +
+            '*)'
+        );
+    }
+    return params;
+  };
+
   window.filterTileEvents = function (events, category, search) {
     if (!events || !Array.isArray(events)) return [];
     var result = events;
