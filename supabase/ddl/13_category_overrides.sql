@@ -6,6 +6,12 @@
 -- trigger on events re-asserts the override on every category write, so
 -- the nightly load-events upsert cannot clobber a curator correction.
 --
+-- Admin-only since 20261201000000_admin_only_category_overrides.sql (ADR 0025):
+-- INSERT, UPDATE and DELETE require an admin (auth.uid() in admin_users).
+-- An override relabels the shared calendar and the table is the classifier's
+-- few-shot corpus, so the pencil icon is a convenience, not the gate. SELECT
+-- stays public: the classifier reads this table with the publishable key.
+--
 -- Protected since 20260722210000_guard_delete_stale_events.sql:
 -- delete_stale_events refuses a deletion that would remove more than 50%
 -- of a city's events when driven by a source_uid list smaller than the
@@ -38,8 +44,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS category_overrides_source_uid_key
 ALTER TABLE category_overrides ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Anyone can read overrides" ON category_overrides FOR SELECT USING (true);
-CREATE POLICY "Auth users can insert overrides" ON category_overrides FOR INSERT WITH CHECK (auth.uid() = curator_id);
-CREATE POLICY "Auth users can update own overrides" ON category_overrides FOR UPDATE USING (auth.uid() = curator_id);
+CREATE POLICY "Admin users can insert overrides" ON category_overrides FOR INSERT WITH CHECK (auth.uid() IN (SELECT user_id FROM admin_users));
+CREATE POLICY "Admin users can update overrides" ON category_overrides FOR UPDATE USING (auth.uid() IN (SELECT user_id FROM admin_users));
+CREATE POLICY "Admin users can delete overrides" ON category_overrides FOR DELETE USING (auth.uid() IN (SELECT user_id FROM admin_users));
 
 -- Trigger (on category_overrides): backfill source_uid, original_category,
 -- and the event_title/location/city snapshot from events, and propagate the
