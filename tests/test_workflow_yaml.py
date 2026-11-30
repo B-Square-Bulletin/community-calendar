@@ -16,12 +16,17 @@ covers that in CI. The glob covers a new workflow with no edit here.
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from scripts.build_summary import STEP_LABELS  # noqa: E402
+
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
 WORKFLOWS = sorted(WORKFLOW_DIR.glob("*.yml")) + sorted(WORKFLOW_DIR.glob("*.yaml"))
 
@@ -171,6 +176,21 @@ def test_build_summary_runs_last_from_the_stashed_slices():
     report = next(s for s in steps if s.get("name") == "Generate feed health report")
     assert 'cp -r report "$RUNNER_TEMP/build-summary"' in report.get("run", ""), (
         "The slices must be stashed before the archive step's git clean -fd."
+    )
+
+
+def test_summary_labels_and_workflow_step_ids_match():
+    """Every labelled phase exists, every workflow id is labelled, and ids are unique."""
+    path = WORKFLOW_DIR / "generate-calendar.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    steps = doc["jobs"]["generate-calendar"]["steps"]
+    ids = [s.get("id") for s in steps if s.get("id")]
+    assert len(ids) == len(set(ids)), f"duplicate step ids: {sorted(ids)}"
+    known = set(STEP_LABELS)
+    assert set(ids) == known, (
+        "summary labels and workflow step ids disagree.\n"
+        f"labelled but absent: {sorted(known - set(ids))}\n"
+        f"present but unlabelled: {sorted(set(ids) - known)}"
     )
 
 

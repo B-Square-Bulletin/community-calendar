@@ -24,6 +24,10 @@ DEFAULT_REPORT_DIR = SCRIPT_DIR.parent / "report"
 # report.py owns this marker; the absence age is read back off it.
 NO_CALENDAR_ERROR = "no calendar produced"
 
+SCRAPERS_SKIPPED_NOTE = (
+    "Scrapers were skipped (`regenerate_only`), so scraper sources are not judged this build."
+)
+
 # Kinds with recency semantics belong in "Needs attention"; the rest are the
 # chronic state of the source and stay collapsed under "Ongoing".
 ATTENTION_KINDS = {"new_error", "newly_silent", "drop"}
@@ -133,6 +137,11 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", (text or "").lower())
 
 
+def title_message(title: str) -> str:
+    """The text after the "<source>: " prefix report.py puts on problem titles."""
+    return title.split(":", 1)[1].strip() if ":" in title else ""
+
+
 def resolve_feed(slice_: dict, problem: dict):
     """Match a feedless problem (ongoing errors) back to its source stem.
 
@@ -141,12 +150,15 @@ def resolve_feed(slice_: dict, problem: dict):
     """
     if problem.get("feed"):
         return problem["feed"]
-    title = problem.get("title") or ""
-    name = title.split(":", 1)[1].strip() if ":" in title else ""
+    name = title_message(problem.get("title") or "")
     if not name:
         return None
     norm = _norm(name)
     return next((stem for stem in slice_feeds(slice_) if _norm(stem) == norm), None)
+
+
+def group_sort_key(group: dict):
+    return (group["severity"], str(group["feed"] or group["title"]))
 
 
 def group_problems(slice_: dict) -> list[dict]:
@@ -168,7 +180,14 @@ def group_problems(slice_: dict) -> list[dict]:
         kind = problem.get("kind")
         group["kinds"].add(kind)
         group["severity"] = min(group["severity"], problem.get("severity") or 9)
-        group["details"].setdefault(kind, problem.get("detail") or "")
+
+        detail = problem.get("detail") or ""
+        if kind == "drop":
+            # report.py keeps the anomaly message in the title; its detail is
+            # only the date, which the Since column already shows.
+            title = problem.get("title") or ""
+            detail = title.split(": ", 1)[1] if ": " in title else detail
+        group["details"].setdefault(kind, detail)
 
         since = None
         if kind == "no_calendar" and feed:
@@ -193,7 +212,7 @@ def group_problems(slice_: dict) -> list[dict]:
         if not group["attention"] and group["feed"] and "no_calendar" in group["kinds"]:
             group["attention"] = absence_is_new(slice_, group["feed"])
 
-    return sorted(groups.values(), key=lambda g: (g["severity"], str(g["feed"] or g["title"])))
+    return sorted(groups.values(), key=group_sort_key)
 
 
 def problem_row(city: str, group: dict, multi_city: bool) -> str:
@@ -320,26 +339,20 @@ def render(
             "",
         ]
         if scrapers_skipped:
-            lines += [
-                "Scrapers were skipped (`regenerate_only`), so scraper sources are not judged this build.",
-                "",
-            ]
+            lines += [SCRAPERS_SKIPPED_NOTE, ""]
         lines += phase_section(steps)
         return "\n".join(lines)
 
     multi_city = len(slices) + len(missing) > 1
     grouped = {city: group_problems(slice_) for city, slice_ in slices.items()}
 
-    def sort_key(item):
-        return (item[1]["severity"], str(item[1]["feed"] or item[1]["title"]))
-
     attention = sorted(
         [(city, g) for city in slices for g in grouped[city] if g["attention"]],
-        key=sort_key,
+        key=lambda item: group_sort_key(item[1]),
     )
     ongoing = sorted(
         [(city, g) for city in slices for g in grouped[city] if not g["attention"]],
-        key=sort_key,
+        key=lambda item: group_sort_key(item[1]),
     )
 
     totals = {
@@ -376,10 +389,7 @@ def render(
         lines += [f"**Watching:** {watching} quiet {noun} (no action).", ""]
 
     if scrapers_skipped:
-        lines += [
-            "Scrapers were skipped (`regenerate_only`), so scraper sources are not judged this build.",
-            "",
-        ]
+        lines += [SCRAPERS_SKIPPED_NOTE, ""]
 
     if attention:
         lines += [f"### Needs attention ({len(attention)} new or recent)", ""]
@@ -439,20 +449,31 @@ def main() -> int:
         steps = json.loads(args.steps_json) if args.steps_json else {}
     except ValueError:
         steps = {}
-    slices, missing = load_slices(Path(args.report_dir), cities)
 
-    duration = None
-    if args.started_epoch:
-        now = args.now_epoch if args.now_epoch is not None else int(time.time())
-        duration = fmt_duration(now - args.started_epoch)
+    text = "> ⚠️ The build summary failed to render; see the step log.\n"
+    try:
+        slices, missing = load_slices(Path(args.report_dir), cities)
 
-    text = render(slices, missing, steps, args.scrapers_skipped, duration)
+        duration = None
+        if args.started_epoch:
+            now = args.now_epoch if args.now_epoch is not None else int(time.time())
+            duration = fmt_duration(now - args.started_epoch)
 
-    if args.summary_file:
-        with Path(args.summary_file).open("a", encoding="utf-8") as handle:
-            handle.write(text)
-    else:
-        print(text)
+        text = render(slices, missing, steps, args.scrapers_skipped, duration)
+    except Exception:
+        traceback.print_exc()
+        text = "> ⚠️ The build summary failed to render; see the step log.\n"
+        if isinstance(steps, dict):
+            text += "\n" + "\n".join(phase_section(steps))
+
+    try:
+        if args.summary_file:
+            with Path(args.summary_file).open("a", encoding="utf-8") as handle:
+                handle.write(text)
+        else:
+            print(text)
+    except OSError:
+        traceback.print_exc()
     return 0
 
 

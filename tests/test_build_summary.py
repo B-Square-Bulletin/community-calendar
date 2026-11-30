@@ -310,6 +310,38 @@ def test_newly_silent_uses_the_silence_date(tmp_path):
     assert "was 9 events on 2026-11-15" in row
 
 
+def test_drop_row_keeps_the_anomaly_message(tmp_path):
+    problems = [
+        {
+            "severity": 2,
+            "kind": "drop",
+            "title": "slow: Events dropped 60% (10 → 4)",
+            "detail": "2026-11-25",
+            "feed": "slow",
+        }
+    ]
+    report_dir = _write_slice(tmp_path, "bloomington", _slice(problems=problems))
+
+    _, text = _run(tmp_path, report_dir)
+
+    row = next(line for line in text.splitlines() if "`slow`" in line)
+    assert "Events dropped 60% (10 → 4)" in row
+    assert row.count("2026-11-25") == 1
+
+
+def test_corrupt_slice_still_writes_a_note_and_the_phases(tmp_path):
+    (tmp_path / "report" / "bloomington").mkdir(parents=True)
+    (tmp_path / "report" / "bloomington" / "report.json").write_text("[1, 2]", encoding="utf-8")
+    steps = _steps(upload="failure")
+    steps["upload"]["conclusion"] = "failure"
+
+    result, text = _run(tmp_path, tmp_path / "report", steps=steps)
+
+    assert result.returncode == 0, result.stderr
+    assert "The build summary failed to render" in text
+    assert "| Upload events to Supabase | ❌ failure |" in text
+
+
 def test_partial_missing_slice_is_named(tmp_path):
     report_dir = _write_slice(tmp_path, "bloomington", _slice())
 
