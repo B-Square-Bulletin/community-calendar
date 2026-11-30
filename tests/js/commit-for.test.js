@@ -30,6 +30,7 @@ describe('commitFor', () => {
       end: '2026-02-12T08:00:00.000Z',
       customOpen: false,
       truncationLabel: null,
+      emptyLabel: null,
       urlParams: { date: 'today', from: null, to: null },
       rewritten: false,
     });
@@ -53,7 +54,35 @@ describe('commitFor', () => {
       end: '2026-02-15T08:00:00.000Z',
       customOpen: true,
       truncationLabel: null,
+      emptyLabel: null,
       urlParams: { date: null, from: '2026-02-12', to: '2026-02-14' },
+      rewritten: false,
+    });
+  });
+
+  it('an explicit empty Custom window carries the no-events-through label instead', () => {
+    expect(
+      global.window.commitFor(
+        windowRange({
+          preset: 'custom',
+          from: '2026-06-01',
+          to: '2026-06-05',
+          start: '2026-06-01T07:00:00.000Z',
+          end: '2026-06-01T07:00:00.000Z',
+          truncated: true,
+          empty: true,
+          horizonEnd: '2026-03-01T08:00:00.000Z',
+        }),
+        PST
+      )
+    ).toEqual({
+      preset: 'custom',
+      start: '2026-06-01T07:00:00.000Z',
+      end: '2026-06-01T07:00:00.000Z',
+      customOpen: true,
+      truncationLabel: null,
+      emptyLabel: 'No events through 2026-02-28.',
+      urlParams: { date: null, from: '2026-06-01', to: '2026-06-05' },
       rewritten: false,
     });
   });
@@ -97,6 +126,7 @@ describe('commitFor', () => {
       end: null,
       customOpen: false,
       truncationLabel: null,
+      emptyLabel: null,
       urlParams: { date: null, from: null, to: null },
       rewritten: false,
     });

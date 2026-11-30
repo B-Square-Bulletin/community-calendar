@@ -19,6 +19,7 @@
   var.dateWindowStart="{window.initialDateStart || null}"
   var.dateWindowEnd="{window.initialDateEnd || null}"
   var.dateTruncationLabel="{window.initialDateTruncationLabel || null}"
+  var.dateEmptyLabel="{window.initialDateEmptyLabel || null}"
   var.customOpen="{window.initialDatePreset === 'custom'}">
 
   <!-- DataSources -->
@@ -376,7 +377,7 @@
          the tab-strip heading with no scroll instead of firing
          scroll-to-top. -->
     <VStack when="{!!events.value && viewMode === 'all' && !window.filterEvents(dateFilteredEvents, filterTerm, categoryFilter).length}" gap="$space-2" width="100%" padding="$space-3" horizontalAlignment="center">
-      <Text value="{'No events ' + window.dateWindowLabel(datePreset) + '.'}" />
+      <Text value="{dateEmptyLabel ? dateEmptyLabel : 'No events ' + window.dateWindowLabel(datePreset) + '.'}" />
       <Button tabindex="0" variant="outlined" onClick="commitDatePreset('next7', {scroll: false}); window.focusDateTabHeading()">Show next 7 days</Button>
     </VStack>
     </VStack>

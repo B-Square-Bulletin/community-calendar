@@ -81,6 +81,75 @@ describe('custom window', () => {
     const w = window.dateWindowForCustom('2026-02-12', '2026-05-12');
     expect([w.end, w.truncated]).toEqual(['2026-03-01T08:00:00.000Z', true]);
   });
+  it('custom range entirely past the horizon resolves to an explicit empty window', () => {
+    const w = window.dateWindowForCustom('2026-06-01', '2026-06-05');
+    expect([w.start, w.end, w.from, w.to, w.empty, w.truncated]).toEqual([
+      '2026-06-01T07:00:00.000Z',
+      '2026-06-01T07:00:00.000Z',
+      '2026-06-01',
+      '2026-06-05',
+      true,
+      true,
+    ]);
+  });
+  it('custom range starting exactly at the horizon resolves empty', () => {
+    const w = window.dateWindowForCustom('2026-03-01', '2026-03-02');
+    expect([w.start, w.end, w.empty]).toEqual([
+      '2026-03-01T08:00:00.000Z',
+      '2026-03-01T08:00:00.000Z',
+      true,
+    ]);
+  });
+  it('past-horizon empty range keeps a valid from/to pair that reloads empty', () => {
+    const w = window.dateWindowForCustom('2026-06-01', '2026-06-05');
+    const urlParams = window.commitFor(w, 'America/Los_Angeles').urlParams;
+    const decoded = window.decodeDateParams(urlParams, {
+      timeZone: 'America/Los_Angeles',
+      horizonEnd: '2026-03-01T08:00:00.000Z',
+    });
+    expect([
+      urlParams,
+      decoded.preset,
+      decoded.start,
+      decoded.end,
+      decoded.empty,
+      decoded.from,
+      decoded.to,
+    ]).toEqual([
+      { date: null, from: '2026-06-01', to: '2026-06-05' },
+      'custom',
+      '2026-06-01T07:00:00.000Z',
+      '2026-06-01T07:00:00.000Z',
+      true,
+      '2026-06-01',
+      '2026-06-05',
+    ]);
+  });
+  it('past-horizon empty range carries the no-events-through label, not the truncation label', () => {
+    const commit = window.commitFor(
+      window.dateWindowForCustom('2026-06-01', '2026-06-05'),
+      'America/Los_Angeles'
+    );
+    expect([commit.emptyLabel, commit.truncationLabel, commit.preset]).toEqual([
+      'No events through 2026-02-28.',
+      null,
+      'custom',
+    ]);
+  });
+  it('past-horizon empty range filters to zero rows', () => {
+    const w = window.dateWindowForCustom('2026-06-01', '2026-06-05');
+    const list = [{ id: 1, start_time: '2026-02-12T10:00:00.000Z' }];
+    expect(window.filterByDateWindow(list, w)).toEqual([]);
+  });
+  it('single-day range still yields that day', () => {
+    const w = window.dateWindowForCustom('2026-02-14', '2026-02-14');
+    expect([w.start, w.end, w.to, w.empty]).toEqual([
+      '2026-02-14T08:00:00.000Z',
+      '2026-02-15T08:00:00.000Z',
+      '2026-02-14',
+      false,
+    ]);
+  });
 });
 
 describe('picker seams', () => {

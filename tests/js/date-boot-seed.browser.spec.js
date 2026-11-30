@@ -35,3 +35,42 @@ test('boot: clamped Custom start rewrites the URL to stable dates', async ({ pag
   await expect(page).toHaveURL(/from=\d{4}-\d{2}-\d{2}/);
   await expect(page).toHaveURL(/to=\d{4}-\d{2}-\d{2}/);
 });
+
+test('boot: a range past the Horizon shows the empty label and keeps from/to', async ({ page }) => {
+  // The shell prefetch Horizon is ~90 days out, so a 2099 range is always past
+  // it. The label names the Horizon day, which drifts with the calendar, so the
+  // shape is pinned instead. One in-window event proves the list really empties.
+  const nearby = {
+    id: 1,
+    title: 'Nearby Event',
+    start_time: new Date(Date.now() + 86400000).toISOString(),
+    end_time: new Date(Date.now() + 90000000).toISOString(),
+    category: 'Music / Concerts',
+    source: 'Test Source',
+    city: 'bloomington',
+  };
+  await page.route('**/rest/v1/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: route.request().url().includes('/deduplicated_events')
+        ? JSON.stringify([nearby])
+        : '[]',
+    })
+  );
+  await page.route('**/auth/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  );
+  await page.goto('/xmlui/index.html?city=bloomington&from=2099-01-01&to=2099-01-05');
+
+  await expect(page.getByText(/^No events through \d{4}-\d{2}-\d{2}\.$/)).toBeVisible({
+    timeout: 45000,
+  });
+  await expect(page.getByText('Nearby Event', { exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Custom' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(page).toHaveURL(/from=2099-01-01/);
+  await expect(page).toHaveURL(/to=2099-01-05/);
+});

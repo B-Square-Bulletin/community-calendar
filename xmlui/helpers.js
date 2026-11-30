@@ -276,7 +276,9 @@ window.customDisabledDates = function () {
 // commit ignores it, so nothing filters mid-drag or per tick). End-before-start
 // coerces to a single day, over-long ranges cap at 180 days, past starts
 // clamp to today, and ends past the prefetch horizon truncate with the
-// truncation label. Takes the window shape {from, to} (prio-90 Data Clumps
+// truncation label. A start at/past the horizon resolves to an explicit empty
+// window (start >= end, `empty`) that keeps the requested from/to and carries
+// the no-events label. Takes the window shape {from, to} (prio-90 Data Clumps
 // fix); the legacy positional (from, to) pair still works so existing
 // harnesses stay green.
 window.dateWindowForCustom = function (rangeOrFrom, to) {
@@ -302,6 +304,8 @@ window.dateWindowForCustom = function (rangeOrFrom, to) {
       from: windowRange.from,
       to: windowRange.to,
       truncated: !!windowRange.truncated,
+      empty: !!windowRange.empty,
+      horizonEnd: windowRange.horizonEnd || null,
       clamped: !!windowRange.clamped,
     };
   } catch (e) {
@@ -399,7 +403,11 @@ function filterByDateWindow(events, windowOrStartISO, endISOOrOpts, maybeOpts) {
   if (startISO == null || endISO == null) return events;
   var fromMs = new Date(startISO).getTime();
   var toMs = new Date(endISO).getTime();
-  if (!isFinite(fromMs) || !isFinite(toMs) || !(toMs > fromMs)) return events;
+  if (!isFinite(fromMs) || !isFinite(toMs)) return events;
+  // Both bounds present and start >= end is an explicit empty window (#110):
+  // fail closed. Only absent bounds mean All; unparseable bounds keep failing
+  // open so a bad value never strands the visitor on an empty list.
+  if (!(toMs > fromMs)) return [];
   var startTimeOnly = !!(opts && opts.startTimeOnly);
   var tz =
     (opts && opts.timeZone) ||

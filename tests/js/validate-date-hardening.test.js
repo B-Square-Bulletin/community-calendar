@@ -531,6 +531,79 @@ describe('committed window', () => {
   });
 });
 
+describe('explicit empty window', () => {
+  const list = [
+    { id: 1, start_time: '2026-02-11T10:00:00.000Z' },
+    { id: 2, start_time: '2026-06-01T10:00:00.000Z' },
+  ];
+  it('start at the end filters to zero rows', () => {
+    expect(
+      window.filterByDateWindow(list, {
+        start: '2026-06-01T07:00:00.000Z',
+        end: '2026-06-01T07:00:00.000Z',
+      })
+    ).toEqual([]);
+  });
+  it('inverted bounds fail closed to zero rows', () => {
+    expect(
+      window.filterByDateWindow(list, {
+        start: '2026-06-02T07:00:00.000Z',
+        end: '2026-06-01T07:00:00.000Z',
+      })
+    ).toEqual([]);
+  });
+  it('absent bounds still mean All (input by reference)', () => {
+    expect(window.filterByDateWindow(list, { start: null, end: null })).toBe(list);
+  });
+  it('unparseable bounds keep failing open', () => {
+    expect(
+      window.filterByDateWindow(list, { start: 'bogus', end: '2026-06-01T07:00:00.000Z' })
+    ).toBe(list);
+  });
+  it('empty label names the inclusive last horizon day', () => {
+    expect(
+      window.emptyLabelForWindow(
+        {
+          start: '2026-06-01T07:00:00.000Z',
+          end: '2026-06-01T07:00:00.000Z',
+          empty: true,
+          horizonEnd: '2026-03-01T08:00:00.000Z',
+        },
+        'America/Los_Angeles'
+      )
+    ).toEqual('No events through 2026-02-28.');
+  });
+  it('empty label is null without an explicit empty window', () => {
+    expect([
+      window.emptyLabelForWindow(
+        { start: '2026-02-11T08:00:00.000Z', end: '2026-02-12T08:00:00.000Z' },
+        'America/Los_Angeles'
+      ),
+      window.emptyLabelForWindow(null, 'America/Los_Angeles'),
+    ]).toEqual([null, null]);
+  });
+  it('truncation label is null on an explicit empty window', () => {
+    expect(
+      window.truncationLabelForWindow(
+        {
+          start: '2026-06-01T07:00:00.000Z',
+          end: '2026-06-01T07:00:00.000Z',
+          truncated: true,
+          empty: true,
+          horizonEnd: '2026-03-01T08:00:00.000Z',
+        },
+        'America/Los_Angeles'
+      )
+    ).toEqual(null);
+  });
+  it('single copy pair owns the no-events-through wording', () => {
+    expect([window.EMPTY_LABEL_PREFIX, window.EMPTY_LABEL_SUFFIX]).toEqual([
+      'No events through ',
+      '.',
+    ]);
+  });
+});
+
 describe('naming', () => {
   const dateSources = {
     'date-windows.js': readShipped('date-windows.js'),

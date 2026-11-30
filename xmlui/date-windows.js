@@ -137,8 +137,8 @@
     return { endMs: Math.max(startMs, horizonMs), truncated: true };
   }
 
-  // Single truncation copy (#108, prio-70 dedup): every committed-window
-  // label below the tabs reads
+  // Truncation copy (#108, prio-70 dedup): every committed-window label below
+  // the tabs reads
   // `Showing through {day} — the calendar currently ends there.` where
   // {day} is the inclusive last day. commitFor routes every path through
   // truncationLabelForWindow — the tab taps, the Custom confirm, and the
@@ -149,15 +149,27 @@
   var TRUNCATION_LABEL_PREFIX = 'Showing through ';
   var TRUNCATION_LABEL_SUFFIX = ' — the calendar currently ends there.';
 
+  // Explicit empty window copy (#110): a Custom range starting at/past the
+  // Horizon has no possible events, so its label names the Horizon instead of
+  // pretending the calendar was cut short.
+  var EMPTY_LABEL_PREFIX = 'No events through ';
+  var EMPTY_LABEL_SUFFIX = '.';
+
   function formatTruncationLabel(day) {
     if (!day) return null;
     return TRUNCATION_LABEL_PREFIX + day + TRUNCATION_LABEL_SUFFIX;
   }
 
+  function formatEmptyLabel(day) {
+    if (!day) return null;
+    return EMPTY_LABEL_PREFIX + day + EMPTY_LABEL_SUFFIX;
+  }
+
   // Null unless `windowRange` overran the prefetch horizon. Names the inclusive last
   // day (the exclusive end instant minus 1ms) in `timeZone`.
   function truncationLabelForWindow(windowRange, timeZone) {
-    if (!windowRange || !windowRange.truncated || !windowRange.end) return null;
+    if (!windowRange || windowRange.empty || !windowRange.truncated || !windowRange.end)
+      return null;
     try {
       var tz = timeZone || 'UTC';
       var lastMs = new Date(windowRange.end).getTime() - 1;
@@ -169,6 +181,19 @@
         day: '2-digit',
       }).format(new Date(lastMs));
       return formatTruncationLabel(day);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Null unless `windowRange` is an explicit empty window (see
+  // resolveCustomRange). Names the inclusive last day before the Horizon.
+  function emptyLabelForWindow(windowRange, timeZone) {
+    if (!windowRange || !windowRange.empty || !windowRange.horizonEnd) return null;
+    try {
+      var horizonMs = toMs(windowRange.horizonEnd);
+      if (horizonMs == null) return null;
+      return formatEmptyLabel(isoDateInTz(horizonMs - 1, timeZone || 'UTC'));
     } catch (e) {
       return null;
     }
@@ -269,8 +294,9 @@
   // the URL-decode path passes {coerceInverted:false} so an inverted pair
   // returns null (ignored per #103: from <= to required, else ignore).
   // Over-long ranges cap at 180 days; past starts clamp to today; ends
-  // past the Horizon truncate. Returns null when either date is missing
-  // or invalid.
+  // past the Horizon truncate. A start at/past the Horizon resolves to an
+  // explicit empty window ({empty: true}, start >= end) that keeps the
+  // requested from/to. Returns null when either date is missing or invalid.
   function resolveCustomRange(from, to, opts) {
     opts = opts || {};
     var tz = opts.timeZone || 'UTC';
@@ -316,6 +342,26 @@
       }
     }
 
+    // Explicit empty window (#110): a start at/past the Horizon has no possible
+    // event. Fail closed with `start >= end` and an `empty` marker rather than
+    // collapsing to a zero-length range that reads as "showing through". The
+    // requested from/to stay so the URL is a valid pair that reloads to the
+    // same state; `horizonEnd` feeds the dedicated no-events label.
+    if (horizonMs != null && startMs >= horizonMs) {
+      return {
+        preset: 'custom',
+        from: fromParts.iso,
+        to: toParts.iso,
+        start: toISO(startMs),
+        end: toISO(startMs),
+        startTimeOnly: false,
+        truncated: true,
+        empty: true,
+        horizonEnd: toISO(horizonMs),
+        clamped: clamped,
+      };
+    }
+
     var hz = applyHorizon(startMs, endMs, horizonMs);
     return {
       preset: 'custom',
@@ -339,9 +385,11 @@
     return parts; // en-CA yields yyyy-MM-dd
   }
 
-  // Fill the canonical `to` (inclusive last day) on a custom resolution.
+  // Fill the canonical `to` (inclusive last day) on a custom resolution. An
+  // explicit empty window already carries the requested pair, so it is left
+  // alone (deriving from `end - 1ms` would invert it and break reload).
   function withToFields(res, timeZone) {
-    if (!res) return res;
+    if (!res || res.empty) return res;
     var endMs = new Date(res.end).getTime();
     // `end` is exclusive midnight; the inclusive last day is end - 1ms.
     res.to = isoDateInTz(endMs - 1, timeZone);
@@ -389,6 +437,7 @@
       end: committed.end || null,
       customOpen: preset === 'custom',
       truncationLabel: truncationLabelForWindow(committed, timeZone),
+      emptyLabel: emptyLabelForWindow(committed, timeZone),
       urlParams: { date: enc.date || null, from: enc.from || null, to: enc.to || null },
       // `clamped` is what the Custom resolver reports and `rewritten` is the
       // decoder's report of the same fact; either means the URL moved.
@@ -448,8 +497,12 @@
     MAX_WINDOW_DAYS: MAX_WINDOW_DAYS,
     TRUNCATION_LABEL_PREFIX: TRUNCATION_LABEL_PREFIX,
     TRUNCATION_LABEL_SUFFIX: TRUNCATION_LABEL_SUFFIX,
+    EMPTY_LABEL_PREFIX: EMPTY_LABEL_PREFIX,
+    EMPTY_LABEL_SUFFIX: EMPTY_LABEL_SUFFIX,
     formatTruncationLabel: formatTruncationLabel,
+    formatEmptyLabel: formatEmptyLabel,
     truncationLabelForWindow: truncationLabelForWindow,
+    emptyLabelForWindow: emptyLabelForWindow,
     resolveDatePreset: resolveDatePreset,
     resolveCustomRange: function (from, to, opts) {
       var tz = (opts && opts.timeZone) || 'UTC';
@@ -466,8 +519,12 @@
     window.MAX_WINDOW_DAYS = api.MAX_WINDOW_DAYS;
     window.TRUNCATION_LABEL_PREFIX = api.TRUNCATION_LABEL_PREFIX;
     window.TRUNCATION_LABEL_SUFFIX = api.TRUNCATION_LABEL_SUFFIX;
+    window.EMPTY_LABEL_PREFIX = api.EMPTY_LABEL_PREFIX;
+    window.EMPTY_LABEL_SUFFIX = api.EMPTY_LABEL_SUFFIX;
     window.formatTruncationLabel = api.formatTruncationLabel;
+    window.formatEmptyLabel = api.formatEmptyLabel;
     window.truncationLabelForWindow = api.truncationLabelForWindow;
+    window.emptyLabelForWindow = api.emptyLabelForWindow;
     window.resolveDatePreset = api.resolveDatePreset;
     window.resolveCustomRange = api.resolveCustomRange;
     window.encodeDateParams = api.encodeDateParams;

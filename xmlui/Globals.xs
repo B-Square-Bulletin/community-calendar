@@ -80,6 +80,7 @@ function applyDateCommit(commit, withScroll) {
   dateWindowStart = commit.start;
   dateWindowEnd = commit.end;
   dateTruncationLabel = commit.truncationLabel;
+  dateEmptyLabel = commit.emptyLabel;
   displayStartIndex = 0;
   browseStartIndex = 0;
   if (withScroll) scrollRequest = scrollRequest + 1;

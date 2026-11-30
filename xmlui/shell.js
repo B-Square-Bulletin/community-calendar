@@ -330,6 +330,7 @@ window._xsLogs = [];
     window.initialDateStart = null;
     window.initialDateEnd = null;
     window.initialDateTruncationLabel = null;
+    window.initialDateEmptyLabel = null;
     (function () {
       if (typeof window.decodeDateParams !== 'function' || typeof window.commitFor !== 'function') {
         return;
@@ -356,6 +357,7 @@ window._xsLogs = [];
       window.initialDateStart = commit.start;
       window.initialDateEnd = commit.end;
       window.initialDateTruncationLabel = commit.truncationLabel;
+      window.initialDateEmptyLabel = commit.emptyLabel;
       if (!commit.rewritten) return;
       // Clamping moved a stale Custom start forward: rewrite the three date
       // keys the commit names so a reload lands on the same window.
