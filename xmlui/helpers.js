@@ -561,6 +561,22 @@ function uploadCaptureFile(file, supabaseUrl, publishableKey) {
       if (resp.status === 401) {
         return { error: 'Please sign in again to capture events' };
       }
+      if (resp.status === 429) {
+        return resp.text().then(function (t) {
+          var serverError = null;
+          try {
+            var parsed = JSON.parse(t);
+            if (parsed && typeof parsed.error === 'string') {
+              serverError = parsed.error;
+            }
+          } catch {
+            // Not JSON; fall back to the limit copy.
+          }
+          return {
+            error: serverError || 'Daily capture limit reached. Please try again tomorrow.',
+          };
+        });
+      }
       if (!resp.ok) {
         return resp.text().then(function (t) {
           var serverError = null;

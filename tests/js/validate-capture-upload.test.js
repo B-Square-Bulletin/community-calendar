@@ -60,6 +60,35 @@ describe('resizeAndUpload auth', () => {
     });
   });
 
+  it('explains the daily capture limit on 429', async () => {
+    window.authSession = { access_token: 'token' };
+    window.resizeImageFile = () =>
+      Promise.resolve(new File(['x'], 'x.jpg', { type: 'image/jpeg' }));
+    global.fetch = () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+          }),
+          { status: 429, headers: { 'Retry-After': '3600' } }
+        )
+      );
+    await expect(window.resizeAndUpload({}, 'https://example.com', 'key')).resolves.toEqual({
+      error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+    });
+  });
+
+  it('falls back to a clear limit message when a 429 has no body', async () => {
+    window.authSession = { access_token: 'token' };
+    window.resizeImageFile = () =>
+      Promise.resolve(new File(['x'], 'x.jpg', { type: 'image/jpeg' }));
+    global.fetch = () =>
+      Promise.resolve(new Response('', { status: 429, headers: { 'Retry-After': '3600' } }));
+    await expect(window.resizeAndUpload({}, 'https://example.com', 'key')).resolves.toEqual({
+      error: 'Daily capture limit reached. Please try again tomorrow.',
+    });
+  });
+
   it('maps a resize failure', async () => {
     window.authSession = { access_token: 'token' };
     window.resizeImageFile = () => Promise.reject(new Error('bad image'));
@@ -124,6 +153,24 @@ describe('audio upload', () => {
       window.uploadAudioFile(audioFile(), 'https://example.com', 'key')
     ).resolves.toEqual({
       error: 'Upload too large (max 10 MiB)',
+    });
+  });
+
+  it('explains the daily capture limit on 429', async () => {
+    window.authSession = { access_token: 'token' };
+    global.fetch = () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+          }),
+          { status: 429, headers: { 'Retry-After': '3600' } }
+        )
+      );
+    await expect(
+      window.uploadAudioFile(audioFile(), 'https://example.com', 'key')
+    ).resolves.toEqual({
+      error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
     });
   });
 
