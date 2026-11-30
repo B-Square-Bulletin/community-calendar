@@ -137,6 +137,12 @@ Deno.test("a denied quota returns 429 before Whisper or Anthropic", async () => 
         body.error.toLowerCase().includes("capture"),
       `unexpected error: ${body.error}`,
     );
+    // ADR 0027: the numeric limit lives only in consume_capture_quota, so the
+    // browser copy cannot drift from the quota store.
+    assert(
+      !/\d/.test(body.error),
+      `429 copy repeats the numeric limit: ${body.error}`,
+    );
   } finally {
     stub.restore();
     restoreEnv();

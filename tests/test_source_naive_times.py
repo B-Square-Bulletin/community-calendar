@@ -174,7 +174,7 @@ def test_create_event_reads_a_naive_end_in_the_source_zone():
     assert "DTEND;TZID=America/Indiana/Indianapolis:20261130T010000" in ical
 
 
-def test_create_event_never_stores_an_end_before_the_start():
+def test_create_event_gives_a_non_advancing_end_one_hour_after_the_start():
     event = _JsonLd().create_event(
         {
             "title": "Mixed",
@@ -184,7 +184,8 @@ def test_create_event_never_stores_an_end_before_the_start():
     )
     assert event is not None
     ical = event.to_ical().decode()
-    assert "DTEND;TZID=America/Indiana/Indianapolis:20261129T230000" in ical
+    assert "DTSTART;TZID=America/Indiana/Indianapolis:20261129T230000" in ical
+    assert "DTEND;TZID=America/Indiana/Indianapolis:20261130T000000" in ical
 
 
 def test_naive_value_without_a_declared_zone_uses_the_city_timezone():

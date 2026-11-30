@@ -5,6 +5,7 @@ import logging
 import os
 import subprocess
 from abc import ABC, abstractmethod
+from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
@@ -44,7 +45,8 @@ class BaseScraper(ABC):
     Each event dict should have:
     - title: str (required)
     - dtstart: datetime (required)
-    - dtend: datetime (optional, defaults to dtstart)
+    - dtend: datetime (optional; defaults to dtstart, or one hour later when a
+      side carries a timezone)
     - url: str (optional)
     - location: str (optional)
     - description: str (optional)
@@ -150,8 +152,11 @@ class BaseScraper(ABC):
 
             dtstart = _as_target(dtstart)
             dtend = _as_target(dtend or dtstart)
-            if dtend < dtstart:
-                dtend = dtstart
+            # A mixed offset/naive pair can resolve to an end at or before the
+            # start in the target zone; keep it a real one-hour event instead of
+            # a zero-length slot.
+            if dtend <= dtstart:
+                dtend = dtstart + timedelta(hours=1)
             tz_params = {"TZID": self.timezone}
             event.add("dtstart", dtstart.replace(tzinfo=None), parameters=tz_params)
             event.add("dtend", dtend.replace(tzinfo=None), parameters=tz_params)

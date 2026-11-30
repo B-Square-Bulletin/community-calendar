@@ -35,6 +35,16 @@ describe('dashboard tiles filter on the server', () => {
     expect(params.get('category')).toBeNull();
   });
 
+  it('neutralizes PostgREST syntax characters in a tile search term', () => {
+    const or = filterParams('', 'Jazz, Blues (Live) 100%_* "quoted"').get('or');
+
+    // The term stays one value on all three columns; no comma, paren or quote
+    // can end the predicate or add a filter.
+    expect(or).toBe(
+      '(title.ilike.*Jazz Blues Live 100 quoted*,description.ilike.*Jazz Blues Live 100 quoted*,location.ilike.*Jazz Blues Live 100 quoted*)'
+    );
+  });
+
   it('adds no predicates when a tile has no category or search', () => {
     expect(win.tileFilterParams('', '')).toBe('');
   });

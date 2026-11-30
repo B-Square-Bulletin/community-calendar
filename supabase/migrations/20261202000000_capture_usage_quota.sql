@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS public.capture_usage (
 
 ALTER TABLE public.capture_usage ENABLE ROW LEVEL SECURITY;
 
+-- Defense in depth on top of RLS: Supabase's default privileges grant anon and
+-- authenticated full table access, and a future policy or RLS mistake must not
+-- expose usage rows. Only the service role writes or reads here.
+REVOKE ALL ON TABLE public.capture_usage FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.consume_capture_quota(p_user_id uuid)
 RETURNS boolean
 LANGUAGE sql

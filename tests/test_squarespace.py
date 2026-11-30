@@ -4,6 +4,8 @@
 A listing that returns event URLs is not a reached source on its own: the
 ?format=ical pages are where the events live. When every one of them fails the
 Source is unreachable, so the run must fail and leave no calendar to record.
+A listing with no event links at all is a quiet Source, not an outage: it
+writes an empty calendar.
 """
 
 import sys
@@ -67,15 +69,20 @@ def test_listing_returning_urls_whose_pages_all_fail_fails_the_run(tmp_path, mon
     assert not out.exists()
 
 
-def test_listing_without_event_links_fails_the_run(tmp_path, monkeypatch):
-    """A block page or a changed listing layout is not a quiet source."""
-    _serve(monkeypatch, "<html><body>blocked</body></html>", GOOD_ICS)
+def test_listing_without_event_links_is_a_quiet_source(tmp_path, monkeypatch):
+    """A listing that parses but lists no events is legitimately quiet, not an outage."""
+    _serve(
+        monkeypatch,
+        "<html><body><h1>Upcoming Events</h1><p>Nothing scheduled.</p></body></html>",
+        GOOD_ICS,
+    )
     out = tmp_path / "squarespace.ics"
 
-    with pytest.raises(RuntimeError, match="event link"):
-        SquarespaceScraper(LISTING_URL, "Example Org").run(str(out))
+    SquarespaceScraper(LISTING_URL, "Example Org").run(str(out))
 
-    assert not out.exists()
+    ics = out.read_text()
+    assert "BEGIN:VCALENDAR" in ics
+    assert "VEVENT" not in ics
 
 
 def test_a_parsed_event_page_is_written(tmp_path, monkeypatch):

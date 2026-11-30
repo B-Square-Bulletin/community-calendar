@@ -442,7 +442,7 @@ export async function handler(req: Request): Promise<Response> {
           return new Response(
             JSON.stringify({
               error:
-                "Daily capture limit reached (20 per day). Please try again after midnight UTC.",
+                "Daily capture limit reached. Please try again after midnight UTC.",
             }),
             {
               status: 429,

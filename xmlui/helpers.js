@@ -1741,6 +1741,18 @@ function isEventPicked(mergedIds, picks) {
   return picks.some((p) => ids.some((id) => p.event_id == id));
 }
 
+// The one lookup behind all three helpers. A virtual recurrence occurrence
+// carries `_enrichment_event_id` (the stored event it belongs to); a pure
+// enrichment has no stored event, so the pick target is null. Returns
+// undefined when the event is not an enrichment at all, so callers can fall
+// back to the ordinary id.
+function enrichmentLinkedEventId(event) {
+  if (!event) return null;
+  if (event._enrichment_event_id != null) return event._enrichment_event_id;
+  if (event._enrichment_id != null) return null;
+  return undefined;
+}
+
 // The complete membership of the card an event belongs to. Prefers the
 // client-computed camelCase `mergedIds`; otherwise reads the view's `merged_ids`
 // column; otherwise the event is its own single-member group. Picks and
@@ -1748,9 +1760,8 @@ function isEventPicked(mergedIds, picks) {
 // A virtual recurrence occurrence belongs to its linked stored event, not to
 // its synthetic `enrichment-…` id.
 function eventMergedIds(event) {
-  if (!event) return [];
-  if (event._enrichment_event_id != null) return [event._enrichment_event_id];
-  if (event._enrichment_id != null) return [];
+  var linked = enrichmentLinkedEventId(event);
+  if (linked !== undefined) return linked == null ? [] : [linked];
   if (Array.isArray(event.mergedIds) && event.mergedIds.length) return event.mergedIds;
   if (Array.isArray(event.merged_ids) && event.merged_ids.length) return event.merged_ids;
   return event.id != null ? [event.id] : [];
@@ -1759,10 +1770,9 @@ function eventMergedIds(event) {
 // The real event id a Pick may be stored against. A virtual occurrence with no
 // linked event has none, so it is not pickable and no synthetic id is posted.
 function eventPickId(event) {
-  if (!event) return null;
-  if (event._enrichment_event_id != null) return event._enrichment_event_id;
-  if (event._enrichment_id != null) return null;
-  return event.id != null ? event.id : null;
+  var linked = enrichmentLinkedEventId(event);
+  if (linked !== undefined) return linked;
+  return event && event.id != null ? event.id : null;
 }
 
 function isEventPickable(event) {
@@ -2947,7 +2957,15 @@ if (typeof window !== 'undefined') {
     if (category) {
       params += '&category=eq.' + encodeURIComponent(category);
     }
-    var term = search && String(search).trim();
+    // A raw term cannot carry PostgREST grammar: ',' '(' ')' '"' end or alter
+    // the or=() predicate, and '%' '_' '*' are LIKE wildcards. Replace them
+    // with spaces and collapse runs so the term stays one literal.
+    var term =
+      search &&
+      String(search)
+        .trim()
+        .replace(/[,()"%_*]/g, ' ');
+    term = term && term.replace(/\s+/g, ' ').trim();
     if (term) {
       params +=
         '&or=' +

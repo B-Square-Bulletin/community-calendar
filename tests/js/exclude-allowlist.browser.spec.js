@@ -7,8 +7,9 @@
 // hermetically (REST intercepted) and observes the network:
 //   1. a non-allowlisted host is never requested and the calendar renders;
 //   2. an allowlisted host that outlives the timeout is dropped — the calendar
-//      renders with no exclusions;
-//   3. an allowlisted valid payload is applied before the first render.
+//      renders promptly, without waiting for it, with no exclusions;
+//   3. an allowlisted valid payload applies its exclusions before or after the
+//      first render, never by blocking it.
 import { test, expect } from '@playwright/test';
 
 const CITY = 'bloomington';
@@ -65,12 +66,12 @@ test('a non-allowlisted exclude host makes no request and the calendar renders',
   expect(await page.evaluate(() => window.externalExclusions)).toBeNull();
 });
 
-test('a slow allowlisted source does not block boot and applies no exclusions', async ({
+test('a slow allowlisted source does not delay first paint and applies no exclusions', async ({
   page,
 }) => {
   await stubRest(page, [event(1, 'Slow Boot Event', 'Visible Source')]);
   await page.route('https://raw.githubusercontent.com/**', async (route) => {
-    // Longer than the abort timeout: the boot group must give up on it.
+    // Longer than the abort timeout: boot must not wait for it.
     await new Promise((resolve) => setTimeout(resolve, 4000));
     try {
       await fulfillJson(route, { excludedSources: ['Visible Source'] });
@@ -78,9 +79,16 @@ test('a slow allowlisted source does not block boot and applies no exclusions', 
       // The page already aborted the request; nothing to fulfil.
     }
   });
+  const startedAt = Date.now();
   await page.goto(bootUrl(ALLOWED_EXCLUDE));
   await expect(page.getByText('Slow Boot Event', { exact: true })).toBeVisible({ timeout: 45000 });
-  expect(await page.evaluate(() => window.externalExclusions)).toBeNull();
+  // Exclusions resolve independently of the boot group, so the render lands
+  // well before the stubbed 4 s response (and before its 2 s abort).
+  expect(Date.now() - startedAt).toBeLessThan(3000);
+  // A dropped fetch resolves null; the calendar stays unfiltered.
+  await expect
+    .poll(() => page.evaluate(() => window.externalExclusions), { timeout: 10000 })
+    .toBeNull();
 });
 
 test('an allowlisted valid payload applies its exclusions', async ({ page }) => {

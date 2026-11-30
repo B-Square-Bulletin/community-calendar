@@ -114,57 +114,66 @@ window._xsLogs = [];
   }
 
   var F = ccFetches();
-  Promise.all([
-    F.localConfig,
-    F.config,
-    F.categories,
-    F.cities,
-    F.sourcePriority,
-    F.exclusions || Promise.resolve(null),
-  ]).then(function (r) {
-    var localCfg = r[0],
-      cfg = r[1];
-    // Ticket 13: exclusions resolve with the rest of the boot group, so the
-    // first render either has them or renders without them — never a late
-    // repaint.
-    window.externalExclusions = r[5] || null;
-    // config.local.js applies first, then config.json fills gaps —
-    // same precedence as the old sync path.
-    if (localCfg) {
+  // Ticket 13: exclusions do NOT join the awaited boot group. Waiting on a
+  // slow allowlisted host would hold first paint up to the fetch timeout, so
+  // they resolve independently below — the calendar paints unfiltered first
+  // and a late payload triggers one refetch so its exclusions still apply.
+  var exclusionsPromise = F.exclusions || Promise.resolve(null);
+  var booted = false;
+  Promise.all([F.localConfig, F.config, F.categories, F.cities, F.sourcePriority]).then(
+    function (r) {
+      var localCfg = r[0],
+        cfg = r[1];
+      // config.local.js applies first, then config.json fills gaps —
+      // same precedence as the old sync path.
+      if (localCfg) {
+        try {
+          new Function(localCfg)();
+        } catch (e) {}
+      }
+      if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
+        var globals = (cfg && cfg.appGlobals) || {};
+        window.SUPABASE_URL = window.SUPABASE_URL || globals.supabaseUrl;
+        window.SUPABASE_KEY = window.SUPABASE_KEY || globals.supabasePublishableKey;
+      }
       try {
-        new Function(localCfg)();
+        performance.mark('cc-config-loaded');
       } catch (e) {}
-    }
-    if (!window.SUPABASE_URL || !window.SUPABASE_KEY) {
-      var globals = (cfg && cfg.appGlobals) || {};
-      window.SUPABASE_URL = window.SUPABASE_URL || globals.supabaseUrl;
-      window.SUPABASE_KEY = window.SUPABASE_KEY || globals.supabasePublishableKey;
-    }
-    try {
-      performance.mark('cc-config-loaded');
-    } catch (e) {}
 
-    // Per-load cache-buster; the name stays APP_VERSION because Main.xmlui
-    // and the brand-chrome tests key on it.
-    window.APP_VERSION = Date.now();
+      // Per-load cache-buster; the name stays APP_VERSION because Main.xmlui
+      // and the brand-chrome tests key on it.
+      window.APP_VERSION = Date.now();
 
-    window._categories = r[2];
-    window._cities = r[3];
-    window._sourcePriority = r[4];
-    try {
-      performance.mark('cc-static-json-loaded');
-    } catch (e) {}
+      window._categories = r[2];
+      window._cities = r[3];
+      window._sourcePriority = r[4];
+      try {
+        performance.mark('cc-static-json-loaded');
+      } catch (e) {}
 
-    bootShell();
-    // Gate injection on DCL so the engine's own DOMContentLoaded
-    // listener is guaranteed dead by the time the bundle evaluates —
-    // our explicit startApp above is then the only boot path.
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () {
+      bootShell();
+      booted = true;
+      // Gate injection on DCL so the engine's own DOMContentLoaded
+      // listener is guaranteed dead by the time the bundle evaluates —
+      // our explicit startApp above is then the only boot path.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          injectScripts();
+        });
+      } else {
         injectScripts();
-      });
-    } else {
-      injectScripts();
+      }
+    }
+  );
+
+  // Exclusions resolved before boot land in window.externalExclusions before
+  // the first events fetch, so that paint is filtered. A payload that arrives
+  // after boot still applies — one refetch re-ingests the rows with it — while
+  // a failure or timeout resolves null and leaves the calendar unfiltered.
+  exclusionsPromise.then(function (value) {
+    window.externalExclusions = value || null;
+    if (value && booted && typeof window.refetchEvents === 'function') {
+      window.refetchEvents();
     }
   });
 
@@ -200,8 +209,9 @@ window._xsLogs = [];
       } catch (e) {}
     }
 
-    // External exclusions were resolved with the boot group (ticket 13);
-    // window.externalExclusions is already set or null here.
+    // External exclusions (ticket 13) resolve independently of boot; if they
+    // are already here window.externalExclusions is set, otherwise the
+    // exclusionsPromise handler above sets it and refetches after first paint.
 
     window.hasLayoutModeParam = params.has('mode');
     window.layoutMode = params.get('mode') || 'list';
@@ -655,7 +665,9 @@ window._xsLogs = [];
           window.SUPABASE_URL +
           '/rest/v1/deduplicated_events' +
           '?select=id,title,start_time,end_time,url,location,description,source,source_names,transcript,source_urls,category,image_url,all_day,merged_ids,duplicate_group,city' +
-          '&order=start_time.asc&limit=' +
+          // id.asc breaks ties on start_time: without it, offset paging over a
+          // non-deterministic order can repeat one row and skip another.
+          '&order=start_time.asc,id.asc&limit=' +
           EVENTS_PAGE_SIZE +
           '&offset=' +
           offset +

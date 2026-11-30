@@ -68,13 +68,13 @@ describe('resizeAndUpload auth', () => {
       Promise.resolve(
         new Response(
           JSON.stringify({
-            error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+            error: 'Daily capture limit reached. Please try again after midnight UTC.',
           }),
           { status: 429, headers: { 'Retry-After': '3600' } }
         )
       );
     await expect(window.resizeAndUpload({}, 'https://example.com', 'key')).resolves.toEqual({
-      error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+      error: 'Daily capture limit reached. Please try again after midnight UTC.',
     });
   });
 
@@ -162,7 +162,7 @@ describe('audio upload', () => {
       Promise.resolve(
         new Response(
           JSON.stringify({
-            error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+            error: 'Daily capture limit reached. Please try again after midnight UTC.',
           }),
           { status: 429, headers: { 'Retry-After': '3600' } }
         )
@@ -170,7 +170,7 @@ describe('audio upload', () => {
     await expect(
       window.uploadAudioFile(audioFile(), 'https://example.com', 'key')
     ).resolves.toEqual({
-      error: 'Daily capture limit reached (20 per day). Please try again after midnight UTC.',
+      error: 'Daily capture limit reached. Please try again after midnight UTC.',
     });
   });
 

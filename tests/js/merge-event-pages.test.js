@@ -68,4 +68,10 @@ describe('shell prefetch uses the shared merge', () => {
     expect(shell).toContain('&offset=');
     expect(shell).toMatch(/eventsTruncated/);
   });
+
+  it('orders pages by start_time with an id tiebreaker so tied starts cannot skip rows', () => {
+    const shell = readShipped('shell.js');
+
+    expect(shell).toContain('&order=start_time.asc,id.asc&');
+  });
 });

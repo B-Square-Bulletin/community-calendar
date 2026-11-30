@@ -43,6 +43,16 @@ describe('ticket 13 exclude is allowlisted and async', () => {
     expect(shell).toMatch(/F\.exclusions/);
   });
 
+  it('shell.js starts exclusions outside the awaited boot group, then refetches', () => {
+    // A slow allowlisted host must not hold first paint: the awaited group
+    // resolves without them, and a late payload still applies via refetch.
+    const start = shell.indexOf('Promise.all([', shell.indexOf('var F = ccFetches();'));
+    const awaitedGroup = shell.slice(start, shell.indexOf('exclusionsPromise =', start));
+    expect(awaitedGroup).not.toMatch(/F\.exclusions/);
+    expect(shell).toMatch(/exclusionsPromise\.then\(function/);
+    expect(shell).toMatch(/window\.refetchEvents\(\)/);
+  });
+
   it('ships no other page that still carries the synchronous exclude XHR', () => {
     const pages = {
       'index.html': index,

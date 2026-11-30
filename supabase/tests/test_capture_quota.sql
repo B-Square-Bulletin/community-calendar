@@ -10,7 +10,7 @@
 -- Or:  make test-sql
 
 BEGIN;
-SELECT plan(11);
+SELECT plan(12);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email)
 VALUES (
@@ -86,6 +86,15 @@ SELECT ok(
       'ON CONFLICT' IN pg_get_functiondef('public.consume_capture_quota(uuid)'::regprocedure)
     ) > 0,
     'the quota is consumed by one atomic ON CONFLICT statement'
+);
+
+SELECT is(
+    (SELECT array_agg(p)
+       FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS p
+      WHERE has_table_privilege('anon', 'public.capture_usage', p)
+         OR has_table_privilege('authenticated', 'public.capture_usage', p)),
+    NULL::text[],
+    'anon and authenticated hold no privilege on capture_usage'
 );
 
 SELECT * FROM finish();
