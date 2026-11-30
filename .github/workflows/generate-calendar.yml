@@ -515,6 +515,7 @@ jobs:
       if: ${{ always() }}
       env:
         STEPS_JSON: ${{ toJSON(steps) }}
+        JOB_STATUS: ${{ job.status }}
         CITIES: ${{ steps.locations.outputs.list }}
         SCRAPERS_SKIPPED: ${{ github.event.inputs.regenerate_only == 'true' }}
       run: |

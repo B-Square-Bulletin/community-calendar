@@ -78,6 +78,23 @@ def source_counts(slice_: dict) -> dict:
     }
 
 
+def total_metric(slices: dict[str, dict], key: str):
+    """The sum across cities, or None when any city's value is unknown.
+
+    A missing value is not zero: report.py omits `delta` on a city's first
+    build, and summing the rest would report a partial change as the total.
+    """
+    values = [(s.get("build") or {}).get(key) for s in slices.values()]
+    if not values:
+        return None
+    total = 0
+    for value in values:
+        if value is None:
+            return None
+        total += value
+    return total
+
+
 def fmt_int(value) -> str:
     return f"{value:,}" if isinstance(value, int) else "—"
 
@@ -142,11 +159,23 @@ def title_message(title: str) -> str:
     return title.split(":", 1)[1].strip() if ":" in title else ""
 
 
-def resolve_feed(slice_: dict, problem: dict):
+def problem_aliases(slice_: dict) -> dict[str, str]:
+    """Normalized display name -> stem, from the problems that carry repro data."""
+    aliases = {}
+    for problem in slice_.get("problems") or []:
+        display = (problem.get("repro") or {}).get("display")
+        feed = problem.get("feed")
+        if feed and display:
+            aliases.setdefault(_norm(display), feed)
+    return aliases
+
+
+def resolve_feed(slice_: dict, problem: dict, aliases: dict[str, str]):
     """Match a feedless problem (ongoing errors) back to its source stem.
 
     report.py emits `ongoing_error` with no `feed`, only a title like
     "Ongoing error: <source>", so one source would otherwise get two rows.
+    The title may be a display name, so fall back to the stems' repro displays.
     """
     if problem.get("feed"):
         return problem["feed"]
@@ -154,7 +183,9 @@ def resolve_feed(slice_: dict, problem: dict):
     if not name:
         return None
     norm = _norm(name)
-    return next((stem for stem in slice_feeds(slice_) if _norm(stem) == norm), None)
+    return next((stem for stem in slice_feeds(slice_) if _norm(stem) == norm), None) or aliases.get(
+        norm
+    )
 
 
 def group_sort_key(group: dict):
@@ -164,8 +195,9 @@ def group_sort_key(group: dict):
 def group_problems(slice_: dict) -> list[dict]:
     """One group per source, so a single failure cannot count twice."""
     groups: dict[str, dict] = {}
+    aliases = problem_aliases(slice_)
     for problem in slice_.get("problems") or []:
-        feed = resolve_feed(slice_, problem)
+        feed = resolve_feed(slice_, problem, aliases)
         group = groups.setdefault(
             feed or problem.get("title"),
             {
@@ -292,13 +324,19 @@ def phase_section(steps: dict) -> list[str]:
     return lines
 
 
-def build_status(steps: dict) -> str:
+def build_status(steps: dict, job_status: str = "") -> str:
     """The headline status.
 
-    `outcome` is what continue-on-error steps fail: their `conclusion` stays
-    success, so reading `conclusion` would hide a failed scraper run. A
-    cancelled run is not a success either, even when no step concluded failure.
+    `job.status` wins: `toJSON(steps)` only carries steps with an `id`, so a
+    failed prerequisite (dependency install, archive restore) can leave every
+    labelled phase skipped while the job itself failed. `outcome` is what
+    continue-on-error steps fail — their `conclusion` stays success, so reading
+    `conclusion` would hide a failed scraper run.
     """
+    if job_status == "cancelled":
+        return "⚠️ cancelled"
+    if job_status == "failure":
+        return "❌ failed"
     failed, warned, cancelled = step_outcomes(steps)
     if failed:
         return "❌ failed"
@@ -329,8 +367,9 @@ def render(
     steps: dict,
     scrapers_skipped: bool,
     duration: str | None = None,
+    job_status: str = "",
 ) -> str:
-    status = build_status(steps)
+    status = build_status(steps, job_status)
     lines = [f"## Generate Calendar build — {status}", ""]
 
     if not slices:
@@ -355,14 +394,15 @@ def render(
         key=lambda item: group_sort_key(item[1]),
     )
 
-    totals = {
-        key: sum((s.get("build") or {}).get(key) or 0 for s in slices.values())
-        for key in ("total_events", "delta")
-    }
-    delta = fmt_delta(totals["delta"])
-    meta = (
-        f"**Cities:** {', '.join(slices)} · **Events:** {fmt_int(totals['total_events'])} ({delta})"
-    )
+    # A green headline over a list of new failures is the exact misread this
+    # page exists to prevent. Chronic-only problems stay green.
+    if attention and status == "✅ success":
+        status = "⚠️ success with warnings"
+        lines[0] = f"## Generate Calendar build — {status}"
+
+    total_events = total_metric(slices, "total_events")
+    delta = fmt_delta(total_metric(slices, "delta"))
+    meta = f"**Cities:** {', '.join(slices)} · **Events:** {fmt_int(total_events)} ({delta})"
     if duration:
         meta += f" · **Duration:** {duration}"
     lines += [meta, ""]
@@ -435,6 +475,7 @@ def main() -> int:
     parser.add_argument("--summary-file", default=os.environ.get("GITHUB_STEP_SUMMARY"))
     parser.add_argument("--cities", default=os.environ.get("CITIES", ""))
     parser.add_argument("--steps-json", default=os.environ.get("STEPS_JSON", ""))
+    parser.add_argument("--job-status", default=os.environ.get("JOB_STATUS", ""))
     parser.add_argument("--started-epoch", type=int, default=_env_int("BUILD_STARTED_EPOCH"))
     parser.add_argument("--now-epoch", type=int, default=None)
     parser.add_argument(
@@ -459,7 +500,7 @@ def main() -> int:
             now = args.now_epoch if args.now_epoch is not None else int(time.time())
             duration = fmt_duration(now - args.started_epoch)
 
-        text = render(slices, missing, steps, args.scrapers_skipped, duration)
+        text = render(slices, missing, steps, args.scrapers_skipped, duration, args.job_status)
     except Exception:
         traceback.print_exc()
         text = "> ⚠️ The build summary failed to render; see the step log.\n"

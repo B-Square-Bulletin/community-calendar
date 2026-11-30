@@ -169,6 +169,10 @@ def test_build_summary_runs_last_from_the_stashed_slices():
         "worktree on the artifact-only orphan branch, where scripts/ is gone."
     )
     assert "toJSON(steps)" in (summary.get("env") or {}).get("STEPS_JSON", "")
+    assert "job.status" in (summary.get("env") or {}).get("JOB_STATUS", ""), (
+        "toJSON(steps) omits id-less steps, so a failed dependency install must "
+        "still reach the renderer through job.status."
+    )
 
     stash = next(s for s in steps if s.get("name") == "Stash the summary renderer")
     assert 'cp scripts/build_summary.py "$RUNNER_TEMP/build_summary.py"' in stash.get("run", "")

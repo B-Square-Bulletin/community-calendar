@@ -76,6 +76,7 @@ def _run(
     started=None,
     now=None,
     summary_file=None,
+    job_status=None,
 ):
     summary = summary_file or tmp_path / "summary.md"
     env = {
@@ -86,6 +87,8 @@ def _run(
     }
     if started is not None:
         env["BUILD_STARTED_EPOCH"] = str(started)
+    if job_status is not None:
+        env["JOB_STATUS"] = job_status
     argv = [
         sys.executable,
         str(SCRIPT),
@@ -195,6 +198,8 @@ def test_chronic_problem_is_ongoing_not_attention(tmp_path):
     assert "### Ongoing (1)" in text
     assert "<details>" in text
     assert "| `old_source` | no calendar | 2026-11-01 |" in text
+    # Chronic-only problems stay green: a daily yellow would stop being read.
+    assert "## Generate Calendar build — ✅ success" in text
 
 
 def test_failed_phase_sets_failed_status_and_appears_inline(tmp_path):
@@ -508,3 +513,85 @@ def test_partial_missing_slice_keeps_city_prefixes(tmp_path):
     _, text = _run(tmp_path, report_dir, cities="bloomington,santarosa")
 
     assert "`bloomington/feed_a`" in text
+
+
+def test_job_failure_wins_over_successful_phases(tmp_path):
+    """An id-less step (deps, restore) can fail while every labelled phase is skipped."""
+    report_dir = _write_slice(tmp_path, "bloomington", _slice())
+
+    _, text = _run(tmp_path, report_dir, steps=_steps(), job_status="failure")
+
+    assert "## Generate Calendar build — ❌ failed" in text
+
+
+def test_job_cancelled_wins_over_successful_phases(tmp_path):
+    report_dir = _write_slice(tmp_path, "bloomington", _slice())
+
+    _, text = _run(tmp_path, report_dir, steps=_steps(), job_status="cancelled")
+
+    assert "## Generate Calendar build — ⚠️ cancelled" in text
+
+
+def test_ongoing_error_merges_through_a_display_name_alias(tmp_path):
+    """A display name ("Upland Brewing") must resolve to the stem (uplandbeer)."""
+    problems = [
+        {
+            "severity": 1,
+            "kind": "broken_feed",
+            "title": "uplandbeer is serving html, not ICS",
+            "detail": "0 future events in a file that is not a usable calendar",
+            "feed": "uplandbeer",
+            "repro": {
+                "display": "Upland Brewing",
+                "source": "https://uplandbeer.com",
+                "command": None,
+            },
+        },
+        {
+            "severity": 3,
+            "kind": "ongoing_error",
+            "title": "Ongoing error: Upland Brewing",
+            "detail": "HTTP 500",
+        },
+    ]
+    report_dir = _write_slice(
+        tmp_path,
+        "bloomington",
+        _slice(problems=problems, feeds={"uplandbeer": _feed("not_ics:html", count=0)}),
+    )
+
+    _, text = _run(tmp_path, report_dir)
+
+    assert text.count("`uplandbeer`") == 1
+    row = next(line for line in text.splitlines() if "`uplandbeer`" in line)
+    assert "broken content · ongoing error" in row
+
+
+def test_new_problem_promotes_a_successful_headline(tmp_path):
+    problems = [
+        {
+            "severity": 1,
+            "kind": "new_error",
+            "title": "New error: feed_a",
+            "detail": "HTTP 403",
+            "feed": "feed_a",
+        }
+    ]
+    report_dir = _write_slice(tmp_path, "bloomington", _slice(problems=problems))
+
+    _, text = _run(tmp_path, report_dir, steps=_steps())
+
+    assert "## Generate Calendar build — ⚠️ success with warnings" in text
+
+
+def test_partial_missing_delta_keeps_the_aggregate_unknown(tmp_path):
+    report_dir = _write_slice(tmp_path, "bloomington", _slice())
+    _write_slice(
+        tmp_path,
+        "davis",
+        _slice(build={"generated": "2026-11-29T04:33:56+00:00", "total_events": 10}),
+    )
+
+    _, text = _run(tmp_path, report_dir, cities="bloomington,davis")
+
+    assert "**Events:** 5,941 (—)" in text
