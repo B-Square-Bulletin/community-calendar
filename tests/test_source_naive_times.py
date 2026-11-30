@@ -188,6 +188,19 @@ def test_create_event_gives_a_non_advancing_end_one_hour_after_the_start():
     assert "DTEND;TZID=America/Indiana/Indianapolis:20261130T000000" in ical
 
 
+def test_create_event_without_an_end_keeps_the_start_as_the_end():
+    event = _JsonLd().create_event(
+        {
+            "title": "No end",
+            "dtstart": datetime(2026, 11, 29, 23, 0, tzinfo=timezone(timedelta(hours=-5))),
+        }
+    )
+    assert event is not None
+    ical = event.to_ical().decode()
+    assert "DTSTART;TZID=America/Indiana/Indianapolis:20261129T230000" in ical
+    assert "DTEND;TZID=America/Indiana/Indianapolis:20261129T230000" in ical
+
+
 def test_naive_value_without_a_declared_zone_uses_the_city_timezone():
     assert timeutil.in_source_zone(
         datetime(2026, 11, 29, 20, 0)  # noqa: DTZ001 - naive source wall clock

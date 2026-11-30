@@ -140,6 +140,7 @@ class BaseScraper(ABC):
         # Convert to target timezone then strip tzinfo, setting TZID explicitly
         # as a string to avoid icalendar serializing ZoneInfo objects
         dtend = data.get("dtend")
+        had_end = dtend is not None
         if getattr(dtstart, "tzinfo", None) or getattr(dtend, "tzinfo", None):
             target_tz = ZoneInfo(self.timezone)
 
@@ -154,8 +155,9 @@ class BaseScraper(ABC):
             dtend = _as_target(dtend or dtstart)
             # A mixed offset/naive pair can resolve to an end at or before the
             # start in the target zone; keep it a real one-hour event instead of
-            # a zero-length slot.
-            if dtend <= dtstart:
+            # a zero-length slot. An event with no end at all keeps its
+            # zero-length representation.
+            if had_end and dtend <= dtstart:
                 dtend = dtstart + timedelta(hours=1)
             tz_params = {"TZID": self.timezone}
             event.add("dtstart", dtstart.replace(tzinfo=None), parameters=tz_params)
