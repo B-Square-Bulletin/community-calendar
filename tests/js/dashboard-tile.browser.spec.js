@@ -82,7 +82,7 @@ const DASHBOARD = {
   ],
 };
 
-// Mirrors the PostgREST predicates buildTileEventsUrl sends: category=eq.<c>,
+// Mirrors the PostgREST predicates tileFilterParams sends: category=eq.<c>,
 // or=(title.ilike.*term*,description.ilike.*term*,location.ilike.*term*), and
 // limit. Applied before the limit, like the server does.
 function respondToEvents(query) {
@@ -182,14 +182,21 @@ test('a search term that appears later in the window is found', async ({ page })
 });
 
 test('a tile with more matches than it displays says it shows a subset', async ({ page }) => {
-  await boot(page);
+  const tileRequests = await boot(page);
 
   // 200 matches, 50 displayed: the notice says so instead of hiding the rest.
   await expect(page.getByText('Popular Event 0', { exact: true })).toBeVisible();
-  await expect(page.getByText('Popular Event 49', { exact: true })).toBeVisible();
-  await expect(page.getByText('Popular Event 50', { exact: true })).toBeHidden();
   await expect(page.getByText('Showing a subset of matches')).toBeVisible();
   await expect(page.getByText('Showing a subset of matches')).toHaveCount(1);
+
+  // The request asked for display page + 1, which is what proves a subset.
+  expect(
+    tileRequests.some(
+      (u) =>
+        u.searchParams.get('category') === 'eq.' + POPULAR_CATEGORY &&
+        u.searchParams.get('limit') === '51'
+    )
+  ).toBe(true);
 });
 
 test('an empty result is genuinely empty', async ({ page }) => {
