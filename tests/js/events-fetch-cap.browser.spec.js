@@ -37,7 +37,10 @@ function offsetOf(url) {
   return Number(new URL(url).searchParams.get('offset') || '0');
 }
 
-// Fulfils every REST call; `eventsFor(offset, url)` decides the events page.
+const CEILING_OFFSETS = [0, 6000, 12000, 18000, 24000, 30000];
+
+// Fulfils every REST call; `eventsFor(offset, url)` returns the events page, or
+// `{ status, body }` for a non-200 answer.
 async function stubRest(page, eventsFor) {
   const offsets = [];
   await page.route('**/rest/v1/**', (route) => {
@@ -47,10 +50,12 @@ async function stubRest(page, eventsFor) {
     }
     const offset = offsetOf(url);
     offsets.push(offset);
+    const answer = eventsFor(offset, url);
+    const shaped = Array.isArray(answer) ? { status: 200, body: answer } : answer;
     return route.fulfill({
-      status: 200,
+      status: shaped.status || 200,
       contentType: 'application/json',
-      body: JSON.stringify(eventsFor(offset, url)),
+      body: JSON.stringify(shaped.body),
     });
   });
   await page.route('**/auth/v1/**', (route) =>
@@ -111,7 +116,7 @@ test('endless full pages stop at the ceiling and show the truncation notice', as
   });
   // A safety ceiling, not the normal path: paging stops at 30,000 rows, then
   // one probe row asks whether anything actually remains.
-  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+  expect(offsets).toEqual(CEILING_OFFSETS);
 });
 
 test('exactly 30,000 events is complete and shows no truncation notice', async ({ page }) => {
@@ -124,43 +129,39 @@ test('exactly 30,000 events is complete and shows no truncation notice', async (
     .poll(() => page.evaluate(() => window.__ccEmitSig || null), { timeout: 45000 })
     .not.toBeNull();
 
-  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+  expect(offsets).toEqual(CEILING_OFFSETS);
   expect(await page.evaluate(() => window.eventsTruncated)).toBe(false);
   await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeHidden();
 });
 
 test('a failed ceiling probe keeps the truncation notice', async ({ page }) => {
-  const offsets = [];
-  await page.route('**/rest/v1/**', (route) => {
-    const url = route.request().url();
-    if (!url.includes('/deduplicated_events')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
-    }
-    const offset = offsetOf(url);
-    offsets.push(offset);
-    if (offset >= CEILING) {
-      // A JSON error body is not proof that the window ended.
-      return route.fulfill({
-        status: 503,
-        contentType: 'application/json',
-        body: JSON.stringify({ message: 'probe failed' }),
-      });
-    }
-    return route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(rows(offset + 1, PAGE_SIZE, 'Full ')),
-    });
-  });
-  await page.route('**/auth/v1/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  const offsets = await stubRest(page, (offset) =>
+    offset >= CEILING
+      ? // A JSON error body is not proof that the window ended.
+        { status: 503, body: { message: 'probe failed' } }
+      : rows(offset + 1, PAGE_SIZE, 'Full ')
   );
 
   await page.goto('/xmlui/index.html?city=' + CITY);
   await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeVisible({
     timeout: 45000,
   });
-  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+  expect(offsets).toEqual(CEILING_OFFSETS);
+});
+
+test('a non-list probe body keeps the truncation notice', async ({ page }) => {
+  const offsets = await stubRest(page, (offset) =>
+    offset >= CEILING
+      ? // A 200 with an object body is still not a page of events.
+        { status: 200, body: { message: 'not a list' } }
+      : rows(offset + 1, PAGE_SIZE, 'Full ')
+  );
+
+  await page.goto('/xmlui/index.html?city=' + CITY);
+  await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeVisible({
+    timeout: 45000,
+  });
+  expect(offsets).toEqual(CEILING_OFFSETS);
 });
 
 test('a city switch does not merge the previous city’s pages', async ({ page }) => {
