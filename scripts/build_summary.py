@@ -50,6 +50,17 @@ KIND_PRIORITY = [
     "tz_anomaly",
     "ongoing_error",
 ]
+# The row label follows KIND_PRIORITY; the Detail column prefers a logged cause
+# over the generic no-calendar sentence.
+DETAIL_PRIORITY = [
+    "new_error",
+    "ongoing_error",
+    "broken_feed",
+    "tz_anomaly",
+    "no_calendar",
+    "newly_silent",
+    "drop",
+]
 
 
 def load_slices(report_dir: Path, cities: list[str]) -> tuple[dict[str, dict], list[str]]:
@@ -167,6 +178,23 @@ def title_message(title: str) -> str:
     return title.split(":", 1)[1].strip() if ":" in title else ""
 
 
+def source_from_title(problem: dict) -> str:
+    """The source name a problem title carries.
+
+    `new_error`/`ongoing_error` titles are "New error: <source>"; a
+    `tz_anomaly` title is "<source>: <message>".
+    """
+    title = problem.get("title") or ""
+    if problem.get("kind") == "tz_anomaly":
+        return title.split(":", 1)[0].strip()
+    return title_message(title)
+
+
+def is_checked(slice_: dict, feed: str) -> bool:
+    """False when this build skipped the source (regenerate_only scrapers)."""
+    return (slice_feeds(slice_).get(feed) or {}).get("checked", True)
+
+
 def problem_aliases(slice_: dict) -> dict[str, str]:
     """Normalized display name -> stem, from the problems that carry repro data."""
     aliases = {}
@@ -187,7 +215,7 @@ def resolve_feed(slice_: dict, problem: dict, aliases: dict[str, str]):
     """
     if problem.get("feed"):
         return problem["feed"]
-    name = title_message(problem.get("title") or "")
+    name = source_from_title(problem)
     if not name:
         return None
     norm = _norm(name)
@@ -197,7 +225,7 @@ def resolve_feed(slice_: dict, problem: dict, aliases: dict[str, str]):
 
 
 def group_sort_key(group: dict):
-    return (group["severity"], str(group["feed"] or group["title"]))
+    return (group["severity"], str(group["feed"] or group["label"] or group["title"]))
 
 
 def group_problems(slice_: dict) -> list[dict]:
@@ -206,11 +234,13 @@ def group_problems(slice_: dict) -> list[dict]:
     aliases = problem_aliases(slice_)
     for problem in slice_.get("problems") or []:
         feed = resolve_feed(slice_, problem, aliases)
+        source = source_from_title(problem)
         group = groups.setdefault(
-            feed or problem.get("title"),
+            feed or (_norm(source) if source else None) or problem.get("title"),
             {
                 "feed": feed,
                 "title": problem.get("title"),
+                "label": source or problem.get("title"),
                 "kinds": set(),
                 "severity": 9,
                 "details": {},
@@ -244,13 +274,16 @@ def group_problems(slice_: dict) -> list[dict]:
             group["kinds"], key=lambda k: KIND_PRIORITY.index(k) if k in KIND_PRIORITY else 99
         )
         group["detail"] = next(
-            (group["details"][k] for k in group["kinds"] if group["details"].get(k)), ""
+            (group["details"][k] for k in DETAIL_PRIORITY if group["details"].get(k)), ""
         )
         group["attention"] = any(k in ATTENTION_KINDS for k in group["kinds"])
         # A source that worked last build and produced nothing now is new too,
         # even though `no_calendar` carries no new/ongoing marker of its own.
         if not group["attention"] and group["feed"] and "no_calendar" in group["kinds"]:
             group["attention"] = absence_is_new(slice_, group["feed"])
+        # A retained failure from a source this build skipped is not news.
+        if group["attention"] and group["feed"] and not is_checked(slice_, group["feed"]):
+            group["attention"] = False
 
     return sorted(groups.values(), key=group_sort_key)
 
@@ -259,7 +292,7 @@ def problem_row(city: str, group: dict, multi_city: bool) -> str:
     source = group["feed"]
     if source and multi_city:
         source = f"{city}/{source}"
-    label = f"`{source}`" if source else escape_cell(group["title"])
+    label = f"`{source}`" if source else escape_cell(group["label"] or group["title"])
     kinds = " · ".join(KIND_LABELS.get(kind, kind) for kind in group["kinds"])
     return f"| {label} | {kinds} | {group['since'] or '—'} | {escape_cell(group['detail'])} |"
 

@@ -205,6 +205,7 @@ def update_report(
             if error:
                 entry["error"] = error
             feed_data["content"] = content_label(classify_file(ics_path), count)
+            feed_data["checked"] = True
 
             if feed_data["history"] and feed_data["history"][-1]["date"] == today:
                 feed_data["history"][-1] = entry
@@ -237,12 +238,17 @@ def update_report(
         for stem in sorted(checked - current_basenames):
             feed_data = city_data["feeds"].setdefault(stem, {"history": []})
             feed_data["content"] = "no_calendar"
+            feed_data["checked"] = True
             entry = {"date": today, "count": 0, "error": "no calendar produced"}
             if feed_data["history"] and feed_data["history"][-1]["date"] == today:
                 feed_data["history"][-1] = entry
             else:
                 feed_data["history"].append(entry)
             feed_data["history"] = feed_data["history"][-MAX_FEED_HISTORY:]
+        # A skipped scraper has no entry for today: keep its retained state but
+        # mark it unjudged, so the summary cannot read it as this build's.
+        for stem in sorted(expected - checked):
+            city_data["feeds"].setdefault(stem, {"history": []})["checked"] = False
         for k in [
             k for k in city_data["feeds"] if k not in current_basenames and k not in expected
         ]:
@@ -1009,6 +1015,7 @@ def build_city_slice(report: dict, city: str, prev_error_lines: set) -> dict:
             "count": hist[-1]["count"] if hist else None,
             "error": hist[-1].get("error") if hist else None,
             "content": fd.get("content"),
+            "checked": fd.get("checked", True),
             "history": hist[-30:],
         }
 

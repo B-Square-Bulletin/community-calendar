@@ -39,11 +39,12 @@ def _slice(*, problems=(), feeds=None, watching=(), build=None):
     }
 
 
-def _feed(content="ok", count=3, history=None):
+def _feed(content="ok", count=3, history=None, checked=True):
     return {
         "count": count,
         "error": None,
         "content": content,
+        "checked": checked,
         "history": history or [],
     }
 
@@ -661,3 +662,120 @@ def test_broken_feed_needs_attention_even_without_an_age(tmp_path):
     assert "### Needs attention (1)" in text
     assert "### Ongoing" not in text
     assert "## Generate Calendar build — ⚠️ success with warnings" in text
+
+
+def test_retained_failure_for_a_skipped_scraper_stays_ongoing(tmp_path):
+    """regenerate_only keeps a skipped scraper's broken body, but did not judge it."""
+    problems = [
+        {
+            "severity": 1,
+            "kind": "broken_feed",
+            "title": "feed_a is serving html, not ICS",
+            "detail": "0 future events in a file that is not a usable calendar",
+            "feed": "feed_a",
+        }
+    ]
+    report_dir = _write_slice(
+        tmp_path,
+        "bloomington",
+        _slice(
+            problems=problems,
+            feeds={"feed_a": _feed("not_ics:html", count=0, checked=False)},
+        ),
+    )
+
+    _, text = _run(tmp_path, report_dir, skipped=True)
+
+    assert "### Needs attention" not in text
+    assert "### Ongoing (1)" in text
+    assert "## Generate Calendar build — ✅ success" in text
+
+
+def test_tz_anomaly_resolves_its_source_before_the_colon(tmp_path):
+    """A tz anomaly title is "<source>: <message>"; the source is the prefix."""
+    problems = [
+        {
+            "severity": 3,
+            "kind": "tz_anomaly",
+            "title": "Upland Brewing: 2/10 events at suspicious hours",
+            "detail": "likely a -4h offset error",
+            "feed": None,
+        },
+        {
+            "severity": 1,
+            "kind": "no_calendar",
+            "title": "uplandbeer produced no calendar",
+            "detail": "no .ics was produced this build (scraper or download failed)",
+            "feed": "uplandbeer",
+            "repro": {
+                "display": "Upland Brewing",
+                "source": "python x.py",
+                "command": "python x.py",
+            },
+        },
+    ]
+    report_dir = _write_slice(
+        tmp_path,
+        "bloomington",
+        _slice(problems=problems, feeds={"uplandbeer": _feed("no_calendar", count=0)}),
+    )
+
+    _, text = _run(tmp_path, report_dir)
+
+    assert text.count("`uplandbeer`") == 1
+    row = next(line for line in text.splitlines() if "`uplandbeer`" in line)
+    assert "no calendar · tz anomaly" in row
+
+
+def test_unresolved_errors_merge_on_the_source_label(tmp_path):
+    problems = [
+        {
+            "severity": 1,
+            "kind": "new_error",
+            "title": "New error: Upland Brewing",
+            "detail": "HTTP 403",
+            "feed": None,
+        },
+        {
+            "severity": 3,
+            "kind": "ongoing_error",
+            "title": "Ongoing error: Upland Brewing",
+            "detail": "HTTP 500",
+        },
+    ]
+    report_dir = _write_slice(tmp_path, "bloomington", _slice(problems=problems))
+
+    _, text = _run(tmp_path, report_dir)
+
+    assert text.count("| Upland Brewing |") == 1
+    row = next(line for line in text.splitlines() if "Upland Brewing" in line)
+    assert "New error · ongoing error" in row
+
+
+def test_ongoing_error_detail_beats_the_generic_no_calendar_text(tmp_path):
+    problems = [
+        {
+            "severity": 1,
+            "kind": "no_calendar",
+            "title": "feed_a produced no calendar",
+            "detail": "no .ics was produced this build (scraper or download failed)",
+            "feed": "feed_a",
+        },
+        {
+            "severity": 3,
+            "kind": "ongoing_error",
+            "title": "Ongoing error: feed_a",
+            "detail": "HTTP 403 from upstream",
+        },
+    ]
+    report_dir = _write_slice(
+        tmp_path,
+        "bloomington",
+        _slice(problems=problems, feeds={"feed_a": _feed("no_calendar", count=0)}),
+    )
+
+    _, text = _run(tmp_path, report_dir)
+
+    row = next(line for line in text.splitlines() if "`feed_a`" in line)
+    assert "HTTP 403 from upstream" in row
+    assert "no .ics was produced" not in row

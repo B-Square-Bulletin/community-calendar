@@ -258,7 +258,10 @@ def test_skipped_scrapers_leave_prior_status_untouched(tmp_path, monkeypatch):
     feed = saved["cities"]["bloomington"]["feeds"]["hardtruth"]
     assert feed["history"] == [{"date": "2026-10-01", "count": 7}]
     assert "content" not in feed
-    assert report.build_city_slice(saved, "bloomington", set())["problems"] == []
+    assert feed["checked"] is False
+    slice_ = report.build_city_slice(saved, "bloomington", set())
+    assert slice_["problems"] == []
+    assert slice_["detail"]["feeds"]["hardtruth"]["checked"] is False
 
 
 def test_skipped_scrapers_still_check_live_feeds(tmp_path, monkeypatch):
@@ -294,11 +297,13 @@ def test_skipped_scrapers_still_check_live_feeds(tmp_path, monkeypatch):
     report.update_report(["bloomington"], report_path=str(report_path), scrapers_skipped=True)
 
     feeds = json.loads(report_path.read_text())["cities"]["bloomington"]["feeds"]
-    # A skipped scraper keeps its prior status.
+    # A skipped scraper keeps its prior status and is marked unjudged.
     assert feeds["uplandbeer"]["history"] == [{"date": "2026-10-01", "count": 4}]
     assert "content" not in feeds["uplandbeer"]
+    assert feeds["uplandbeer"]["checked"] is False
     # A live feed that produced no .ics is still a failure.
     assert feeds["bgcbloomington"]["content"] == "no_calendar"
+    assert feeds["bgcbloomington"]["checked"] is True
     # A source feeds.txt no longer lists is still retired.
     assert "retiredsrc" not in feeds
 
