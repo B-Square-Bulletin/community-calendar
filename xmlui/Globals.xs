@@ -178,6 +178,8 @@ function togglePick(event) {
     Authorization: 'Bearer ' + authSession?.access_token
   };
   const ids = window.eventMergedIds(event);
+  const pickId = window.eventPickId(event);
+  if (!ids.length || pickId == null) return;
   const existing = Actions.callApi({
     method: 'get',
     url: appGlobals.supabaseUrl + '/rest/v1/picks?select=id&user_id=eq.' + authUser.id + '&event_id=in.(' + ids.join(',') + ')',
@@ -204,7 +206,7 @@ function togglePick(event) {
       });
     });
     picksCounter = picksCounter + 1;
-  } else if (oneClickPick && event.id) {
+  } else if (oneClickPick && pickId != null) {
     // One-click pick: skip the editor and create pick directly
     Actions.callApi({
       method: 'post',
@@ -215,7 +217,7 @@ function togglePick(event) {
       }),
       body: {
         user_id: authUser.id,
-        event_id: event.id
+        event_id: pickId
       },
       invalidates: []
     });

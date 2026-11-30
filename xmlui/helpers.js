@@ -1476,7 +1476,8 @@ function dedupeEvents(events) {
       };
       delete out.sourceNames;
       delete out.structuredSources;
-      delete out._enrichment_event_id;
+      // Keep _enrichment_event_id: it is the stored event a virtual
+      // occurrence's Pick resolves to (see eventPickId).
       delete out._enrichment_is_original_occurrence;
       return out;
     })
@@ -1728,11 +1729,28 @@ function isEventPicked(mergedIds, picks) {
 // client-computed camelCase `mergedIds`; otherwise reads the view's `merged_ids`
 // column; otherwise the event is its own single-member group. Picks and
 // unpicks route through here so one card covers every stored member.
+// A virtual recurrence occurrence belongs to its linked stored event, not to
+// its synthetic `enrichment-…` id.
 function eventMergedIds(event) {
   if (!event) return [];
+  if (event._enrichment_event_id != null) return [event._enrichment_event_id];
+  if (event._enrichment_id != null) return [];
   if (Array.isArray(event.mergedIds) && event.mergedIds.length) return event.mergedIds;
   if (Array.isArray(event.merged_ids) && event.merged_ids.length) return event.merged_ids;
   return event.id != null ? [event.id] : [];
+}
+
+// The real event id a Pick may be stored against. A virtual occurrence with no
+// linked event has none, so it is not pickable and no synthetic id is posted.
+function eventPickId(event) {
+  if (!event) return null;
+  if (event._enrichment_event_id != null) return event._enrichment_event_id;
+  if (event._enrichment_id != null) return null;
+  return event.id != null ? event.id : null;
+}
+
+function isEventPickable(event) {
+  return eventPickId(event) != null;
 }
 
 // My Picks shows one row per stored Group, not one per picked member. Rows
@@ -2824,6 +2842,8 @@ if (typeof window !== 'undefined') {
   window.clearDedupeCache = clearDedupeCache;
   window.isEventPicked = isEventPicked;
   window.eventMergedIds = eventMergedIds;
+  window.eventPickId = eventPickId;
+  window.isEventPickable = isEventPickable;
   window.dedupePicks = dedupePicks;
   window.buildGoogleCalendarUrl = buildGoogleCalendarUrl;
   window.downloadEventICS = downloadEventICS;

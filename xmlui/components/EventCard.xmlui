@@ -139,7 +139,7 @@
         <SpaceFiller />
         <AddToCalendar event="{$props.event}" />
         <Icon
-          when="{authUser}"
+          when="{authUser && window.isEventPickable($props.event)}"
           name="l-bookmark-filled"
           width="$space-4"
           height="$space-4"
