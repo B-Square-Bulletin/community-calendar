@@ -45,11 +45,6 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
 
   if (!filtered.length) return [];
 
-  if (term) {
-    const clampedIndex = Math.max(0, Math.min(index, Math.max(0, filtered.length - 1)));
-    return filtered.slice(clampedIndex, clampedIndex + size);
-  }
-
   return filtered.slice(index, index + size);
 }
 
@@ -82,7 +77,6 @@ function applyDateCommit(commit, withScroll) {
   dateTruncationLabel = commit.truncationLabel;
   dateEmptyLabel = commit.emptyLabel;
   displayStartIndex = 0;
-  browseStartIndex = 0;
   if (withScroll) scrollRequest = scrollRequest + 1;
   window.syncDateParams(commit.urlParams);
 }

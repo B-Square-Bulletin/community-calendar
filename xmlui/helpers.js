@@ -830,19 +830,6 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
     return [];
   }
 
-  // During search we keep first-N behavior and hide paging controls in UI.
-  if (term) {
-    const clampedIndex = Math.max(0, Math.min(index, Math.max(0, filtered.length - 1)));
-    const page = filtered.slice(clampedIndex, clampedIndex + size);
-    if (typeof window !== 'undefined') {
-      window._moreHasMore = false;
-      window._moreNextIndex = null;
-      window._moreHasPrev = false;
-      window._morePrevIndex = null;
-    }
-    return page;
-  }
-
   const page = filtered.slice(index, index + size);
   const hasMore = index + size < filtered.length;
   const nextIndex = hasMore ? index + step : null;
@@ -865,10 +852,9 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
 // does not have (#146: 245 events in the window, 4 in the selected category,
 // yet "Later" paged that category into an empty list). Pure functions with
 // explicit arguments, because XMLUI reactivity tracks the arguments, not
-// mutations of globals (d86627969). The term branch matches getPagedEvents'
-// search first-N behavior, where the controls are hidden by markup anyway.
+// mutations of globals (d86627969). Search uses the same predicate at its own
+// page size (ticket 11), so every match stays reachable.
 function moreHasMore(events, term, startIndex, pageSize, category) {
-  if (term) return false;
   const filtered = filterEvents(events, term, category) || [];
   const size = pageSize || 50;
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
@@ -876,7 +862,6 @@ function moreHasMore(events, term, startIndex, pageSize, category) {
 }
 
 function moreHasPrev(events, term, startIndex, category) {
-  if (term) return false;
   const filtered = filterEvents(events, term, category) || [];
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
   // "Earlier" is available whenever a nonempty filtered list sits behind a

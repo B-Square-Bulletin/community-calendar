@@ -6,7 +6,6 @@
   var.viewMode="{'all'}"
   var.eventsEpoch="{0}"
   var.displayStartIndex="{0}"
-  var.browseStartIndex="{0}"
   global.scrollRequest="{0}"
   global.picksData="{null}"
   global.userSettingsData="{window._localHiddenSources ? [{ hidden_sources: window._localHiddenSources }] : null}"
@@ -115,7 +114,7 @@
        triggered the change. -->
   <ChangeListener
     listenTo="{categoryFilter}"
-    onDidChange="() => { displayStartIndex = 0; browseStartIndex = 0 }"
+    onDidChange="() => { displayStartIndex = 0 }"
   />
 
 
@@ -279,8 +278,8 @@
         id="searchBox"
         width="*"
         initialValue="{window.initialSearch || ''}"
-        onSearch="(val) => { filterTerm = val; displayStartIndex = browseStartIndex; window.syncSearchParam(val); }"
-        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; browseStartIndex = 0; scrollRequest = scrollRequest + 1"
+        onSearch="(val) => { filterTerm = val; displayStartIndex = 0; window.syncSearchParam(val); }"
+        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
       />
       <Select
         id="categorySelect"
@@ -384,12 +383,12 @@
     </VStack>
     <Spinner when="{!events.value && viewMode === 'all'}" />
     <Button
-      when="{!!events.value && viewMode === 'all' && !filterTerm && moreHasPrev(dateFilteredEvents, filterTerm, displayStartIndex, categoryFilter)}"
+      when="{!!events.value && viewMode === 'all' && moreHasPrev(dateFilteredEvents, filterTerm, displayStartIndex, categoryFilter)}"
       label="Earlier"
       variant="outlined"
       width="100%"
       marginBottom="$space-2"
-      onClick="const prevIndex = morePrevIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = prevIndex; browseStartIndex = prevIndex; scrollRequest = scrollRequest + 1;"
+      onClick="const prevIndex = morePrevIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = prevIndex; scrollRequest = scrollRequest + 1;"
     />
     <Masonry when="{!!events.value && viewMode === 'all' && layoutMode === 'multicol'}" data="{getPagedEvents(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter, eventsEpoch)}" columns="3" gap="$space-3" rowGap="0" minColumnWidth="300px">
       <EventCard event="{$item}" filterTerm="{filterTerm}" categoryColorMap="{window.categoryColorMap}" categoryList="{window.categoryList}" />
@@ -400,12 +399,12 @@
       </Items>
     </VStack>
     <Button
-      when="{!!events.value && viewMode === 'all' && !filterTerm && moreHasMore(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter)}"
+      when="{!!events.value && viewMode === 'all' && moreHasMore(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter)}"
       label="Later"
       variant="outlined"
       width="100%"
       marginTop="$space-2"
-      onClick="const nextIndex = moreNextIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = nextIndex; browseStartIndex = nextIndex; scrollRequest = scrollRequest + 1;"
+      onClick="const nextIndex = moreNextIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = nextIndex; scrollRequest = scrollRequest + 1;"
     />
     <VStack when="{viewMode === 'picks'}" gap="$space-2">
       <Text fontSize="$fontSize-sm" value="{window.dedupePicks(picks.value || []).length + ' events'}" />
