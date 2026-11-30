@@ -765,35 +765,6 @@ function shouldSkipFreshEmit(state, freshSig) {
 }
 window.shouldSkipFreshEmit = shouldSkipFreshEmit;
 
-// #247: merge the pages of the event prefetch into one payload. The query is
-// ordered start_time.asc, so pages concatenate in order; a page boundary that
-// shifts between requests can repeat a row, and deduplicating by id keeps the
-// first occurrence so the list neither gaps nor doubles. `truncated` means the
-// last page came back full, i.e. paging stopped before the Date window ended
-// (the shell's ceiling). Extracted from shell.js so vitest can pin it: shell
-// has no unit seam.
-function mergeEventPages(pages, pageSize) {
-  var rows = [];
-  if (!Array.isArray(pages)) return { rows: rows, truncated: false };
-  var seen = Object.create(null);
-  for (var p = 0; p < pages.length; p++) {
-    var page = pages[p];
-    if (!Array.isArray(page)) continue;
-    for (var i = 0; i < page.length; i++) {
-      var row = page[i];
-      if (!row) continue;
-      var key = String(row.id);
-      if (seen[key]) continue;
-      seen[key] = true;
-      rows.push(row);
-    }
-  }
-  var last = pages[pages.length - 1];
-  var truncated = !!(pageSize && Array.isArray(last) && last.length >= pageSize);
-  return { rows: rows, truncated: truncated };
-}
-window.mergeEventPages = mergeEventPages;
-
 // Filter events by search term with progressive narrowing
 var _prevTerm = '';
 var _prevCategory = '';

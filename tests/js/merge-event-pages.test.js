@@ -2,8 +2,8 @@
 // tests/js/merge-event-pages.test.js — #247 paged prefetch.
 //
 // shell.js cannot be loaded in vitest (no unit seam), so the page-merge it
-// depends on lives in helpers.js as window.mergeEventPages. These tests pin
-// the contract the shell needs: concatenate pages in request order, drop an
+// depends on lives in boot-decisions.js as window.mergeEventPages. These tests
+// pin the contract the shell needs: concatenate pages in request order, drop an
 // id that appears twice (a shifted page boundary), and report truncation only
 // when the last page was full — i.e. paging stopped before the window ended.
 import { describe, it, expect } from 'vitest';

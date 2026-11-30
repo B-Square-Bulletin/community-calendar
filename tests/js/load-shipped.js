@@ -32,6 +32,9 @@ function loadShipped(opts = {}) {
   global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   if (opts.document) global.document = opts.document;
 
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'boot-decisions.js'), 'utf8'), {
+    filename: 'boot-decisions.js',
+  });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'date-windows.js'), 'utf8'), {
     filename: 'date-windows.js',
   });

@@ -1414,8 +1414,11 @@
           assert(filterByDateWindow(evts, '2026-02-11T08:00:00.000Z', 'nope') === evts, 'Bad end must pass through');
         });
 
-        it('fails open to All on an inverted window', () => {
-          assert(filterByDateWindow(evts, '2026-02-18T08:00:00.000Z', '2026-02-11T08:00:00.000Z') === evts, 'Inverted window must pass through');
+        it('fails closed on an inverted window (both bounds present)', () => {
+          assert(
+            filterByDateWindow(evts, '2026-02-18T08:00:00.000Z', '2026-02-11T08:00:00.000Z').length === 0,
+            'Inverted explicit window must be empty'
+          );
         });
 
         it('Tonight keeps only starts in [17:00, midnight): 16:59, all-day, and next-midnight excluded', () => {
