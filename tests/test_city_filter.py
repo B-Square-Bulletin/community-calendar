@@ -102,6 +102,11 @@ def test_lowercase_state_words_in_venue_prose_are_not_address_markers():
     assert _in_area("The Venue, me")
 
 
+def test_city_state_without_a_comma_before_the_state_is_rejected():
+    assert not _in_area("114 E Gould St, Nashville TN 37203")
+    assert _in_area("114 E Gould St, Nashville IN 47448")
+
+
 def test_town_in_the_configured_state_is_in_area():
     assert _in_area("Brown County Music Center, 114 E Gould St, Nashville, IN")
 

@@ -75,6 +75,11 @@
   />
 
   <ChangeListener
+    listenTo="{authSession}"
+    onDidChange="() => { enrichments.refetch() }"
+  />
+
+  <ChangeListener
     listenTo="{userSettings.value}"
     onDidChange="() => { if (userSettings.value && userSettings.value.length) { userSettingsData = userSettings.value; const s = userSettingsData[0]; if (s) { if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) { window.setLayoutMode(s.layout_mode); layoutMode = s.layout_mode } if (s.image_mode && !window.hasImagesParam) { window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview'); showListImages = (s.image_mode !== 'preview') } oneClickPick = !!s.one_click_pick } } }"
   />
@@ -148,10 +153,18 @@
     id="enrichments"
     when="{city}"
     url="{appGlobals.supabaseUrl + '/rest/v1/event_enrichments?select=*&rrule=not.is.null' + (city ? '&city=eq.' + city : '')}"
-    headers="{{
-      apikey: appGlobals.supabasePublishableKey,
-      'Cache-Control': 'no-cache, no-store, must-revalidate'
-    }}"
+    headers="{
+      authSession
+        ? {
+            apikey: appGlobals.supabasePublishableKey,
+            Authorization: 'Bearer ' + authSession.access_token,
+            'Cache-Control': 'no-cache, no-store, must-revalidate'
+          }
+        : {
+            apikey: appGlobals.supabasePublishableKey,
+            'Cache-Control': 'no-cache, no-store, must-revalidate'
+          }
+    }"
   />
 
   <ChangeListener

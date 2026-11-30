@@ -69,7 +69,7 @@ US_STATES = (
 )
 CA_PROVINCES = "AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT"
 _STATE_RE = re.compile(rf", (?:{US_STATES}|{CA_PROVINCES})\b")  # ", CA" or ", ON"
-_CITY_STATE_RE = re.compile(rf", [A-Z][a-z]+ (?:{US_STATES}|{CA_PROVINCES})\b")
+_CITY_STATE_RE = re.compile(rf", [A-Z][a-z]+ ({US_STATES}|{CA_PROVINCES})\b")
 _ZIP_RE = re.compile(r"\b\d{5}\b")
 # A ZIP in postal position: a 5-digit (optionally ZIP+4) token at the end of the
 # location or immediately before a comma. Used when deciding whether an address
@@ -209,6 +209,9 @@ def location_matches_allowed_cities(
     # prose such as ", me" is still not treated as an address.
     if city_state:
         states = {s.upper() for s in _LOCATION_STATE_RE.findall(location)}
+        # ", Nashville TN" (no comma before the state) is already an address
+        # indicator; include its state in the same gate.
+        states |= {s.upper() for s in _CITY_STATE_RE.findall(location)}
         if town_match:
             states |= {s.upper() for s in _STATE_AT_END_RE.findall(location)}
         if states and city_state not in states:

@@ -40,13 +40,28 @@ ALTER TABLE event_enrichments
 CREATE OR REPLACE FUNCTION fill_event_enrichment_source_uid()
 RETURNS TRIGGER AS $$
 BEGIN
+  -- A detached enrichment's key is database-owned. Otherwise a curator could
+  -- clear a capture key (making its snapshots public) or point the row at a
+  -- different event. Service-role writes (no auth.uid()) are trusted.
+  IF TG_OP = 'UPDATE'
+     AND NEW.event_id IS NULL
+     AND NEW.source_uid IS DISTINCT FROM OLD.source_uid
+     AND auth.uid() IS NOT NULL
+  THEN
+    RAISE EXCEPTION 'source_uid is database-owned' USING ERRCODE = '42501';
+  END IF;
+
   IF NEW.event_id IS NOT NULL
-     AND (TG_OP = 'INSERT' OR NEW.event_id IS DISTINCT FROM OLD.event_id)
+     AND (
+       TG_OP = 'INSERT'
+       OR NEW.event_id IS DISTINCT FROM OLD.event_id
+       OR NEW.source_uid IS DISTINCT FROM OLD.source_uid
+     )
   THEN
     -- Copy the durable key only for an event this caller may see. A capture
     -- row is owner-only, so a guessed capture id must not copy the owner's
-    -- UUID into a publicly readable enrichment. Service-role writes (no
-    -- auth.uid()) are trusted and keep the key so captures still re-attach.
+    -- UUID into a publicly readable enrichment. Service-role writes are
+    -- trusted and keep the key so captures still re-attach.
     SELECT e.source_uid INTO NEW.source_uid
     FROM public.events e
     WHERE e.id = NEW.event_id
@@ -55,6 +70,9 @@ BEGIN
         OR e.source IS DISTINCT FROM 'poster_capture'
         OR e.source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
       );
+    IF NOT FOUND AND TG_OP = 'UPDATE' THEN
+      NEW.source_uid := OLD.source_uid;
+    END IF;
   END IF;
   RETURN NEW;
 END;
@@ -62,7 +80,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 DROP TRIGGER IF EXISTS event_enrichments_fill_source_uid ON event_enrichments;
 CREATE TRIGGER event_enrichments_fill_source_uid
-  BEFORE INSERT OR UPDATE OF event_id ON event_enrichments
+  BEFORE INSERT OR UPDATE OF event_id, source_uid ON event_enrichments
   FOR EACH ROW EXECUTE FUNCTION fill_event_enrichment_source_uid();
 
 -- 3b. Capture-derived enrichments keep the capture's privacy boundary. An

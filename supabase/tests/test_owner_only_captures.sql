@@ -15,7 +15,7 @@
 -- Or:  make test-sql
 
 BEGIN;
-SELECT plan(19);
+SELECT plan(22);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email)
 VALUES
@@ -281,6 +281,25 @@ SELECT is(
     'the owner''s enrichment keeps the capture key'
 );
 
+SELECT lives_ok(
+    $$
+      UPDATE event_enrichments SET source_uid = 'wrong'
+      WHERE curator_id = '00000000-0000-0000-0000-0000000000a1'
+        AND event_id = current_setting('test.owner_capture_id')::bigint
+    $$,
+    'a direct key edit is accepted by the trigger'
+);
+
+SELECT is(
+    (
+        SELECT source_uid FROM event_enrichments
+        WHERE curator_id = '00000000-0000-0000-0000-0000000000a1'
+          AND event_id = current_setting('test.owner_capture_id')::bigint
+    ),
+    'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111',
+    'a direct key edit is reset from the event'
+);
+
 RESET ROLE;
 
 -- Anon: a capture-derived enrichment is owner-only.
@@ -314,6 +333,37 @@ SELECT is(
     ),
     2,
     'service_role reads every capture'
+);
+
+RESET ROLE;
+
+-- A detached enrichment's key is database-owned: the owner cannot clear a
+-- capture key to make its snapshots public, nor repoint it at another event.
+DELETE FROM events
+WHERE source_uid =
+  'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111';
+
+DO $$
+BEGIN
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}',
+    true
+  );
+END
+$$;
+
+SET LOCAL ROLE authenticated;
+
+SELECT throws_ok(
+    $$
+      UPDATE event_enrichments SET source_uid = 'other-key'
+      WHERE curator_id = '00000000-0000-0000-0000-0000000000a1'
+        AND event_id IS NULL
+    $$,
+    '42501',
+    NULL,
+    'a detached key cannot be rewritten by its owner'
 );
 
 RESET ROLE;

@@ -70,12 +70,26 @@ CREATE TRIGGER event_enrichments_touch_updated_at
 -- Copies the durable key from the event on insert and when event_id is
 -- re-pointed, so a writer only has to send event_id (as the pick editor does).
 -- A capture is owner-only, so a guessed capture id copies nothing; only a
--- service-role write (no auth.uid()) is trusted to copy it.
+-- service-role write (no auth.uid()) is trusted to copy it. A detached row's
+-- key is database-owned, and a direct key edit on a linked row is reset from
+-- the event, so the key cannot drift or hide a capture snapshot.
 CREATE OR REPLACE FUNCTION fill_event_enrichment_source_uid()
 RETURNS TRIGGER AS $$
 BEGIN
+  IF TG_OP = 'UPDATE'
+     AND NEW.event_id IS NULL
+     AND NEW.source_uid IS DISTINCT FROM OLD.source_uid
+     AND auth.uid() IS NOT NULL
+  THEN
+    RAISE EXCEPTION 'source_uid is database-owned' USING ERRCODE = '42501';
+  END IF;
+
   IF NEW.event_id IS NOT NULL
-     AND (TG_OP = 'INSERT' OR NEW.event_id IS DISTINCT FROM OLD.event_id)
+     AND (
+       TG_OP = 'INSERT'
+       OR NEW.event_id IS DISTINCT FROM OLD.event_id
+       OR NEW.source_uid IS DISTINCT FROM OLD.source_uid
+     )
   THEN
     SELECT e.source_uid INTO NEW.source_uid
     FROM events e
@@ -85,13 +99,16 @@ BEGIN
         OR e.source IS DISTINCT FROM 'poster_capture'
         OR e.source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
       );
+    IF NOT FOUND AND TG_OP = 'UPDATE' THEN
+      NEW.source_uid := OLD.source_uid;
+    END IF;
   END IF;
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE TRIGGER event_enrichments_fill_source_uid
-  BEFORE INSERT OR UPDATE OF event_id ON event_enrichments
+  BEFORE INSERT OR UPDATE OF event_id, source_uid ON event_enrichments
   FOR EACH ROW EXECUTE FUNCTION fill_event_enrichment_source_uid();
 
 -- Trigger (on events): re-attaches a detached enrichment's event_id for a
