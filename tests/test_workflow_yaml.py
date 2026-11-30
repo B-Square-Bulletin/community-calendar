@@ -16,12 +16,17 @@ covers that in CI. The glob covers a new workflow with no edit here.
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from scripts.build_summary import STEP_LABELS  # noqa: E402
+
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
 WORKFLOWS = sorted(WORKFLOW_DIR.glob("*.yml")) + sorted(WORKFLOW_DIR.glob("*.yaml"))
 
@@ -138,6 +143,59 @@ def test_build_worktree_guard_precedes_the_archive_push():
     assert "grep -v" in run
     # A failure has to name the offending paths, not just exit 1.
     assert "GITHUB_STEP_SUMMARY" in run
+
+
+# The run summary reads the health-report slices, but the archive step cleans
+# the worktree, so a final step must read the copy stashed before that cleanup.
+SUMMARY_STEP = "Summarize the build"
+
+
+def test_build_summary_runs_last_from_the_stashed_slices():
+    path = WORKFLOW_DIR / "generate-calendar.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    steps = doc["jobs"]["generate-calendar"]["steps"]
+    names = [s.get("name") for s in steps]
+    assert names[-1] == SUMMARY_STEP, (
+        "The summary must run last so its phase table covers the archive push, "
+        "which is also the step that removes the worktree it reads."
+    )
+    summary = steps[-1]
+    assert summary.get("if") == "${{ always() }}", (
+        "A failed build is exactly when the summary is needed."
+    )
+    assert "$RUNNER_TEMP/build-summary" in summary.get("run", "")
+    assert '"$RUNNER_TEMP/build_summary.py"' in summary.get("run", ""), (
+        "Run the renderer from the stash: the archive step may leave the "
+        "worktree on the artifact-only orphan branch, where scripts/ is gone."
+    )
+    assert "toJSON(steps)" in (summary.get("env") or {}).get("STEPS_JSON", "")
+    assert "job.status" in (summary.get("env") or {}).get("JOB_STATUS", ""), (
+        "toJSON(steps) omits id-less steps, so a failed dependency install must "
+        "still reach the renderer through job.status."
+    )
+
+    stash = next(s for s in steps if s.get("name") == "Stash the summary renderer")
+    assert 'cp scripts/build_summary.py "$RUNNER_TEMP/build_summary.py"' in stash.get("run", "")
+
+    report = next(s for s in steps if s.get("name") == "Generate feed health report")
+    assert 'cp -r report "$RUNNER_TEMP/build-summary"' in report.get("run", ""), (
+        "The slices must be stashed before the archive step's git clean -fd."
+    )
+
+
+def test_summary_labels_and_workflow_step_ids_match():
+    """Every labelled phase exists, every workflow id is labelled, and ids are unique."""
+    path = WORKFLOW_DIR / "generate-calendar.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    steps = doc["jobs"]["generate-calendar"]["steps"]
+    ids = [s.get("id") for s in steps if s.get("id")]
+    assert len(ids) == len(set(ids)), f"duplicate step ids: {sorted(ids)}"
+    known = set(STEP_LABELS)
+    assert set(ids) == known, (
+        "summary labels and workflow step ids disagree.\n"
+        f"labelled but absent: {sorted(known - set(ids))}\n"
+        f"present but unlabelled: {sorted(set(ids) - known)}"
+    )
 
 
 # The inventory covers every city. A scoped run that wrote one over the archive

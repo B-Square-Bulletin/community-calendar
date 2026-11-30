@@ -37,8 +37,17 @@ jobs:
       TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
 
     steps:
+    - name: Record build start
+      # The summary reports total duration; GitHub exposes no start epoch.
+      run: echo "BUILD_STARTED_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+
     - name: Check out repository
       uses: actions/checkout@v6
+
+    - name: Stash the summary renderer
+      # The archive step can end on the artifact-only orphan branch, where
+      # scripts/ no longer exists, so the final step cannot rely on the worktree.
+      run: cp scripts/build_summary.py "$RUNNER_TEMP/build_summary.py"
 
     - name: Set up Python
       uses: astral-sh/setup-uv@v7
@@ -97,6 +106,7 @@ jobs:
     # Pending sources are processed into the feeds table BEFORE the
     # scrape step so a just-merged scraper executes in this same build.
     - name: Process pending feeds into DB
+      id: pending_feeds
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -114,6 +124,7 @@ jobs:
     # Adding or removing a scraper is a database operation; the generated
     # read-only feeds.txt documents what the DB drives.
     - name: Run scrapers from DB
+      id: scrapers
       if: github.event.inputs.regenerate_only != 'true'
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -135,6 +146,7 @@ jobs:
     # ==========================================
 
     - name: Download live feeds
+      id: download
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -152,6 +164,7 @@ jobs:
         done
 
     - name: Export feeds.txt from DB
+      id: feeds_export
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -174,6 +187,7 @@ jobs:
         exit "$failed"
 
     - name: Combine ICS files
+      id: combine
       run: |
         IFS=',' read -ra CITIES <<< "${{ steps.locations.outputs.list }}"
         for city in "${CITIES[@]}"; do
@@ -192,9 +206,11 @@ jobs:
     # Post-processing (all cities)
     # ==========================================
     - name: Generate cities.json
+      id: cities_json
       run: python scripts/generate_cities_json.py --cities "${{ steps.locations.outputs.manifest_list }}"
 
     - name: Convert ICS to JSON for Supabase
+      id: convert
       run: |
         IFS=',' read -ra CITIES <<< "${{ steps.locations.outputs.list }}"
         echo "Processing cities: ${CITIES[*]}"
@@ -229,6 +245,7 @@ jobs:
       run: bash scripts/restore_from_archive.sh "an RSS baseline" rss/
 
     - name: Generate RSS feeds
+      id: rss
       if: github.event.inputs.regenerate_only != 'true'
       run: |
         IFS=',' read -ra CITIES <<< "${{ steps.locations.outputs.list }}"
@@ -238,6 +255,7 @@ jobs:
         done
 
     - name: Classify events in JSON files
+      id: classify
       if: env.ANTHROPIC_API_KEY
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -260,6 +278,7 @@ jobs:
         curl -sfL "https://raw.githubusercontent.com/${{ github.repository }}/archive/report.json" -o report.json || true
 
     - name: Generate feed health report
+      id: report
       run: |
         skip_flag=""
         if [ "${{ github.event.inputs.regenerate_only }}" = "true" ]; then
@@ -267,8 +286,13 @@ jobs:
         fi
         python scripts/report.py --cities ${{ steps.locations.outputs.list }} --build-log build.log \
           --slice-dir report --template scripts/report_page_template.html $skip_flag
+        # The archive step cleans the worktree, and the summary step runs after
+        # it, so keep the slices where that cleanup cannot reach them.
+        rm -rf "$RUNNER_TEMP/build-summary"
+        cp -r report "$RUNNER_TEMP/build-summary"
 
     - name: Generate PRODID platform report
+      id: prodid
       # The inventory covers every city. A scoped run would publish a one-city
       # copy over the archive's full one; the carry-forward keeps the last full
       # inventory instead.
@@ -276,10 +300,12 @@ jobs:
       run: python scripts/prodid.py
 
     - name: Validate pipeline output
+      id: validate
       run: |
         python scripts/validate_pipeline.py --cities ${{ steps.locations.outputs.list }}
 
     - name: Upload events to Supabase
+      id: upload
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         SUPABASE_ANON_KEY: ${{ vars.SUPABASE_KEY }}
@@ -330,6 +356,7 @@ jobs:
         echo "Successfully loaded $TOTAL_INSERTED total events into Supabase"
 
     - name: Refresh deduplicated events
+      id: refresh
       env:
         SUPABASE_URL: ${{ vars.SUPABASE_URL }}
         SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -354,6 +381,7 @@ jobs:
     # failure too: the archive step cleans the worktree, which would hide the
     # offending paths.
     - name: Guard the build worktree
+      id: guard
       if: ${{ !cancelled() }}
       run: |
         offenders=$(
@@ -384,6 +412,7 @@ jobs:
     # health report and RSS feeds. A cancelled run is the exception: publishing
     # its half-built state would force-push over the last good snapshot.
     - name: Push build artifacts to archive branch
+      id: archive
       if: ${{ !cancelled() }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -478,3 +507,23 @@ jobs:
         # Return to main
         git checkout main
         git branch -D archive-snapshot 2>/dev/null || true
+
+    # always(): a failed build needs the summary most. Last on purpose so the
+    # phase table covers the archive push; reads the slices stashed before that
+    # step cleaned the worktree.
+    - name: Summarize the build
+      if: ${{ always() }}
+      env:
+        STEPS_JSON: ${{ toJSON(steps) }}
+        JOB_STATUS: ${{ job.status }}
+        CITIES: ${{ steps.locations.outputs.list }}
+        SCRAPERS_SKIPPED: ${{ github.event.inputs.regenerate_only == 'true' }}
+      run: |
+        if [ -f "$RUNNER_TEMP/build_summary.py" ]; then
+          python "$RUNNER_TEMP/build_summary.py" --report-dir "$RUNNER_TEMP/build-summary"
+        else
+          # A checkout failure skips the stash; the summary is the one place
+          # that failure should still be visible, not a second red step.
+          echo "## Generate Calendar build — ❔ summary unavailable" >> "$GITHUB_STEP_SUMMARY"
+          echo "The renderer was never stashed (checkout failed)." >> "$GITHUB_STEP_SUMMARY"
+        fi
