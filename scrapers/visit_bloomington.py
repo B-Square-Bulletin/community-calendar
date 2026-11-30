@@ -89,9 +89,10 @@ FORBIDDEN_RETRY_DELAYS = (CRAWL_DELAY, 30, 90, 180, 300)
 # Separately, the edge denies a page whose window contains a document it will
 # not serve: on 2026-11-30 every window covering occurrences 698-749 was
 # denied while the windows at 650 and 750 served, which killed the nightly at
-# page 15 every night. A denied page is bisected so one blocked document costs
-# a few occurrences, not the whole page; BISECT_DEPTH bounds the requests that
-# costs (2**BISECT_DEPTH per page, at most 6 occurrences dropped).
+# page 15 every night. A denied page is split so one blocked document costs a
+# leaf of it (at most 4 occurrences), not the page. BISECT_DEPTH bounds the cost: a
+# page plus two splits is at most 1 + 2 * (2 ** (BISECT_DEPTH + 1) - 1) = 31
+# requests, about a minute at the source's Crawl-delay.
 BISECT_DEPTH = 3
 
 # Silent-degradation guard: each run appends its occurrence count to a history
@@ -305,6 +306,17 @@ class VisitBloomingtonScraper(BaseScraper):
     def _events_params(token: str, options: dict[str, Any]) -> dict[str, str]:
         return {"json": json.dumps({"filter": {}, "options": options}), "token": token}
 
+    @staticmethod
+    def _page_options(skip: int, limit: int) -> dict[str, Any]:
+        """One query shape for pages and slices, so both order the inventory alike."""
+        return {
+            "limit": limit,
+            "skip": skip,
+            "count": True,
+            "castDocs": False,
+            "sort": {"date": 1, "rank": 1, "title_sort": 1},
+        }
+
     def _fetch_page(self, token: str, skip: int) -> tuple[list[dict], int | None]:
         """The docs of one page and the reported total, or a bisected window.
 
@@ -314,13 +326,7 @@ class VisitBloomingtonScraper(BaseScraper):
         backoff retry for a denial that leaves nothing servable -- that is the
         whole-host window, which does recover.
         """
-        options = {
-            "limit": PAGE_LIMIT,
-            "skip": skip,
-            "count": True,
-            "castDocs": False,
-            "sort": {"date": 1, "rank": 1, "title_sort": 1},
-        }
+        options = self._page_options(skip, PAGE_LIMIT)
         response = requests.get(
             EVENTS_URL,
             headers=HEADERS,
@@ -328,52 +334,54 @@ class VisitBloomingtonScraper(BaseScraper):
             timeout=REQUEST_TIMEOUT,
         )
         if response.status_code == 403:
-            half = PAGE_LIMIT // 2
-            docs = self._fetch_window(token, skip, half) + self._fetch_window(
-                token, skip + half, PAGE_LIMIT - half
-            )
+            docs, count = self._split(token, skip, PAGE_LIMIT, BISECT_DEPTH)
             if docs:
                 self.mark_source_reached()
-                return docs, None
+                return docs, count
+            time.sleep(CRAWL_DELAY)
             response = self._get(EVENTS_URL, self._events_params(token, options))
         _raise_for_status(response, EVENTS_URL)
         payload: dict[str, Any] = response.json().get("docs", {}) or {}
         self.mark_source_reached()
         return payload.get("docs") or [], payload.get("count") or 0
 
-    def _fetch_window(self, token: str, start: int, limit: int, depth: int = BISECT_DEPTH):
-        """The docs in [start, start+limit), splitting a window the edge denies.
+    def _fetch_window(
+        self, token: str, start: int, limit: int, depth: int = BISECT_DEPTH
+    ) -> tuple[list[dict], int | None]:
+        """The docs in [start, start+limit) and the total, splitting a denial.
 
         Returns what the edge will serve; a document that is denied even alone
-        is dropped with a warning rather than costing its neighbours.
+        is dropped with a warning rather than costing its neighbours. Only a
+        403 is a denial -- any other status is a server fault and must surface.
         """
-        options = {
-            "limit": limit,
-            "skip": start,
-            "count": True,
-            "castDocs": False,
-            "sort": {"date": 1, "rank": 1, "title_sort": 1},
-        }
         time.sleep(CRAWL_DELAY)
         response = requests.get(
             EVENTS_URL,
             headers=HEADERS,
-            params=self._events_params(token, options),
+            params=self._events_params(token, self._page_options(start, limit)),
             timeout=REQUEST_TIMEOUT,
         )
         if response.status_code == 200:
             payload: dict[str, Any] = response.json().get("docs", {}) or {}
-            return payload.get("docs") or []
-        if response.status_code != 403 or limit <= 1 or depth == 0:
+            return payload.get("docs") or [], payload.get("count")
+        if response.status_code != 403:
+            _raise_for_status(response, EVENTS_URL)
+        if limit <= 1 or depth == 0:
             logger.warning(
                 f"Visit Bloomington: {limit} occurrence(s) at skip={start} are "
                 f"denied (HTTP {response.status_code}); dropping them"
             )
-            return []
+            return [], None
+        return self._split(token, start, limit, depth - 1)
+
+    def _split(
+        self, token: str, start: int, limit: int, depth: int
+    ) -> tuple[list[dict], int | None]:
+        """Both halves of a denied window, plus whichever half reported the total."""
         half = limit // 2
-        return self._fetch_window(token, start, half, depth - 1) + self._fetch_window(
-            token, start + half, limit - half, depth - 1
-        )
+        left, left_count = self._fetch_window(token, start, half, depth)
+        right, right_count = self._fetch_window(token, start + half, limit - half, depth)
+        return left + right, left_count if left_count is not None else right_count
 
     def _fetch_docs(self, token: str) -> list[dict[str, Any]]:
         """Page the events endpoint until the reported `count` is exhausted.

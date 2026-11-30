@@ -731,6 +731,41 @@ class TestRequestSpacing:
         ]
 
 
+class TestFallbackSpacing:
+    """The first backoff attempt is spaced from the last slice, like every request."""
+
+    def test_crawl_delay_precedes_the_backoff_fallback(self):
+        order: list[tuple[str, str] | tuple[str, float]] = []
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            kind = "page" if options["limit"] == PAGE_LIMIT else "slice"
+            order.append((kind, url))
+            return _Resp(403)
+
+        def _sleep(seconds: float) -> None:
+            order.append(("sleep", seconds))
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep", side_effect=_sleep),
+            pytest.raises(RuntimeError, match="403"),
+        ):
+            scraper._fetch_page("tok", 50)
+
+        # The second page-level request is the backoff fallback; the first is
+        # the page that was refused.
+        pages = [i for i, item in enumerate(order) if item[0] == "page"]
+        assert len(pages) == len(FORBIDDEN_RETRY_DELAYS) + 2  # the page + the fallback
+        assert order[pages[1] - 1] == ("sleep", CRAWL_DELAY)
+
+
 class TestFetchRetry:
     """A denied page is bisected; a whole-host denial is waited out."""
 
@@ -778,6 +813,70 @@ class TestFetchRetry:
         assert len(missing) <= 2**BISECT_DEPTH
         assert scraper._source_reached is True
 
+    def test_a_denied_first_page_is_bisected_and_keeps_the_total(self):
+        # A newly published blocked occurrence sorts to the front, so page 0
+        # can be the denied one; the split must supply the total as well, or
+        # the exhaustion guard fails the run it just rescued.
+        blocked = 3
+        inventory = [
+            {
+                "recid": str(i),
+                "title": f"Event {i}",
+                "date": "2026-09-16T03:59:59.000Z",
+                "startDate": "2026-09-15T04:00:00.000Z",
+                "endDate": "2026-09-16T03:59:59.000Z",
+                "city": "Bloomington",
+                "state": "IN",
+            }
+            for i in range(20)
+        ]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        assert blocked not in {int(d["recid"]) for d in docs}
+        assert len(docs) >= len(inventory) - 2**BISECT_DEPTH
+
+    def test_a_non_403_inside_a_split_raises(self):
+        # Only a refusal may be dropped. A 500 means the calendar cannot be
+        # trusted to be complete, and the run must say so instead of shipping
+        # a quietly short inventory.
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(500)
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+            pytest.raises(RuntimeError, match="500"),
+        ):
+            scraper._fetch_page("tok", 0)
+
     def test_a_whole_host_denial_is_waited_out(self):
         # Nothing in the page is servable, so it is the tarpitted window rather
         # than one blocked document: back off and retry instead of dropping it.
@@ -796,7 +895,7 @@ class TestFetchRetry:
             if options["limit"] != PAGE_LIMIT:
                 return _Resp(403)  # every slice of the denied page
             page_attempts["n"] += 1
-            if page_attempts["n"] == 1:
+            if page_attempts["n"] <= 3:
                 return _Resp(403)
             return _Resp(200, payload=_events_payload(docs))
 
@@ -809,7 +908,9 @@ class TestFetchRetry:
             events = scraper.fetch_events()
 
         assert len(events) == 5
-        mock_sleep.assert_any_call(FORBIDDEN_RETRY_DELAYS[0])
+        # A distinctive delay: FORBIDDEN_RETRY_DELAYS[0] is the ordinary
+        # spacing, so it would pass on the retry-once code this replaced.
+        mock_sleep.assert_any_call(FORBIDDEN_RETRY_DELAYS[1])
 
     def test_exhausted_403_budget_raises(self):
         scraper = VisitBloomingtonScraper()
