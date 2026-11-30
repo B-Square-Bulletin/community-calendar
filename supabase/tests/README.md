@@ -55,6 +55,8 @@ Database tests in this repo target a disposable local project database. They are
 - `test_events_updated_at.sql` - verifies `events.updated_at` moves only when a feed-relevant column changes: every content field advances it, an identical upsert and non-content writes do not, and the read model exposes it
 - `test_event_enrichments_updated_at.sql` - verifies `event_enrichments.updated_at` advances on a feed-rendered enrichment edit, stays put on an identical re-upsert, a client-supplied value, or a non-feed write
 - `test_owner_only_captures.sql` - verifies a `poster_capture` row and its transcript are readable only by the user named in its `source_uid`: anon and a second signed-in user read nothing, the owner still sees it through Picks, ordinary events stay public, the public view excludes captures, and the service role reads every row
+- `test_capture_quota.sql` - verifies the capture usage RPC allows the first 20 extractions in a UTC day, refuses the 21st without incrementing, is service-role only, and uses one atomic `ON CONFLICT` statement
+- `test_capture_quota.sql` - verifies the capture usage RPC allows the first 20 extractions in a UTC day, refuses the 21st without incrementing, is service-role only, and uses one atomic `ON CONFLICT` statement
 
 ## Troubleshooting
 
