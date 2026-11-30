@@ -160,7 +160,7 @@ def test_new_error_and_no_calendar_merge_into_one_row(tmp_path):
     result, text = _run(tmp_path, report_dir)
 
     assert result.returncode == 0, result.stderr
-    assert "### Needs attention (1 new or recent)" in text
+    assert "### Needs attention (1)" in text
     assert text.count("| `buskirk_chumley` |") == 1
     row = next(line for line in text.splitlines() if "`buskirk_chumley`" in line)
     assert "New error · no calendar" in row
@@ -386,7 +386,7 @@ def test_source_absent_only_this_build_is_attention(tmp_path):
 
     _, text = _run(tmp_path, report_dir)
 
-    assert "### Needs attention (1 new or recent)" in text
+    assert "### Needs attention (1)" in text
     assert "### Ongoing" not in text
     row = next(line for line in text.splitlines() if "`feed_a`" in line)
     assert "| 2026-11-29 |" in row
@@ -478,19 +478,28 @@ def test_worst_severity_first_across_cities(tmp_path):
             problems=[
                 {
                     "severity": 1,
-                    "kind": "broken_feed",
-                    "title": "broken is serving html, not ICS",
-                    "detail": "0 future events in a file that is not a usable calendar",
-                    "feed": "broken",
+                    "kind": "no_calendar",
+                    "title": "davis_old produced no calendar",
+                    "detail": "no .ics was produced this build (scraper or download failed)",
+                    "feed": "davis_old",
                 }
             ],
-            feeds={"broken": _feed("not_ics:html", count=0)},
+            feeds={
+                "davis_old": _feed(
+                    "no_calendar",
+                    count=0,
+                    history=[
+                        {"date": "2026-11-01", "count": 0, "error": "no calendar produced"},
+                        {"date": "2026-11-29", "count": 0, "error": "no calendar produced"},
+                    ],
+                )
+            },
         ),
     )
 
     _, text = _run(tmp_path, report_dir, cities="bloomington,davis")
 
-    assert text.index("`davis/broken`") < text.index("`bloomington/slow`")
+    assert text.index("`davis/davis_old`") < text.index("`bloomington/slow`")
 
 
 def test_partial_missing_slice_keeps_city_prefixes(tmp_path):
@@ -595,3 +604,60 @@ def test_partial_missing_delta_keeps_the_aggregate_unknown(tmp_path):
     _, text = _run(tmp_path, report_dir, cities="bloomington,davis")
 
     assert "**Events:** 5,941 (—)" in text
+
+
+def test_absence_that_started_before_this_build_is_ongoing(tmp_path):
+    """A skipped scraper keeps its previous no-calendar history; it is not new."""
+    problems = [
+        {
+            "severity": 1,
+            "kind": "no_calendar",
+            "title": "feed_a produced no calendar",
+            "detail": "no .ics was produced this build (scraper or download failed)",
+            "feed": "feed_a",
+        }
+    ]
+    data = _slice(
+        problems=problems,
+        feeds={
+            "feed_a": _feed(
+                "no_calendar",
+                count=0,
+                history=[
+                    {"date": "2026-11-29", "count": 0, "error": "no calendar produced"},
+                ],
+            )
+        },
+    )
+    # Today's build skipped the scrapers, so no entry was added for today.
+    data["generated"] = "2026-11-30T04:33:56+00:00"
+    report_dir = _write_slice(tmp_path, "bloomington", data)
+
+    _, text = _run(tmp_path, report_dir, skipped=True)
+
+    assert "### Needs attention" not in text
+    assert "### Ongoing (1)" in text
+    assert "## Generate Calendar build — ✅ success" in text
+
+
+def test_broken_feed_needs_attention_even_without_an_age(tmp_path):
+    problems = [
+        {
+            "severity": 1,
+            "kind": "broken_feed",
+            "title": "feed_a is serving html, not ICS",
+            "detail": "0 future events in a file that is not a usable calendar",
+            "feed": "feed_a",
+        }
+    ]
+    report_dir = _write_slice(
+        tmp_path,
+        "bloomington",
+        _slice(problems=problems, feeds={"feed_a": _feed("not_ics:html", count=0)}),
+    )
+
+    _, text = _run(tmp_path, report_dir)
+
+    assert "### Needs attention (1)" in text
+    assert "### Ongoing" not in text
+    assert "## Generate Calendar build — ⚠️ success with warnings" in text

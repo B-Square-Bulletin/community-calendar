@@ -30,7 +30,7 @@ SCRAPERS_SKIPPED_NOTE = (
 
 # Kinds with recency semantics belong in "Needs attention"; the rest are the
 # chronic state of the source and stay collapsed under "Ongoing".
-ATTENTION_KINDS = {"new_error", "newly_silent", "drop"}
+ATTENTION_KINDS = {"new_error", "broken_feed", "newly_silent", "drop"}
 KIND_LABELS = {
     "new_error": "New error",
     "broken_feed": "broken content",
@@ -61,7 +61,9 @@ def load_slices(report_dir: Path, cities: list[str]) -> tuple[dict[str, dict], l
         path = report_dir / city / "report.json"
         try:
             slices[city] = json.loads(path.read_text(encoding="utf-8"))
-        except OSError, ValueError:
+        except OSError:
+            missing.append(city)
+        except ValueError:
             missing.append(city)
     return slices, missing
 
@@ -139,8 +141,14 @@ def absence_since(slice_: dict, feed: str):
 
 
 def absence_is_new(slice_: dict, feed: str) -> bool:
-    """True when the absence is only the newest build, so it is new, not chronic."""
-    return len(no_calendar_streak(slice_, feed)) == 1
+    """True when the absence started in this build, so it is new, not chronic.
+
+    A skipped scraper keeps its previous no-calendar history and gets no entry
+    for today, so a one-entry streak alone is not proof of a new failure.
+    """
+    streak = no_calendar_streak(slice_, feed)
+    generated = str(slice_.get("generated") or "")[:10]
+    return len(streak) == 1 and bool(generated) and streak[0].get("date") == generated
 
 
 def silent_since(slice_: dict, feed: str):
@@ -432,7 +440,7 @@ def render(
         lines += [SCRAPERS_SKIPPED_NOTE, ""]
 
     if attention:
-        lines += [f"### Needs attention ({len(attention)} new or recent)", ""]
+        lines += [f"### Needs attention ({len(attention)})", ""]
         lines += TABLE_HEAD
         lines += [problem_row(city, g, multi_city) for city, g in attention]
         lines.append("")
