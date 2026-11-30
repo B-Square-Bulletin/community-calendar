@@ -69,13 +69,22 @@ CREATE TRIGGER event_enrichments_touch_updated_at
 
 -- Copies the durable key from the event on insert and when event_id is
 -- re-pointed, so a writer only has to send event_id (as the pick editor does).
+-- A capture is owner-only, so a guessed capture id copies nothing; only a
+-- service-role write (no auth.uid()) is trusted to copy it.
 CREATE OR REPLACE FUNCTION fill_event_enrichment_source_uid()
 RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.event_id IS NOT NULL
      AND (TG_OP = 'INSERT' OR NEW.event_id IS DISTINCT FROM OLD.event_id)
   THEN
-    SELECT source_uid INTO NEW.source_uid FROM events WHERE id = NEW.event_id;
+    SELECT e.source_uid INTO NEW.source_uid
+    FROM events e
+    WHERE e.id = NEW.event_id
+      AND (
+        auth.uid() IS NULL
+        OR e.source IS DISTINCT FROM 'poster_capture'
+        OR e.source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+      );
   END IF;
   RETURN NEW;
 END;
@@ -116,10 +125,19 @@ CREATE INDEX IF NOT EXISTS idx_event_enrichments_curator_id ON event_enrichments
 -- Enable Row Level Security
 ALTER TABLE event_enrichments ENABLE ROW LEVEL SECURITY;
 
--- Allow anyone to read enrichments
-CREATE POLICY "Enrichments are publicly readable"
+-- Enrichments are public, except a capture-derived enrichment: its source_uid
+-- keeps the capture owner's key, so only that owner may read it. Rows whose
+-- source_uid is NULL or an ordinary event key stay public.
+CREATE POLICY "Enrichments are public except owner-only captures"
   ON event_enrichments FOR SELECT
-  USING (true);
+  USING (
+    source_uid IS NULL
+    OR source_uid NOT LIKE 'poster_capture:%'
+    OR (
+      auth.uid() IS NOT NULL
+      AND source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+    )
+  );
 
 -- Users can insert their own enrichments
 CREATE POLICY "Users can insert own enrichments"

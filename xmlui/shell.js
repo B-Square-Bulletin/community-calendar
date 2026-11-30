@@ -706,17 +706,19 @@ window._xsLogs = [];
           });
       }
 
-      // Fetch successive start_time.asc pages and merge them (#247). Paging
-      // stops when a short page proves the window is exhausted, when the
-      // safety ceiling is reached, or when the user switches city — the
-      // stale-city guard also guarantees a payload never mixes two cities.
-      // Resolves to {rows, truncated} or null when abandoned.
+      // Fetch successive start_time.asc,id.asc pages and merge them (#247).
+      // A page is "complete" only when the server returns nothing: PostgREST
+      // may cap the response below our requested limit (config.toml max_rows),
+      // so a short page is not proof the window ended. Advance by the rows
+      // actually returned, stop on an empty page or the safety ceiling, or when
+      // the user switches city. Resolves to {rows, truncated} or null.
       function fetchEventPages(city) {
         var pages = [];
         var total = 0;
         function next(offset) {
           if (city !== window.cityFilter) return Promise.resolve(null); // stale-city guard (#76)
-          return fetch(eventsUrl(city, offset), { headers: eventsHeaders() })
+          var limit = Math.min(EVENTS_PAGE_SIZE, EVENTS_FETCH_CEILING - total);
+          return fetch(eventsUrl(city, offset, limit), { headers: eventsHeaders() })
             .then(function (res) {
               return res.json();
             })
@@ -724,7 +726,7 @@ window._xsLogs = [];
               if (!Array.isArray(rows)) return null;
               pages.push(rows);
               total += rows.length;
-              if (rows.length < EVENTS_PAGE_SIZE) {
+              if (rows.length === 0) {
                 return window.mergeEventPages(pages, EVENTS_PAGE_SIZE);
               }
               if (total >= EVENTS_FETCH_CEILING) {
@@ -735,7 +737,7 @@ window._xsLogs = [];
                   };
                 });
               }
-              return next(offset + EVENTS_PAGE_SIZE);
+              return next(offset + rows.length);
             });
         }
         return next(0).then(function (merged) {

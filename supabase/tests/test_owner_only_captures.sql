@@ -15,7 +15,7 @@
 -- Or:  make test-sql
 
 BEGIN;
-SELECT plan(13);
+SELECT plan(19);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email)
 VALUES
@@ -60,6 +60,16 @@ VALUES (
     WHERE source_uid =
       'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111'
   )
+);
+
+SELECT set_config(
+  'test.owner_capture_id',
+  (
+    SELECT id::text FROM events
+    WHERE source_uid =
+      'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111'
+  ),
+  true
 );
 
 -- The view is a materialized snapshot; refresh it so the assertion below
@@ -154,6 +164,41 @@ SELECT is(
     'a signed-in user still reads ordinary events'
 );
 
+SELECT throws_ok(
+    $$
+      INSERT INTO picks (user_id, event_id)
+      VALUES (
+        '00000000-0000-0000-0000-0000000000a2',
+        current_setting('test.owner_capture_id')::bigint
+      )
+    $$,
+    '42501',
+    NULL,
+    'another user cannot pick a hidden capture'
+);
+
+SELECT lives_ok(
+    $$
+      INSERT INTO event_enrichments (event_id, curator_id, title)
+      VALUES (
+        current_setting('test.owner_capture_id')::bigint,
+        '00000000-0000-0000-0000-0000000000a2',
+        'probe'
+      )
+    $$,
+    'another user may create their own enrichment row'
+);
+
+SELECT is(
+    (
+        SELECT source_uid FROM event_enrichments
+        WHERE curator_id = '00000000-0000-0000-0000-0000000000a2'
+          AND event_id = current_setting('test.owner_capture_id')::bigint
+    ),
+    NULL,
+    'another user''s enrichment does not copy the capture key'
+);
+
 RESET ROLE;
 
 -- The owner: capture and transcript visible, other users' captures are not,
@@ -211,6 +256,50 @@ SELECT is(
     ),
     1,
     'the owner''s picks-with-event query returns the capture'
+);
+
+SELECT lives_ok(
+    $$
+      INSERT INTO event_enrichments (event_id, curator_id, rrule, title)
+      VALUES (
+        current_setting('test.owner_capture_id')::bigint,
+        '00000000-0000-0000-0000-0000000000a1',
+        'FREQ=WEEKLY',
+        'owner note'
+      )
+    $$,
+    'the owner may enrich their own capture'
+);
+
+SELECT is(
+    (
+        SELECT source_uid FROM event_enrichments
+        WHERE curator_id = '00000000-0000-0000-0000-0000000000a1'
+          AND event_id = current_setting('test.owner_capture_id')::bigint
+    ),
+    'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111',
+    'the owner''s enrichment keeps the capture key'
+);
+
+RESET ROLE;
+
+-- Anon: a capture-derived enrichment is owner-only.
+DO $$
+BEGIN
+  PERFORM set_config('request.jwt.claims', '', true);
+END
+$$;
+
+SET LOCAL ROLE anon;
+
+SELECT is(
+    (
+        SELECT count(*)::int FROM event_enrichments
+        WHERE source_uid =
+          'poster_capture:00000000-0000-0000-0000-0000000000a1:11111111-1111-1111-1111-111111111111'
+    ),
+    0,
+    'anon reads no capture-derived enrichment'
 );
 
 RESET ROLE;

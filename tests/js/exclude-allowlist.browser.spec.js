@@ -26,10 +26,11 @@ function event(id, title, source) {
 async function stubRest(page, rows) {
   await page.route('**/rest/v1/**', (route) => {
     if (route.request().url().includes('/deduplicated_events')) {
+      const offset = new URL(route.request().url()).searchParams.get('offset');
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(rows),
+        body: offset === '0' ? JSON.stringify(rows) : '[]',
       });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
@@ -103,5 +104,22 @@ test('an allowlisted valid payload applies its exclusions', async ({ page }) => 
   await expect(page.getByText('Hidden Event', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.externalExclusions)).toEqual({
     excludedSources: ['Hidden Source'],
+    excludedCategories: [],
+    excludedEvents: [],
+    requireApproval: false,
+    lastReviewed: null,
   });
+});
+
+test('an allowlisted malformed payload is ignored instead of breaking ingestion', async ({
+  page,
+}) => {
+  await stubRest(page, [event(1, 'Shown Event', 'Visible Source')]);
+  // A list field with the wrong shape would throw in filterExternalExclusions.
+  await page.route('https://raw.githubusercontent.com/**', (route) =>
+    fulfillJson(route, { excludedEvents: { not: 'a list' } })
+  );
+  await page.goto(bootUrl(ALLOWED_EXCLUDE));
+  await expect(page.getByText('Shown Event', { exact: true })).toBeVisible({ timeout: 45000 });
+  expect(await page.evaluate(() => window.externalExclusions)).toBeNull();
 });

@@ -94,6 +94,7 @@ function respondToEvents(query) {
   const termMatch = or.match(/ilike\.\*(.+?)\*/);
   const term = termMatch ? termMatch[1].toLowerCase() : null;
   const limit = parseInt(params.get('limit') || '0', 10) || Infinity;
+  const offset = parseInt(params.get('offset') || '0', 10) || 0;
 
   return dataset()
     .filter((row) => !city || row.city === city)
@@ -105,7 +106,7 @@ function respondToEvents(query) {
           (v || '').toLowerCase().includes(term)
         )
     )
-    .slice(0, limit);
+    .slice(offset, offset + limit);
 }
 
 async function boot(page) {

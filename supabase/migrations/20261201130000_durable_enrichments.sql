@@ -43,7 +43,18 @@ BEGIN
   IF NEW.event_id IS NOT NULL
      AND (TG_OP = 'INSERT' OR NEW.event_id IS DISTINCT FROM OLD.event_id)
   THEN
-    SELECT source_uid INTO NEW.source_uid FROM events WHERE id = NEW.event_id;
+    -- Copy the durable key only for an event this caller may see. A capture
+    -- row is owner-only, so a guessed capture id must not copy the owner's
+    -- UUID into a publicly readable enrichment. Service-role writes (no
+    -- auth.uid()) are trusted and keep the key so captures still re-attach.
+    SELECT e.source_uid INTO NEW.source_uid
+    FROM public.events e
+    WHERE e.id = NEW.event_id
+      AND (
+        auth.uid() IS NULL
+        OR e.source IS DISTINCT FROM 'poster_capture'
+        OR e.source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+      );
   END IF;
   RETURN NEW;
 END;
@@ -53,6 +64,26 @@ DROP TRIGGER IF EXISTS event_enrichments_fill_source_uid ON event_enrichments;
 CREATE TRIGGER event_enrichments_fill_source_uid
   BEFORE INSERT OR UPDATE OF event_id ON event_enrichments
   FOR EACH ROW EXECUTE FUNCTION fill_event_enrichment_source_uid();
+
+-- 3b. Capture-derived enrichments keep the capture's privacy boundary. An
+--     enrichment whose source_uid is a poster_capture key is readable only by
+--     that capture's owner; ordinary curator enrichments stay public. A
+--     non-owner's attempt to enrich a hidden capture leaves source_uid NULL
+--     (the fill trigger above), so it cannot carry the owner's key or become
+--     owner-readable.
+DROP POLICY IF EXISTS "Enrichments are publicly readable" ON public.event_enrichments;
+DROP POLICY IF EXISTS "Enrichments are public except owner-only captures"
+  ON public.event_enrichments;
+CREATE POLICY "Enrichments are public except owner-only captures"
+  ON public.event_enrichments FOR SELECT
+  USING (
+    source_uid IS NULL
+    OR source_uid NOT LIKE 'poster_capture:%'
+    OR (
+      auth.uid() IS NOT NULL
+      AND source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+    )
+  );
 
 -- 4. Re-attach a detached enrichment when the event reappears. AFTER, because
 --    during BEFORE INSERT the events row does not exist yet and the FK on

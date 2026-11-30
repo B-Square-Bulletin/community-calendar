@@ -81,10 +81,11 @@ async function bootCachedThenFresh(page, cached, fresh) {
   await page.route('**/rest/v1/**', async (route) => {
     if (route.request().url().includes('/deduplicated_events')) {
       await freshGate;
+      const offset = new URL(route.request().url()).searchParams.get('offset');
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(fresh),
+        body: offset === '0' ? JSON.stringify(fresh) : '[]',
       });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });

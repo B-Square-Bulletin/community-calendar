@@ -25,3 +25,25 @@ CREATE POLICY "Ordinary events are public; captures are owner-only"
       AND source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
     )
   );
+
+-- A Pick must not become a read path around the policy above. A user can pick
+-- only an event they can see, so a guessed capture id is rejected at insert
+-- time; the my-picks feed separately filters pre-existing picks.
+DROP POLICY IF EXISTS "Users can insert own picks" ON public.picks;
+CREATE POLICY "Users can insert own picks"
+  ON public.picks FOR INSERT
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1
+      FROM public.events e
+      WHERE e.id = picks.event_id
+        AND (
+          e.source IS DISTINCT FROM 'poster_capture'
+          OR (
+            auth.uid() IS NOT NULL
+            AND e.source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+          )
+        )
+    )
+  );

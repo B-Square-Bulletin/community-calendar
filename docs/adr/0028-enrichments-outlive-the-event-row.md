@@ -40,7 +40,10 @@ knowing anything about a durable key.
 2. **A `BEFORE INSERT OR UPDATE OF event_id` trigger copies the key from the
    event.** Writers keep sending only `event_id`, as the pick editor does. A
    client-supplied `source_uid` is overwritten when the event is known, so the
-   key cannot drift from the event it points at.
+   key cannot drift from the event it points at. A capture key
+   (`poster_capture:<user-id>:<uuid>`) is copied only for the capture's owner
+   or a service-role write, and a capture-derived enrichment is owner-readable;
+   a non-owner cannot use the lookup to publish the owner's id.
 
 3. **The foreign key is `ON DELETE SET NULL`.** Deleting the event detaches the
    enrichment instead of destroying it. The snapshot columns make the detached

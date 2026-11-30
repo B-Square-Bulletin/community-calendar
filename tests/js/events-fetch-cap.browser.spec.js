@@ -104,7 +104,26 @@ test('page 1 + page 2 merge: an event only on page 2 renders, no duplicates', as
   const cached = await cachedRows(page, CITY);
   expect(cached).toHaveLength(PAGE_SIZE + 1000);
   expect(new Set(cached.map((row) => row.id)).size).toBe(PAGE_SIZE + 1000);
-  expect(offsets).toEqual([0, PAGE_SIZE]);
+  expect(offsets).toEqual([0, PAGE_SIZE, PAGE_SIZE + 1000]);
+});
+
+test('a server cap below the requested limit still pages to the end', async ({ page }) => {
+  // PostgREST max_rows can cap a limit=6000 request at 1,000 rows. A short page
+  // is not proof the window ended; only an empty page is.
+  const CAP = 1000;
+  const offsets = await stubRest(page, (offset) =>
+    offset < 3000 ? rows(offset + 1, CAP, 'Capped ') : []
+  );
+
+  await page.goto('/xmlui/index.html?city=' + CITY);
+  await expect
+    .poll(() => page.evaluate(() => window.__ccEmitSig || null), { timeout: 45000 })
+    .not.toBeNull();
+
+  const cached = await cachedRows(page, CITY);
+  expect(cached).toHaveLength(3000);
+  expect(new Set(cached.map((row) => row.id)).size).toBe(3000);
+  expect(offsets).toEqual([0, 1000, 2000, 3000]);
 });
 
 test('endless full pages stop at the ceiling and show the truncation notice', async ({ page }) => {
@@ -184,12 +203,18 @@ test('a city switch does not merge the previous city’s pages', async ({ page }
           body: JSON.stringify(rows(1, PAGE_SIZE, 'Bloom One ')),
         });
       }
+      if (offset > PAGE_SIZE) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      }
       await bloomingtonPageTwoGate;
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify([event(9001, 'Bloom Two Only', 9001)]),
       });
+    }
+    if (offsetOf(url) > 0) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
     }
     return route.fulfill({
       status: 200,

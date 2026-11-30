@@ -24,7 +24,8 @@ view's filter hides a row from that view only; it never protected the table.
 Two readers must keep working. The owner's Picks view embeds the event
 (`picks?select=*,events(*)`) as the signed-in user, so it needs the capture row
 visible through `events` RLS. The `my-picks` edge function reads with the
-service role, which bypasses RLS, so it is unaffected either way.
+service role, which bypasses RLS, so it must apply the same ownership boundary
+itself.
 
 ## Decision
 
@@ -65,13 +66,21 @@ OR (
    policy. The old frontend only reads public events and its own Picks, and the
    new frontend never relies on reading another user's capture.
 
+7. **Picks and their readers enforce the same boundary.** A Pick may only name
+   an event the picker can see, so a guessed capture id cannot be inserted;
+   `my-picks` filters any pre-existing Pick that points at another user's
+   capture because it reads with the service role. A capture-derived
+   enrichment keeps the capture key only for the owner and is owner-readable,
+   so an enrichment cannot become a side channel for the owner's id or note.
+
 ## Consequences
 
 - The anon key and any other signed-in account get zero rows — and no
   transcript — for a capture they do not own.
 - The owner still sees the capture through the `events` embed in Picks, so the
   "turn my capture into a Pick" flow keeps working.
-- `my-picks` keeps reading every row with the service role.
+- `my-picks` reads every row with the service role but returns only events the
+  token's owner may see; another user's capture is filtered out.
 - The ownership rule lives in a string prefix rather than a column or a
   foreign key. A future change to the capture key must change the policy with
   it; the pgTAP suite (`test_owner_only_captures.sql`) fails if it does not.
