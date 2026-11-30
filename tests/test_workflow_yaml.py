@@ -140,6 +140,40 @@ def test_build_worktree_guard_precedes_the_archive_push():
     assert "GITHUB_STEP_SUMMARY" in run
 
 
+# The run summary reads the health-report slices, but the archive step cleans
+# the worktree, so a final step must read the copy stashed before that cleanup.
+SUMMARY_STEP = "Summarize the build"
+
+
+def test_build_summary_runs_last_from_the_stashed_slices():
+    path = WORKFLOW_DIR / "generate-calendar.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    steps = doc["jobs"]["generate-calendar"]["steps"]
+    names = [s.get("name") for s in steps]
+    assert names[-1] == SUMMARY_STEP, (
+        "The summary must run last so its phase table covers the archive push, "
+        "which is also the step that removes the worktree it reads."
+    )
+    summary = steps[-1]
+    assert summary.get("if") == "${{ always() }}", (
+        "A failed build is exactly when the summary is needed."
+    )
+    assert "$RUNNER_TEMP/build-summary" in summary.get("run", "")
+    assert '"$RUNNER_TEMP/build_summary.py"' in summary.get("run", ""), (
+        "Run the renderer from the stash: the archive step may leave the "
+        "worktree on the artifact-only orphan branch, where scripts/ is gone."
+    )
+    assert "toJSON(steps)" in (summary.get("env") or {}).get("STEPS_JSON", "")
+
+    stash = next(s for s in steps if s.get("name") == "Stash the summary renderer")
+    assert 'cp scripts/build_summary.py "$RUNNER_TEMP/build_summary.py"' in stash.get("run", "")
+
+    report = next(s for s in steps if s.get("name") == "Generate feed health report")
+    assert 'cp -r report "$RUNNER_TEMP/build-summary"' in report.get("run", ""), (
+        "The slices must be stashed before the archive step's git clean -fd."
+    )
+
+
 # The inventory covers every city. A scoped run that wrote one over the archive
 # copy would serve a wrong count at the documented URL until the next nightly.
 PRODID_STEP = "Generate PRODID platform report"

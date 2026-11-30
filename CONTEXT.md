@@ -33,7 +33,7 @@ A venue, organization, group, or government body that contributes events to the 
 _Avoid_: Venue, organization (when referring to the calendar entry point)
 
 **Feed**:
-The technical mechanism that delivers events from a source — an ICS URL or a scraper command. One source has one feed. The implementation layer — what the pipeline operates on.
+The technical mechanism that delivers events from a source — an ICS URL or a scraper command. One source has one feed. The implementation layer — what the pipeline operates on. The health report groups every source stem under a `feeds` key, so a scraper appears there too; that key is not this glossary's Feed.
 _Avoid_: URL, scraper (when referring to the abstraction)
 
 **Build**:
@@ -67,6 +67,10 @@ _Avoid_: Successful source (when ingestion success is meant), processed source
 **Run history**:
 A bounded record of a scraper's per-run event counts, kept across builds so a run that returns far fewer events than its own recent median is caught instead of published silently. It is state, not output: the build restores it before the scrapers run.
 _Avoid_: Scrape log, report (when the run history is meant)
+
+**Build summary**:
+The glance layer a build publishes to its GitHub Actions run summary: status, per-city volume, the sources that need attention, and the phase outcomes. It is derived from the health report's per-city slices, so it carries no source detail of its own.
+_Avoid_: Report (when the run summary is meant), dashboard
 
 **Cut-off calendar**:
 An ICS body whose blocks do not pair up — one still open at the end, an `END` that does not close the block it is in, a block outside a calendar, or content outside every block — so it is not a Ran source: a failed ingestion rather than a Quiet source, because the body cannot be trusted to be the source's complete calendar. A body that simply ends inside an open block is reported as `truncated`; anything else is a `not_ics:<detail>` body, including html, json and empty responses.
