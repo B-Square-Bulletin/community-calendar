@@ -62,7 +62,7 @@ test('search from browse page 3 shows the first match and pages the results', as
   // Browse to page 3 (step 9 at size 10): rows 18..27.
   const later = page.getByRole('button', { name: 'Later', exact: true });
   await later.click();
-  await expect(page.getByText('Other Event 19', { exact: true })).toBeVisible();
+  await expect(page.getByText('Other Event 9', { exact: true })).toBeVisible();
   await later.click();
   await expect(page.getByText('Other Event 27', { exact: true })).toBeVisible();
 

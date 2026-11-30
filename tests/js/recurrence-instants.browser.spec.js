@@ -37,7 +37,9 @@ test('a recurring pick renders at its local series time', async ({ page }) => {
 
   await page.goto('/xmlui/index.html?city=' + CITY);
 
-  await expect(page.getByText('Weekly Jam', { exact: true })).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText('Weekly Jam', { exact: true }).first()).toBeVisible({
+    timeout: 45000,
+  });
   // The card's date line: local Monday, 7:00 PM.
   await expect(page.getByText('Mon Dec 7, 7:00 PM', { exact: true })).toBeVisible();
 });

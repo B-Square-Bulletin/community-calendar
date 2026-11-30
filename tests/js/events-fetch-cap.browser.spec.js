@@ -138,13 +138,13 @@ test('a city switch does not merge the previous city’s pages', async ({ page }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify([event(9001, 'Bloom Two Only')]),
+        body: JSON.stringify([event(9001, 'Bloom Two Only', 9001)]),
       });
     }
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([event(1, 'Davis Only Event')]),
+      body: JSON.stringify([event(1, 'Davis Only Event', 1)]),
     });
   });
   await page.route('**/auth/v1/**', (route) =>
