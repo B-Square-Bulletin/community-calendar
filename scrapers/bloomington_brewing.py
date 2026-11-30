@@ -171,8 +171,6 @@ class BloomingtonBrewingScraper(BaseScraper):
 
     def fetch_events(self) -> list[dict[str, Any]]:
         event_urls = self._get_event_urls()
-        if not event_urls:
-            return []
 
         all_events = []
         parsed_pages = 0

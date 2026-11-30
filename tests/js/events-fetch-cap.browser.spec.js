@@ -109,9 +109,24 @@ test('endless full pages stop at the ceiling and show the truncation notice', as
   await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeVisible({
     timeout: 45000,
   });
-  // A safety ceiling, not the normal path: paging stops at 30,000 rows.
-  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000]);
-  expect(offsets.length * PAGE_SIZE).toBe(CEILING);
+  // A safety ceiling, not the normal path: paging stops at 30,000 rows, then
+  // one probe row asks whether anything actually remains.
+  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+});
+
+test('exactly 30,000 events is complete and shows no truncation notice', async ({ page }) => {
+  const offsets = await stubRest(page, (offset) =>
+    offset >= CEILING ? [] : rows(offset + 1, PAGE_SIZE, 'Full ')
+  );
+
+  await page.goto('/xmlui/index.html?city=' + CITY);
+  await expect
+    .poll(() => page.evaluate(() => window.__ccEmitSig || null), { timeout: 45000 })
+    .not.toBeNull();
+
+  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+  expect(await page.evaluate(() => window.eventsTruncated)).toBe(false);
+  await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeHidden();
 });
 
 test('a city switch does not merge the previous city’s pages', async ({ page }) => {

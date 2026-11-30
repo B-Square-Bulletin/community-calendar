@@ -834,30 +834,12 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
   const filtered = filterEvents(events, term, category) || [];
   const size = pageSize || 50;
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
-  const step = Math.max(1, size - 1);
 
   if (!filtered.length) {
-    if (typeof window !== 'undefined') {
-      window._moreHasMore = false;
-      window._moreNextIndex = null;
-      window._moreHasPrev = false;
-      window._morePrevIndex = null;
-    }
     return [];
   }
 
   const page = filtered.slice(index, index + size);
-  const hasMore = index + size < filtered.length;
-  const nextIndex = hasMore ? index + step : null;
-  const hasPrev = index > 0;
-  const prevIndex = hasPrev ? Math.max(0, index - step) : null;
-
-  if (typeof window !== 'undefined') {
-    window._moreHasMore = hasMore;
-    window._moreNextIndex = nextIndex;
-    window._moreHasPrev = hasPrev;
-    window._morePrevIndex = prevIndex;
-  }
 
   return page;
 }
@@ -2952,20 +2934,26 @@ if (typeof window !== 'undefined') {
   // window; filtering the first page of unfiltered rows hid rare categories
   // and later terms. Appended to the tile's deduplicated_events request.
   // filterTileEvents below stays as a guard on the returned rows.
+  // A raw term cannot carry PostgREST grammar: ',' '(' ')' '"' end or alter
+  // the or=() predicate, '%' '_' '*' are LIKE wildcards, and '\' is the LIKE
+  // escape character. The server predicate and the client guard below must
+  // normalize identically, or a punctuation term is found by one and dropped
+  // by the other.
+  function normalizeTileSearch(search) {
+    var term =
+      search &&
+      String(search)
+        .trim()
+        .replace(/[\\,()"%_*]/g, ' ');
+    return (term && term.replace(/\s+/g, ' ').trim()) || '';
+  }
+
   window.tileFilterParams = function (category, search) {
     var params = '';
     if (category) {
       params += '&category=eq.' + encodeURIComponent(category);
     }
-    // A raw term cannot carry PostgREST grammar: ',' '(' ')' '"' end or alter
-    // the or=() predicate, and '%' '_' '*' are LIKE wildcards. Replace them
-    // with spaces and collapse runs so the term stays one literal.
-    var term =
-      search &&
-      String(search)
-        .trim()
-        .replace(/[,()"%_*]/g, ' ');
-    term = term && term.replace(/\s+/g, ' ').trim();
+    var term = normalizeTileSearch(search);
     if (term) {
       params +=
         '&or=' +
@@ -2991,14 +2979,16 @@ if (typeof window !== 'undefined') {
       });
     }
     if (search) {
-      var term = search.toLowerCase();
-      result = result.filter(function (e) {
-        return (
-          (e.title && e.title.toLowerCase().indexOf(term) >= 0) ||
-          (e.description && e.description.toLowerCase().indexOf(term) >= 0) ||
-          (e.location && e.location.toLowerCase().indexOf(term) >= 0)
-        );
-      });
+      var term = normalizeTileSearch(search).toLowerCase();
+      if (term) {
+        result = result.filter(function (e) {
+          return (
+            (e.title && e.title.toLowerCase().indexOf(term) >= 0) ||
+            (e.description && e.description.toLowerCase().indexOf(term) >= 0) ||
+            (e.location && e.location.toLowerCase().indexOf(term) >= 0)
+          );
+        });
+      }
     }
     return result;
   };

@@ -89,6 +89,12 @@ def test_same_named_town_in_another_state_is_out_of_area():
     assert not _in_area("Brown County Music Center, 114 E Gould St, Nashville, TN")
 
 
+def test_state_marker_is_case_insensitive():
+    assert not _in_area("Brown County Music Center, 114 E Gould St, Nashville, tn")
+    assert not _in_area("Brown County Music Center, 114 E Gould St, Nashville, Tn")
+    assert _in_area("Brown County Music Center, 114 E Gould St, Nashville, in")
+
+
 def test_town_in_the_configured_state_is_in_area():
     assert _in_area("Brown County Music Center, 114 E Gould St, Nashville, IN")
 

@@ -9,8 +9,7 @@
 //
 // Boots the real index.html hermetically (REST intercepted, no live data) with
 // 60 rows at ?cards=10: browse page 3 starts at index 18, 15 rows match
-// "Pin Event" at indices 0, 4, … 56. Not run yet — port 8080 is serialized for
-// a later full browser pass.
+// "Pin Event" at indices 0, 4, … 56.
 import { test, expect } from '@playwright/test';
 
 const CITY = 'bloomington';

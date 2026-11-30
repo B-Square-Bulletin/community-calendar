@@ -660,7 +660,7 @@ window._xsLogs = [];
       var EVENTS_PAGE_SIZE = 6000;
       var EVENTS_FETCH_CEILING = 30000;
 
-      function eventsUrl(city, offset) {
+      function eventsUrl(city, offset, limit) {
         return (
           window.SUPABASE_URL +
           '/rest/v1/deduplicated_events' +
@@ -668,7 +668,7 @@ window._xsLogs = [];
           // id.asc breaks ties on start_time: without it, offset paging over a
           // non-deterministic order can repeat one row and skip another.
           '&order=start_time.asc,id.asc&limit=' +
-          EVENTS_PAGE_SIZE +
+          (limit || EVENTS_PAGE_SIZE) +
           '&offset=' +
           offset +
           '&start_time=gte.' +
@@ -678,6 +678,27 @@ window._xsLogs = [];
           '&city=eq.' +
           encodeURIComponent(city)
         );
+      }
+
+      // At the ceiling, a full last page cannot distinguish "exactly complete"
+      // from "more remain". One probe row settles it; a failed probe warns.
+      function hasMoreAfter(city, offset) {
+        if (city !== window.cityFilter) return Promise.resolve(false);
+        return fetch(eventsUrl(city, offset, 1), {
+          headers: {
+            apikey: window.SUPABASE_KEY,
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+          },
+        })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (rows) {
+            return Array.isArray(rows) && rows.length > 0;
+          })
+          .catch(function () {
+            return true;
+          });
       }
 
       // Fetch successive start_time.asc pages and merge them (#247). Paging
@@ -703,8 +724,16 @@ window._xsLogs = [];
               if (!Array.isArray(rows)) return null;
               pages.push(rows);
               total += rows.length;
-              if (rows.length < EVENTS_PAGE_SIZE || total >= EVENTS_FETCH_CEILING) {
+              if (rows.length < EVENTS_PAGE_SIZE) {
                 return window.mergeEventPages(pages, EVENTS_PAGE_SIZE);
+              }
+              if (total >= EVENTS_FETCH_CEILING) {
+                return hasMoreAfter(city, total).then(function (more) {
+                  return {
+                    rows: window.mergeEventPages(pages, EVENTS_PAGE_SIZE).rows,
+                    truncated: more,
+                  };
+                });
               }
               return next(offset + EVENTS_PAGE_SIZE);
             });

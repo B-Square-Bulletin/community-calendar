@@ -36,13 +36,22 @@ describe('dashboard tiles filter on the server', () => {
   });
 
   it('neutralizes PostgREST syntax characters in a tile search term', () => {
-    const or = filterParams('', 'Jazz, Blues (Live) 100%_* "quoted"').get('or');
+    const or = filterParams('', 'Jazz, Blues (Live) 100%_* "quoted" C:\\path').get('or');
 
-    // The term stays one value on all three columns; no comma, paren or quote
-    // can end the predicate or add a filter.
+    // The term stays one value on all three columns; no comma, paren, quote,
+    // LIKE wildcard or escape can end the predicate or change the match.
     expect(or).toBe(
-      '(title.ilike.*Jazz Blues Live 100 quoted*,description.ilike.*Jazz Blues Live 100 quoted*,location.ilike.*Jazz Blues Live 100 quoted*)'
+      '(title.ilike.*Jazz Blues Live 100 quoted C: path*,description.ilike.*Jazz Blues Live 100 quoted C: path*,location.ilike.*Jazz Blues Live 100 quoted C: path*)'
     );
+  });
+
+  it('uses the same normalized term in the server predicate and the client guard', () => {
+    const rows = [{ id: '1', title: 'Jazz Blues Night', category: '', location: 'Hall' }];
+
+    // The server gets "Jazz Blues"; the guard must not look for "jazz, blues"
+    // and drop the row the server returned.
+    expect(filterParams('', 'Jazz, Blues').get('or')).toContain('*Jazz Blues*');
+    expect(win.filterTileEvents(rows, '', 'Jazz, Blues').map((e) => e.id)).toEqual(['1']);
   });
 
   it('adds no predicates when a tile has no category or search', () => {
