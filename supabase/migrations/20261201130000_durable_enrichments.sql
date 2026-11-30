@@ -1,0 +1,79 @@
+-- Durable enrichments (worklist: 07-durable-enrichments)
+--
+-- Curator enrichments (recurrence, notes, overrides) were destroyed whenever
+-- the nightly build's delete_stale_events removed a churned event row: the
+-- event_id FK cascaded. This mirrors the durable category override design:
+--   1. event_enrichments.source_uid becomes the durable key (backfilled from
+--      the event, unique per curator, and copied from the event on insert).
+--   2. event_id FK becomes ON DELETE SET NULL so curator work outlives the
+--      event row; the snapshot columns keep a detached row readable.
+--   3. A trigger on events re-attaches a detached enrichment when an event
+--      reappears under the same source_uid, so the my-picks feed (which looks
+--      enrichments up by event_id) applies it again.
+
+-- 1. Durable key ------------------------------------------------------
+
+ALTER TABLE event_enrichments ADD COLUMN IF NOT EXISTS source_uid text;
+
+UPDATE event_enrichments ee
+SET source_uid = e.source_uid
+FROM events e
+WHERE ee.event_id = e.id AND ee.source_uid IS NULL;
+
+-- Enrichments are per-curator: one event may carry one enrichment per curator,
+-- so the durable key is the source uid together with the curator.
+CREATE UNIQUE INDEX IF NOT EXISTS event_enrichments_source_uid_curator_id_key
+  ON event_enrichments (source_uid, curator_id);
+
+-- 2. Survive event deletion -------------------------------------------
+
+ALTER TABLE event_enrichments
+  DROP CONSTRAINT IF EXISTS event_enrichments_event_id_fkey;
+
+ALTER TABLE event_enrichments
+  ADD CONSTRAINT event_enrichments_event_id_fkey
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL;
+
+-- 3. Populate the durable key on insert (and when event_id is re-pointed), so
+--    a writer only has to send event_id, as the pick editor does.
+
+CREATE OR REPLACE FUNCTION fill_event_enrichment_source_uid()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.event_id IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.event_id IS DISTINCT FROM OLD.event_id)
+  THEN
+    SELECT source_uid INTO NEW.source_uid FROM events WHERE id = NEW.event_id;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS event_enrichments_fill_source_uid ON event_enrichments;
+CREATE TRIGGER event_enrichments_fill_source_uid
+  BEFORE INSERT OR UPDATE OF event_id ON event_enrichments
+  FOR EACH ROW EXECUTE FUNCTION fill_event_enrichment_source_uid();
+
+-- 4. Re-attach a detached enrichment when the event reappears. AFTER, because
+--    during BEFORE INSERT the events row does not exist yet and the FK on
+--    event_id would reject it. The depth guard skips writes that originated
+--    from this trigger's own enrichment update.
+
+CREATE OR REPLACE FUNCTION reattach_event_enrichment()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF pg_trigger_depth() > 1 OR NEW.source_uid IS NULL THEN
+    RETURN NULL;
+  END IF;
+  UPDATE event_enrichments
+  SET event_id = NEW.id
+  WHERE source_uid = NEW.source_uid
+    AND event_id IS DISTINCT FROM NEW.id;
+  RETURN NULL;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_event_enrichment_reattach ON events;
+CREATE TRIGGER on_event_enrichment_reattach
+  AFTER INSERT OR UPDATE OF source_uid ON events
+  FOR EACH ROW EXECUTE FUNCTION reattach_event_enrichment();
