@@ -458,6 +458,7 @@
     encodeDateParams: encodeDateParams,
     decodeDateParams: decodeDateParams,
     commitFor: commitFor,
+    zonedTimeToUtcMs: zonedTimeToUtcMs,
   };
 
   if (typeof window !== 'undefined') {
@@ -472,6 +473,7 @@
     window.encodeDateParams = api.encodeDateParams;
     window.decodeDateParams = api.decodeDateParams;
     window.commitFor = api.commitFor;
+    window.zonedTimeToUtcMs = api.zonedTimeToUtcMs;
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

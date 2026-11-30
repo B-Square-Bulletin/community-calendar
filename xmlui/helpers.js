@@ -2216,27 +2216,28 @@ function _detectRecurrenceInText(text) {
   return null;
 }
 
-// Expand enrichments with RRULEs into virtual events within a date range
+// Expand enrichments with RRULEs into virtual events within a date range.
+// rrule.js expands in a "fake UTC" domain (the city's wall clock treated as
+// UTC) so a series keeps its local day and time. Each occurrence is converted
+// back to the real instant in the city timezone before it is emitted;
+// otherwise 19:00 renders at 11:00 and a midnight series shifts a day.
 function expandEnrichments(enrichments, fromDateStr, toDateStr) {
   if (!enrichments || !enrichments.length) return [];
 
   // Use city timezone to handle UTC→local conversion (same trick as getNextOccurrence)
   const tz = getCityTimezone();
+  // Two-pass DST resolution owned by the date-window engine (date-windows.js).
+  const zonedToUtc =
+    typeof window !== 'undefined' && typeof window.zonedTimeToUtcMs === 'function'
+      ? window.zonedTimeToUtcMs
+      : null;
 
   // Convert from/to range to local-as-UTC for rrule.js comparison
   function toLocalFakeUTC(dateStr) {
     if (tz) {
-      const d = new Date(dateStr);
-      const local = new Date(d.toLocaleString('en-US', { timeZone: tz }));
-      return new Date(
-        Date.UTC(
-          local.getFullYear(),
-          local.getMonth(),
-          local.getDate(),
-          local.getHours(),
-          local.getMinutes()
-        )
-      );
+      const parts = window.utcToLocal(dateStr, tz);
+      if (!parts.date) return new Date(dateStr);
+      return new Date(parts.date + 'T' + (parts.time || '00:00') + ':00Z');
     }
     return new Date(dateStr);
   }
@@ -2274,16 +2275,33 @@ function expandEnrichments(enrichments, fromDateStr, toDateStr) {
       // Get occurrences within the date range
       const occurrences = ruleWithStart.between(fromDate, toDate, true);
 
+      // Recurring occurrences repeat the original event's duration from each
+      // real start, so a 19:00–21:00 series stays two hours every week.
+      const origStartMs = new Date(enrichment.start_time).getTime();
+      const origEndMs = enrichment.end_time ? new Date(enrichment.end_time).getTime() : NaN;
+      const durationMs =
+        isFinite(origStartMs) && isFinite(origEndMs) ? origEndMs - origStartMs : null;
+
       occurrences.forEach((date) => {
-        // Convert local-as-UTC back to a display-friendly ISO string
-        // The date from rrule.js is in fake-UTC (actually local time), use as-is for display
-        const isoDate = date.toISOString();
+        // date is local wall clock in fake-UTC; turn it into the real instant.
+        const startMs =
+          zonedToUtc && tz
+            ? zonedToUtc(
+                date.getUTCFullYear(),
+                date.getUTCMonth() + 1,
+                date.getUTCDate(),
+                date.getUTCHours(),
+                date.getUTCMinutes(),
+                tz
+              )
+            : date.getTime();
+        const isoDate = new Date(startMs).toISOString();
 
         virtualEvents.push({
           id: 'enrichment-' + enrichment.id + '-' + isoDate,
           title: enrichment.title,
           start_time: isoDate,
-          end_time: enrichment.end_time || null,
+          end_time: durationMs != null ? new Date(startMs + durationMs).toISOString() : null,
           location: enrichment.location || null,
           description: enrichment.description || null,
           url: enrichment.url || null,
