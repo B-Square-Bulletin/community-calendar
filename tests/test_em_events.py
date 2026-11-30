@@ -6,11 +6,15 @@ from pathlib import Path
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+from contextlib import contextmanager
 from datetime import datetime
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+import pytest
+import ran_sources as rs
 from bs4 import BeautifulSoup, Tag
 
 from scrapers.lib.em_events import EmEventsScraper
@@ -275,3 +279,74 @@ class TestFetchPage:
         assert "uid" in first
         assert first["title"], "Title should not be empty"
         assert isinstance(first["dtstart"], datetime)
+
+
+def _wfhb() -> EmEventsScraper:
+    scraper = EmEventsScraper()
+    scraper.name = "WFHB Community Calendar"
+    scraper.domain = "wfhb.org"
+    scraper.ajax_url = "https://wfhb.org/wp-admin/admin-ajax.php"
+    scraper.timezone = "America/Indiana/Indianapolis"
+    scraper.default_location = "Bloomington, IN"
+    return scraper
+
+
+@contextmanager
+def _serve_post(body: str):
+    with patch("scrapers.lib.em_events.requests.post") as mock_post:
+        mock_post.return_value.text = body
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.ok = True
+        yield mock_post
+
+
+# The plugin's own empty response: the list wrapper with no .em-event cards.
+EMPTY_PAYLOAD = (
+    '<div class="em em-view-container" id="em-view-1" data-view="list">\n'
+    '\t<div class="em pixelbones em-list em-events-list" id="em-events-list-1" '
+    'data-view-id="1">\n'
+    '\t<div class="em-pagination em-ajax" data-em-ajax="id=1&amp;limit=50&amp;action=search_events">'
+    "</div>\t</div>\n"
+    "</div>\n"
+)
+
+
+class TestFetchPageRejectsUnrecognisedPayload:
+    """A 200 is not the EM payload; only cards or the empty list marker are."""
+
+    @pytest.mark.parametrize(
+        "body", ["0", "<html>blocked</html>", ""], ids=["bare-zero", "block-page", "empty-body"]
+    )
+    def test_unrecognised_body_raises(self, body):
+        with _serve_post(body), pytest.raises(RuntimeError, match="EM payload"):
+            _wfhb()._fetch_page(1)
+
+    def test_cards_that_do_not_parse_raise(self):
+        """Cards with a changed inner layout parse to nothing: not a quiet source."""
+        body = '<div class="em-events-list"><div class="em-event"><p>changed</p></div></div>'
+        with _serve_post(body), pytest.raises(RuntimeError, match="none parsed"):
+            _wfhb()._fetch_page(1)
+
+    def test_unrecognised_payload_fails_the_run_without_a_calendar(self, tmp_path):
+        out = tmp_path / "wfhb.ics"
+
+        with _serve_post("0"), pytest.raises(RuntimeError, match="EM payload"):
+            _wfhb().run(str(out))
+
+        assert not out.exists()
+
+
+class TestRecognisedEmptyPayload:
+    """A valid empty EM payload is a quiet source: calendar written and recorded."""
+
+    def test_quiet_calendar_is_written_and_recorded(self, tmp_path):
+        out = tmp_path / "wfhb.ics"
+
+        with _serve_post(EMPTY_PAYLOAD):
+            _wfhb().run(str(out))
+
+        ics = out.read_text()
+        assert "BEGIN:VCALENDAR" in ics
+        assert "VEVENT" not in ics
+        assert rs.record_ran(out).kind == rs.CALENDAR
+        assert (tmp_path / rs.FILENAME).read_text() == "wfhb\n"

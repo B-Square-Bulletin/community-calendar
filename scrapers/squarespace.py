@@ -63,7 +63,11 @@ class SquarespaceScraper(BaseScraper):
     def fetch_events(self) -> list[dict[str, Any]]:
         """Fetch events by finding links and getting their iCal data."""
         event_urls = self._get_event_urls()
-        self.mark_source_reached()
+        if not event_urls:
+            raise RuntimeError(
+                f"{self.listing_url} listed no event links; the body is not the "
+                "events listing or its layout changed"
+            )
         logger.info(f"Found {len(event_urls)} event URLs")
 
         events = []
@@ -73,6 +77,12 @@ class SquarespaceScraper(BaseScraper):
                 events.append(event)
             time.sleep(0.5)
 
+        if not events:
+            raise RuntimeError(
+                f"None of the {len(event_urls)} event pages parsed from "
+                f"{self.listing_url}; the source was not reached"
+            )
+        self.mark_source_reached()
         return events
 
     def _get_event_urls(self) -> list[str]:

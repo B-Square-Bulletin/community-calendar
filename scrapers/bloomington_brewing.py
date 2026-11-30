@@ -96,17 +96,20 @@ class BloomingtonBrewingScraper(BaseScraper):
             # The sitemap keeps past events, so a quiet venue still has event
             # paths. Zero paths means the URL scheme changed, not a quiet week.
             raise RuntimeError(f"{SITEMAP_URL} lists no event URLs; the URL scheme changed")
-        self.mark_source_reached()
 
         self.logger.info(f"Found {len(event_urls)} event URLs in sitemap")
         return event_urls
 
-    def _fetch_event_ics(self, url: str) -> list[dict[str, Any]]:
-        """Fetch a single event page as ?format=ical and parse the VEVENT."""
+    def _fetch_event_ics(self, url: str) -> list[dict[str, Any]] | None:
+        """Fetch a single event page as ?format=ical and parse the VEVENT.
+
+        `None` means the page itself failed (fetch or iCal parse); `[]` means it
+        parsed but carries no upcoming event, which is a quiet page, not a miss.
+        """
         ical_url = f"{url}?format=ical"
         data = self._fetch(ical_url)
         if not data:
-            return []
+            return None
 
         now = datetime.now(UTC)
         events = []
@@ -115,7 +118,7 @@ class BloomingtonBrewingScraper(BaseScraper):
             cal = ICalendar.from_ical(cast("str", data))
         except Exception as e:
             self.logger.debug(f"iCal parse error for {url}: {e}")
-            return []
+            return None
 
         for comp in cal.walk("VEVENT"):
             dtstart_prop = comp.get("dtstart")
@@ -172,15 +175,25 @@ class BloomingtonBrewingScraper(BaseScraper):
             return []
 
         all_events = []
+        parsed_pages = 0
         self.logger.info(f"Fetching {len(event_urls)} event ICS files (parallel)...")
 
         with ThreadPoolExecutor(max_workers=5) as executor:
             futures = {executor.submit(self._fetch_event_ics, url): url for url in event_urls}
             for future in as_completed(futures):
                 events = future.result()
-                if events:
-                    all_events.extend(events)
+                if events is None:
+                    continue
+                parsed_pages += 1
+                all_events.extend(events)
 
+        if not parsed_pages:
+            raise RuntimeError(
+                f"None of the {len(event_urls)} event pages parsed from "
+                f"{SITEMAP_URL}; the source was not reached"
+            )
+
+        self.mark_source_reached()
         self.logger.info(f"Found {len(all_events)} future events")
         return all_events
 

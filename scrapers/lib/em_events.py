@@ -129,34 +129,36 @@ class EmEventsScraper(BaseScraper):
         for page_offset in range(self.max_pages):
             pno = page_offset + 1
             self.logger.info(f"Fetching page {pno} via AJAX (limit={self.batch_size})")
-            try:
-                page_events = self._fetch_page(pno)
-                self.mark_source_reached()
-                if not page_events:
-                    self.logger.info(f"No events on page {pno}, stopping pagination")
-                    break
+            # A page that does not parse propagates: a partial listing is not the
+            # source's calendar, and writing one would let the sweep delete the rest.
+            page_events = self._fetch_page(pno)
+            self.mark_source_reached()
+            if not page_events:
+                self.logger.info(f"No events on page {pno}, stopping pagination")
+                break
 
-                for event in page_events:
-                    if event["uid"] not in seen_ids:
-                        seen_ids.add(event["uid"])
-                        all_events.append(event)
+            for event in page_events:
+                if event["uid"] not in seen_ids:
+                    seen_ids.add(event["uid"])
+                    all_events.append(event)
 
-                # If we got fewer events than batch_size, we're on the last page
-                if len(page_events) < self.batch_size:
-                    self.logger.info(
-                        f"Page {pno} had {len(page_events)} events (< {self.batch_size}), done"
-                    )
-                    break
-
-            except Exception as e:
-                self.logger.warning(f"Error fetching page {pno}: {e}")
+            # If we got fewer events than batch_size, we're on the last page
+            if len(page_events) < self.batch_size:
+                self.logger.info(
+                    f"Page {pno} had {len(page_events)} events (< {self.batch_size}), done"
+                )
                 break
 
         self.logger.info(f"Found {len(all_events)} events total")
         return all_events
 
     def _fetch_page(self, pno: int) -> list[dict[str, Any]]:
-        """Fetch and parse a single page of events from the EM AJAX endpoint."""
+        """Fetch and parse a single page of events from the EM AJAX endpoint.
+
+        A page is recognised only when it carries `.em-event` cards that parse,
+        or the plugin's own list wrapper with no cards (a genuinely empty
+        result). Anything else — a bare `0`, a block page — is not the payload.
+        """
         response = requests.post(
             self.ajax_url,
             headers=BROWSER_HEADERS,
@@ -169,16 +171,30 @@ class EmEventsScraper(BaseScraper):
         )
         response.raise_for_status()
 
-        text = response.text
+        soup = BeautifulSoup(response.text, "html.parser")
 
-        soup = BeautifulSoup(text, "html.parser")
+        cards = soup.select(".em-event")
+        if not cards:
+            if soup.select_one(".em-events-list") is None:
+                raise RuntimeError(
+                    f"{self.ajax_url} returned no EM payload for page {pno}; "
+                    "the AJAX action is blocked or the response is not Events Manager"
+                )
+            return []
+
         events = []
         tz = ZoneInfo(self.timezone)
 
-        for event_el in soup.select(".em-event"):
+        for event_el in cards:
             parsed = self._parse_event(event_el, tz)
             if parsed:
                 events.append(parsed)
+
+        if not events:
+            raise RuntimeError(
+                f"{self.ajax_url} returned {len(cards)} .em-event cards on page {pno} "
+                "but none parsed; the listing layout changed"
+            )
 
         return events
 
