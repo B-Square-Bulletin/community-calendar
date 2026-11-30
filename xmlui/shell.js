@@ -691,13 +691,15 @@ window._xsLogs = [];
       // from "more remain". One probe row settles it; a failed probe stays
       // truncated rather than claiming a complete calendar.
       function hasMoreAfter(city, offset) {
-        if (city !== window.cityFilter) return Promise.resolve(false);
+        if (city !== window.cityFilter) return Promise.resolve(true);
         return fetch(eventsUrl(city, offset, 1), { headers: eventsHeaders() })
           .then(function (res) {
+            if (!res.ok) throw new Error('probe failed');
             return res.json();
           })
           .then(function (rows) {
-            return Array.isArray(rows) && rows.length > 0;
+            // A non-list body is an error, not proof that the window ended.
+            return !Array.isArray(rows) || rows.length > 0;
           })
           .catch(function () {
             return true;

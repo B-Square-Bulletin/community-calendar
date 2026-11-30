@@ -129,6 +129,40 @@ test('exactly 30,000 events is complete and shows no truncation notice', async (
   await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeHidden();
 });
 
+test('a failed ceiling probe keeps the truncation notice', async ({ page }) => {
+  const offsets = [];
+  await page.route('**/rest/v1/**', (route) => {
+    const url = route.request().url();
+    if (!url.includes('/deduplicated_events')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    const offset = offsetOf(url);
+    offsets.push(offset);
+    if (offset >= CEILING) {
+      // A JSON error body is not proof that the window ended.
+      return route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'probe failed' }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(rows(offset + 1, PAGE_SIZE, 'Full ')),
+    });
+  });
+  await page.route('**/auth/v1/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  );
+
+  await page.goto('/xmlui/index.html?city=' + CITY);
+  await expect(page.getByText(TRUNCATION_NOTICE, { exact: true })).toBeVisible({
+    timeout: 45000,
+  });
+  expect(offsets).toEqual([0, 6000, 12000, 18000, 24000, 30000]);
+});
+
 test('a city switch does not merge the previous city’s pages', async ({ page }) => {
   let releaseBloomingtonPageTwo;
   const bloomingtonPageTwoGate = new Promise((resolve) => {
