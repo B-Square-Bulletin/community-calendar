@@ -21,8 +21,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from scrapers.visit_bloomington import (
+    BISECT_DEPTH,
     CRAWL_DELAY,
     EVENTS_URL,
+    FORBIDDEN_RETRY_DELAYS,
+    PAGE_LIMIT,
     TOKEN_URL,
     VisitBloomingtonScraper,
 )
@@ -523,7 +526,8 @@ class TestLiveRunEvidence:
 class TestFetchPaging:
     """Paging follows the reported count, with browser UA and crawl-delay spacing."""
 
-    def test_paging_continues_until_count_is_exhausted(self):
+    def test_paging_continues_until_count_is_exhausted(self, monkeypatch):
+        monkeypatch.setattr("scrapers.visit_bloomington.PAGE_LIMIT", 2)
         docs = _fixture_docs()
         # The first page holds fewer docs than the reported count, so the loop
         # advances to a second page and stops once the count is received.
@@ -644,6 +648,7 @@ class TestFetchPaging:
                 side_effect=_fake_get([], events_status=403),
             ),
             patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
+            patch("scrapers.visit_bloomington.time.sleep"),
             pytest.raises(RuntimeError, match="403"),
         ):
             scraper.fetch_events()
@@ -655,6 +660,7 @@ class TestFetchPaging:
                 "scrapers.visit_bloomington.requests.get",
                 side_effect=_fake_get([], token_status=403),
             ),
+            patch("scrapers.visit_bloomington.time.sleep"),
             pytest.raises(RuntimeError, match="403"),
         ):
             scraper.fetch_events()
@@ -690,9 +696,8 @@ class TestRequestSpacing:
 
         assert order == [TOKEN_URL, ("sleep", CRAWL_DELAY), EVENTS_URL]
 
-    def test_crawl_delay_precedes_the_retried_events_request(self):
+    def test_crawl_delay_precedes_each_bisected_events_request(self):
         order: list[object] = []
-        events_calls = {"n": 0}
 
         def _get(
             url: str,
@@ -701,10 +706,8 @@ class TestRequestSpacing:
             timeout: int | None = None,
         ):
             order.append(url)
-            if url == TOKEN_URL:
-                return _Resp(200, text="tok")
-            events_calls["n"] += 1
-            if events_calls["n"] == 1:
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
                 return _Resp(403)
             return _Resp(200, payload=_events_payload(_fixture_docs()))
 
@@ -714,31 +717,72 @@ class TestRequestSpacing:
         scraper = VisitBloomingtonScraper()
         with (
             patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
-            patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
             patch("scrapers.visit_bloomington.time.sleep", side_effect=_sleep),
         ):
-            scraper.fetch_events()
+            scraper._fetch_page("tok", 50)
 
-        # The re-fetched token is itself a request, so the retried page is
-        # spaced from it as well as from the 403 it followed.
+        # The denied page, then each half of it, each spaced from the last.
         assert order == [
-            TOKEN_URL,
-            ("sleep", CRAWL_DELAY),
             EVENTS_URL,
             ("sleep", CRAWL_DELAY),
-            TOKEN_URL,
+            EVENTS_URL,
             ("sleep", CRAWL_DELAY),
             EVENTS_URL,
         ]
 
 
 class TestFetchRetry:
-    """A 403 burst re-fetches the token and retries the request once."""
+    """A denied page is bisected; a whole-host denial is waited out."""
 
-    def test_403_triggers_token_refetch_and_one_successful_retry(self):
+    def test_denied_page_is_bisected_and_every_other_doc_survives(self):
+        # The edge denies any window containing one occurrence (2026-11-30:
+        # every window covering occurrence 700 was denied). The page must lose
+        # that occurrence, not the other 49.
+        blocked = 130
+        inventory = [
+            {
+                "recid": str(i),
+                "title": f"Event {i}",
+                "date": "2026-09-16T03:59:59.000Z",
+                "startDate": "2026-09-15T04:00:00.000Z",
+                "endDate": "2026-09-16T03:59:59.000Z",
+                "city": "Bloomington",
+                "state": "IN",
+            }
+            for i in range(150)
+        ]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        missing = {int(d["recid"]) for d in docs}
+        missing = set(range(len(inventory))) - missing
+        assert blocked in missing
+        assert len(missing) <= 2**BISECT_DEPTH
+        assert scraper._source_reached is True
+
+    def test_a_whole_host_denial_is_waited_out(self):
+        # Nothing in the page is servable, so it is the tarpitted window rather
+        # than one blocked document: back off and retry instead of dropping it.
         docs = _fixture_docs()
-        token_calls: list[str] = []
-        events_calls = {"n": 0}
+        page_attempts = {"n": 0}
 
         def _get(
             url: str,
@@ -747,11 +791,12 @@ class TestFetchRetry:
             timeout: int | None = None,
         ):
             if url == TOKEN_URL:
-                token_calls.append(url)
                 return _Resp(200, text="tok")
-            assert url == EVENTS_URL
-            events_calls["n"] += 1
-            if events_calls["n"] == 1:
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] != PAGE_LIMIT:
+                return _Resp(403)  # every slice of the denied page
+            page_attempts["n"] += 1
+            if page_attempts["n"] == 1:
                 return _Resp(403)
             return _Resp(200, payload=_events_payload(docs))
 
@@ -763,15 +808,35 @@ class TestFetchRetry:
         ):
             events = scraper.fetch_events()
 
-        # The successful retry is not treated as a failure: the whole page is mapped.
         assert len(events) == 5
-        assert len(token_calls) == 2  # initial token + one re-fetch
-        assert events_calls["n"] == 2  # initial request + one retry
-        mock_sleep.assert_any_call(CRAWL_DELAY)
+        mock_sleep.assert_any_call(FORBIDDEN_RETRY_DELAYS[0])
 
-    def test_repeated_403_raises_after_a_single_retry(self):
-        token_calls: list[str] = []
-        events_calls = {"n": 0}
+    def test_exhausted_403_budget_raises(self):
+        scraper = VisitBloomingtonScraper()
+        calls = {"n": 0}
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            calls["n"] += 1
+            return _Resp(403)
+
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            response = scraper._get(EVENTS_URL, {})
+
+        assert response.status_code == 403
+        assert calls["n"] == len(FORBIDDEN_RETRY_DELAYS) + 1
+
+    def test_token_endpoint_403_is_waited_out_too(self):
+        # The nightly has also been denied on the token endpoint, so the
+        # backoff belongs to every request to the host, not just the pages.
+        token_calls = {"n": 0}
 
         def _get(
             url: str,
@@ -780,35 +845,22 @@ class TestFetchRetry:
             timeout: int | None = None,
         ):
             if url == TOKEN_URL:
-                token_calls.append(url)
+                token_calls["n"] += 1
+                if token_calls["n"] == 1:
+                    return _Resp(403)
                 return _Resp(200, text="tok")
-            events_calls["n"] += 1
-            return _Resp(403)
+            return _Resp(200, payload=_events_payload(_fixture_docs()))
 
         scraper = VisitBloomingtonScraper()
         with (
             patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
             patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
             patch("scrapers.visit_bloomington.time.sleep"),
-            pytest.raises(RuntimeError, match="403"),
         ):
-            scraper.fetch_events()
+            events = scraper.fetch_events()
 
-        # Only one re-fetch and one retry, then the failure surfaces.
-        assert len(token_calls) == 2
-        assert events_calls["n"] == 2
-
-
-class TestInstanceState:
-    """The token-refresh guard lives on the instance, not as shared class state."""
-
-    def test_token_refresh_flag_is_not_shared_class_state(self, monkeypatch):
-        # A class-level mutable default can leak across instances. Simulate a
-        # poisoned class default: a freshly constructed scraper must still start
-        # with its own per-run guard, independent of the class attribute.
-        monkeypatch.setattr(VisitBloomingtonScraper, "_token_refreshed", True, raising=False)
-
-        assert VisitBloomingtonScraper()._token_refreshed is False
+        assert len(events) == 5
+        assert token_calls["n"] == 2
 
 
 class TestDegradationGuard:
