@@ -269,6 +269,13 @@ def _title(doc: dict[str, Any]) -> str:
     return (doc.get("title") or "").strip()
 
 
+def _expected_rows(count: int | None, start: int, limit: int) -> int | None:
+    """How many docs a window must hold, when the source reports the total."""
+    if not count:
+        return None
+    return max(0, min(limit, count - start))
+
+
 def _raise_for_status(response: requests.Response, url: str) -> None:
     """The one non-200 error path: name the endpoint and status, then raise."""
     if response.status_code != 200:
@@ -333,17 +340,35 @@ class VisitBloomingtonScraper(BaseScraper):
             params=self._events_params(token, options),
             timeout=REQUEST_TIMEOUT,
         )
+        docs: list[dict] = []
+        count: int | None = None
         if response.status_code == 403:
             docs, count = self._split(token, skip, PAGE_LIMIT, BISECT_DEPTH)
-            if docs:
+            expected = _expected_rows(count, skip, PAGE_LIMIT)
+            if docs and (expected is None or len(docs) >= expected):
                 self.mark_source_reached()
                 return docs, count
+            # Short of the page: the refusal window may have ended mid-split, so
+            # ask for the page once more before accepting the partial result.
             time.sleep(CRAWL_DELAY)
             response = self._get(EVENTS_URL, self._events_params(token, options))
+            if response.status_code == 403:
+                if docs:
+                    self.mark_source_reached()
+                    return docs, count
+                _raise_for_status(response, EVENTS_URL)
         _raise_for_status(response, EVENTS_URL)
         payload: dict[str, Any] = response.json().get("docs", {}) or {}
+        page_docs: list[dict] = payload.get("docs") or []
+        page_count = payload.get("count") or 0
+        expected = _expected_rows(page_count, skip, PAGE_LIMIT)
+        if expected is not None and len(page_docs) < expected:
+            raise RuntimeError(
+                f"Visit Bloomington API returned {len(page_docs)} of {expected} docs at "
+                f"skip={skip} while reporting {page_count}; the inventory has a gap"
+            )
         self.mark_source_reached()
-        return payload.get("docs") or [], payload.get("count") or 0
+        return page_docs, page_count
 
     def _fetch_window(
         self, token: str, start: int, limit: int, depth: int = BISECT_DEPTH
@@ -363,7 +388,15 @@ class VisitBloomingtonScraper(BaseScraper):
         )
         if response.status_code == 200:
             payload: dict[str, Any] = response.json().get("docs", {}) or {}
-            return payload.get("docs") or [], payload.get("count")
+            docs: list[dict] = payload.get("docs") or []
+            count = payload.get("count")
+            expected = _expected_rows(count, start, limit)
+            if expected is not None and len(docs) < expected:
+                raise RuntimeError(
+                    f"Visit Bloomington API returned {len(docs)} of {expected} docs at "
+                    f"skip={start} while reporting {count}; the inventory has a gap"
+                )
+            return docs, count
         if response.status_code != 403:
             _raise_for_status(response, EVENTS_URL)
         if limit <= 1 or depth == 0:
