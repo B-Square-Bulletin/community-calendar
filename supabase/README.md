@@ -32,6 +32,30 @@ For renames, type changes, and removals, use an expand/migrate/contract pattern:
 2. Migrate: backfill data and update code to use the new shape.
 3. Contract: remove the old structure in a later migration.
 
+## Schema Drift Check
+
+The migration set and the linked project should produce the same schema. After
+any schema change, compare them:
+
+```bash
+supabase db diff --linked -s public
+```
+
+This builds a shadow database from `supabase/migrations/`, diffs it against the
+linked project, and prints the SQL as JSON. Read the `diff` and `dropStatements`
+fields: both empty means the migration set matches production, and any
+statement is an object that exists on only one side. It needs `supabase login`;
+on CLI v4+ use `--remote` instead of `--linked`.
+
+Index usage is the other half of an index decision:
+
+```bash
+supabase inspect db index-usage --linked
+```
+
+A low `idx_scan` makes an index a drop candidate; any index with real scans
+needs the remaining index to serve the same lookup.
+
 ## Directory Structure
 
 ```
