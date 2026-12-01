@@ -944,6 +944,37 @@ class TestFetchRetry:
         assert len(docs) == len(inventory)
         assert count == len(inventory)
 
+    def test_a_blocked_occurrence_costs_no_whole_host_backoff(self):
+        # One permanently refused document must not drag the page through the
+        # ten-minute backoff meant for a whole-host window: it costs a crawl
+        # delay and a single recovery read.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(50)]
+        blocked = 47
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep") as mock_sleep,
+        ):
+            docs, count = scraper._fetch_page("tok", 0)
+
+        assert blocked not in {int(d["recid"]) for d in docs}
+        assert count == len(inventory)
+        assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
+
     def test_an_empty_slice_inside_the_inventory_raises(self):
         # A 200 slice with no docs while its range is inside the inventory is
         # a gap, not a refusal; a served sibling slice must not hide it.

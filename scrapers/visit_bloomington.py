@@ -348,15 +348,26 @@ class VisitBloomingtonScraper(BaseScraper):
             if docs and (expected is None or len(docs) >= expected):
                 self.mark_source_reached()
                 return docs, count
-            # Short of the page: the refusal window may have ended mid-split, so
-            # ask for the page once more before accepting the partial result.
+            # Short of the page. When some of it served, one crawl-delayed
+            # read tells a refusal window that ended mid-split from a document
+            # the edge will not serve at all; _get's backoff would spend ten
+            # minutes on every page holding one blocked occurrence. Reserve
+            # that backoff for a page that served nothing.
             time.sleep(CRAWL_DELAY)
-            response = self._get(EVENTS_URL, self._events_params(token, options))
-            if response.status_code == 403:
-                if docs:
+            if docs:
+                response = requests.get(
+                    EVENTS_URL,
+                    headers=HEADERS,
+                    params=self._events_params(token, options),
+                    timeout=REQUEST_TIMEOUT,
+                )
+                if response.status_code == 403:
                     self.mark_source_reached()
                     return docs, count
-                _raise_for_status(response, EVENTS_URL)
+            else:
+                response = self._get(EVENTS_URL, self._events_params(token, options))
+                if response.status_code == 403:
+                    _raise_for_status(response, EVENTS_URL)
         _raise_for_status(response, EVENTS_URL)
         payload: dict[str, Any] = response.json().get("docs", {}) or {}
         page_docs: list[dict] = payload.get("docs") or []
