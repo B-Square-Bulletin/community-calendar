@@ -20,6 +20,8 @@ from scrapers.tmbcc import EVENTS_URL, NEWS_URL, TmbccScraper  # noqa: E402
 
 TZ = ZoneInfo("America/Indiana/Indianapolis")
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=TZ)
+# A date where the news fixture still carries a future retreat.
+RETREAT_NOW = datetime(2026, 6, 1, 12, 0, tzinfo=TZ)
 FIXTURES = Path(__file__).parent / "fixtures" / "bloomington"
 
 
@@ -35,6 +37,17 @@ def _scraper(monkeypatch) -> TmbccScraper:
     scraper = TmbccScraper()
     monkeypatch.setattr(scraper, "_fetch", lambda url: pages.get(url))
     return scraper
+
+
+def _freeze_now(monkeypatch, when: datetime) -> None:
+    """Pin the module clock; run() takes no now argument."""
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> FrozenDatetime:
+            return cls.fromtimestamp(when.timestamp(), tz)
+
+    monkeypatch.setattr(tmbcc, "datetime", FrozenDatetime)
 
 
 def test_coming_up_cards_become_events(monkeypatch):
@@ -94,15 +107,24 @@ def test_failed_events_fetch_fails_the_run(monkeypatch, tmp_path):
     pages = {NEWS_URL: (FIXTURES / "tmbcc_news_page.html").read_text()}
     scraper = TmbccScraper()
     monkeypatch.setattr(scraper, "_fetch", lambda url: pages.get(url))
+    _freeze_now(monkeypatch, RETREAT_NOW)
 
-    retreat_now = datetime(2026, 6, 1, 12, 0, tzinfo=TZ)
+    out = tmp_path / "tmbcc.ics"
+    with pytest.raises(SourceNotReachedError):
+        scraper.run(str(out))
+    assert not out.exists()
 
-    class FrozenDatetime(datetime):
-        @classmethod
-        def now(cls, tz: tzinfo | None = None) -> FrozenDatetime:
-            return cls.fromtimestamp(retreat_now.timestamp(), tz)
 
-    monkeypatch.setattr(tmbcc, "datetime", FrozenDatetime)
+def test_events_page_without_cards_fails_the_run(monkeypatch, tmp_path):
+    # A 200 page with no cards means the card markup changed, not that the
+    # source is quiet. /news alone must not turn that into an empty calendar.
+    pages = {
+        EVENTS_URL: "<html><body><main>Maintenance</main></body></html>",
+        NEWS_URL: (FIXTURES / "tmbcc_news_page.html").read_text(),
+    }
+    scraper = TmbccScraper()
+    monkeypatch.setattr(scraper, "_fetch", lambda url: pages.get(url))
+    _freeze_now(monkeypatch, RETREAT_NOW)
 
     out = tmp_path / "tmbcc.ics"
     with pytest.raises(SourceNotReachedError):

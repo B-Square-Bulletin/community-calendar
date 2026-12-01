@@ -14,10 +14,13 @@ carry events:
 
 Cards carry no year, so the year is inferred: the title is checked first
 (posts say "Losar 2027"), otherwise the publish date (news) or today
-(cards) supplies the year, rolling forward when that date has already
-passed. Announcements precede events, so a title date well before its
-publish date rolls to the next year. Posts with no confidently parseable
-future date are logged and skipped - precision over recall.
+(cards) supplies the year, rolling forward when that date is more than
+two weeks past. Announcements precede events, so a title date well before
+its publish date rolls to the next year. Posts with no confidently
+parseable future date are logged and skipped - precision over recall.
+
+A failed fetch of /events, or a page whose cards no longer parse, fails
+the run rather than writing an empty or partial calendar.
 
 Date patterns handled:
     "Sept. 8th-20th"                  (day range)
@@ -196,14 +199,26 @@ class TmbccScraper(BaseScraper):
             self.logger.warning(f"Failed to fetch {url}: {e}")
             return None
 
+    @staticmethod
+    def _card_fields(card: Any, page_url: str) -> dict[str, Any] | None:
+        """Title, blurb and absolute link shared by both card kinds."""
+        title_el = card.select_one("h3")
+        if title_el is None:
+            return None
+        desc_el = card.select_one("p")
+        return {
+            "title": clean_text(title_el.get_text()),
+            "text": clean_text(desc_el.get_text()) if desc_el else "",
+            "link": urljoin(page_url, str(card.get("href") or "")),
+        }
+
     def _parse_events_page(self, html: str) -> list[dict[str, Any]]:
         """Parse the "Coming up" cards into posts with a date_text ("Dec 3")."""
         soup = BeautifulSoup(html, "html.parser")
         posts = []
         for card in soup.select("a.event"):
             date_el = card.select_one(".event__date")
-            title_el = card.select_one("h3")
-            if date_el is None or title_el is None:
+            if date_el is None:
                 continue
             day_el = date_el.find("b")
             month_el = date_el.find("span")
@@ -216,15 +231,10 @@ class TmbccScraper(BaseScraper):
             month_name = clean_text(month_el.get_text())
             if month_name.lower().rstrip(".") not in MONTHS:
                 continue
-            desc_el = card.select_one("p")
-            posts.append(
-                {
-                    "date_text": f"{month_name} {day}",
-                    "title": clean_text(title_el.get_text()),
-                    "text": clean_text(desc_el.get_text()) if desc_el else "",
-                    "link": urljoin(EVENTS_URL, str(card.get("href") or "")),
-                }
-            )
+            fields = self._card_fields(card, EVENTS_URL)
+            if fields is None:
+                continue
+            posts.append({"date_text": f"{month_name} {day}", **fields})
         return posts
 
     def _parse_news_page(self, html: str) -> list[dict[str, Any]]:
@@ -232,23 +242,17 @@ class TmbccScraper(BaseScraper):
         soup = BeautifulSoup(html, "html.parser")
         posts = []
         for card in soup.select("a.ncard"):
-            title_el = card.select_one("h3")
             time_el = card.select_one("time[datetime]")
-            if title_el is None or time_el is None:
+            if time_el is None:
                 continue
             try:
                 published = date.fromisoformat(str(time_el["datetime"]))
             except ValueError:
                 continue
-            desc_el = card.select_one("p")
-            posts.append(
-                {
-                    "title": clean_text(title_el.get_text()),
-                    "text": clean_text(desc_el.get_text()) if desc_el else "",
-                    "link": urljoin(NEWS_URL, str(card.get("href") or "")),
-                    "published": published,
-                }
-            )
+            fields = self._card_fields(card, NEWS_URL)
+            if fields is None:
+                continue
+            posts.append({**fields, "published": published})
         return posts
 
     def _resolve_year(self, month: int, day: int, published: date) -> int:
@@ -276,11 +280,12 @@ class TmbccScraper(BaseScraper):
         year = span["year"]
         first_m, first_d = span["dates"][0]
         if year is None:
-            # A card's title may still name the year ("Losar 2027").
-            y = YEAR_ANY_RE.search(title) if post.get("date_text") else None
+            # A title may name the year ("Losar 2027"); otherwise the publish
+            # date, or today for a card, supplies it.
+            named_year = YEAR_ANY_RE.search(title)
             year = (
-                int(y.group(1))
-                if y
+                int(named_year.group(1))
+                if named_year
                 else self._resolve_year(first_m, first_d, post.get("published") or now.date())
             )
 
@@ -341,6 +346,10 @@ class TmbccScraper(BaseScraper):
             # the run instead of writing a partial calendar.
             return []
         cards = self._parse_events_page(events_html)
+        if not cards:
+            # A 200 page with no cards is broken markup, not a quiet source.
+            self.logger.warning(f"No event cards parsed from {EVENTS_URL}")
+            return []
         self.mark_source_reached()
         self.logger.info(f"Found {len(cards)} cards on {EVENTS_URL}")
         for card in cards:
