@@ -59,6 +59,7 @@ Database tests in this repo target a disposable local project database. They are
 - `test_owner_only_captures.sql` - verifies a `poster_capture` row and its transcript are readable only by the user named in its `source_uid`: anon and a second signed-in user read nothing, the owner still sees it through Picks, ordinary events stay public, the public view excludes captures, and the service role reads every row
 - `test_capture_quota.sql` - verifies the capture usage RPC allows the first 20 extractions in a UTC day, refuses the 21st without incrementing, is service-role only, and uses one atomic `ON CONFLICT` statement
 - `test_capture_quota.sql` - verifies the capture usage RPC allows the first 20 extractions in a UTC day, refuses the 21st without incrementing, is service-role only, and uses one atomic `ON CONFLICT` statement
+- `test_production_only_objects.sql` - verifies the four production-only objects stay dropped and the remaining unique indexes still serve the load-events `source_uid` upsert and the my-picks token lookup
 
 ## Troubleshooting
 
