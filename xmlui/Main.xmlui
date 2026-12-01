@@ -6,7 +6,6 @@
   var.viewMode="{'all'}"
   var.eventsEpoch="{0}"
   var.displayStartIndex="{0}"
-  var.browseStartIndex="{0}"
   global.scrollRequest="{0}"
   global.picksData="{null}"
   global.userSettingsData="{window._localHiddenSources ? [{ hidden_sources: window._localHiddenSources }] : null}"
@@ -19,6 +18,7 @@
   var.dateWindowStart="{window.initialDateStart || null}"
   var.dateWindowEnd="{window.initialDateEnd || null}"
   var.dateTruncationLabel="{window.initialDateTruncationLabel || null}"
+  var.dateEmptyLabel="{window.initialDateEmptyLabel || null}"
   var.customOpen="{window.initialDatePreset === 'custom'}">
 
   <!-- DataSources -->
@@ -75,6 +75,11 @@
   />
 
   <ChangeListener
+    listenTo="{authSession}"
+    onDidChange="() => { enrichments.refetch() }"
+  />
+
+  <ChangeListener
     listenTo="{userSettings.value}"
     onDidChange="() => { if (userSettings.value && userSettings.value.length) { userSettingsData = userSettings.value; const s = userSettingsData[0]; if (s) { if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) { window.setLayoutMode(s.layout_mode); layoutMode = s.layout_mode } if (s.image_mode && !window.hasImagesParam) { window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview'); showListImages = (s.image_mode !== 'preview') } oneClickPick = !!s.one_click_pick } } }"
   />
@@ -114,7 +119,7 @@
        triggered the change. -->
   <ChangeListener
     listenTo="{categoryFilter}"
-    onDidChange="() => { displayStartIndex = 0; browseStartIndex = 0 }"
+    onDidChange="() => { displayStartIndex = 0 }"
   />
 
 
@@ -148,10 +153,18 @@
     id="enrichments"
     when="{city}"
     url="{appGlobals.supabaseUrl + '/rest/v1/event_enrichments?select=*&rrule=not.is.null' + (city ? '&city=eq.' + city : '')}"
-    headers="{{
-      apikey: appGlobals.supabasePublishableKey,
-      'Cache-Control': 'no-cache, no-store, must-revalidate'
-    }}"
+    headers="{
+      authSession
+        ? {
+            apikey: appGlobals.supabasePublishableKey,
+            Authorization: 'Bearer ' + authSession.access_token,
+            'Cache-Control': 'no-cache, no-store, must-revalidate'
+          }
+        : {
+            apikey: appGlobals.supabasePublishableKey,
+            'Cache-Control': 'no-cache, no-store, must-revalidate'
+          }
+    }"
   />
 
   <ChangeListener
@@ -278,8 +291,8 @@
         id="searchBox"
         width="*"
         initialValue="{window.initialSearch || ''}"
-        onSearch="(val) => { filterTerm = val; displayStartIndex = browseStartIndex; window.syncSearchParam(val); }"
-        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; browseStartIndex = 0; scrollRequest = scrollRequest + 1"
+        onSearch="(val) => { filterTerm = val; displayStartIndex = 0; window.syncSearchParam(val); }"
+        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
       />
       <Select
         id="categorySelect"
@@ -367,6 +380,11 @@
       />
     </HStack>
     <Text when="{dateTruncationLabel}" fontSize="$fontSize-sm" color="$color-text-secondary" value="{dateTruncationLabel}" />
+    <!-- #247: the event prefetch pages until the Date window ends or a
+         browser-safety ceiling is reached. The ceiling is not the normal
+         path; when it is hit, say so here instead of only warning in the
+         console, otherwise the far end of the calendar looks complete. -->
+    <Text when="{!!events.value && window.eventsTruncated}" fontSize="$fontSize-sm" color="$color-danger-500" value="Calendar truncated: not all events could be loaded, so some may be missing." />
     <!-- Empty window (#108): an explicit message plus a one-tap reset to
          Next 7 days. The guard reads the full filtered list (date + search
          + category), not the paged slice, so a stale displayStartIndex on a
@@ -376,19 +394,19 @@
          the tab-strip heading with no scroll instead of firing
          scroll-to-top. -->
     <VStack when="{!!events.value && viewMode === 'all' && !window.filterEvents(dateFilteredEvents, filterTerm, categoryFilter).length}" gap="$space-2" width="100%" padding="$space-3" horizontalAlignment="center">
-      <Text value="{'No events ' + window.dateWindowLabel(datePreset) + '.'}" />
+      <Text value="{dateEmptyLabel ? dateEmptyLabel : 'No events ' + window.dateWindowLabel(datePreset) + '.'}" />
       <Button tabindex="0" variant="outlined" onClick="commitDatePreset('next7', {scroll: false}); window.focusDateTabHeading()">Show next 7 days</Button>
     </VStack>
     </VStack>
     </VStack>
     <Spinner when="{!events.value && viewMode === 'all'}" />
     <Button
-      when="{!!events.value && viewMode === 'all' && !filterTerm && moreHasPrev(dateFilteredEvents, filterTerm, displayStartIndex, categoryFilter)}"
+      when="{!!events.value && viewMode === 'all' && moreHasPrev(dateFilteredEvents, filterTerm, displayStartIndex, categoryFilter)}"
       label="Earlier"
       variant="outlined"
       width="100%"
       marginBottom="$space-2"
-      onClick="const prevIndex = morePrevIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = prevIndex; browseStartIndex = prevIndex; scrollRequest = scrollRequest + 1;"
+      onClick="const prevIndex = morePrevIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = prevIndex; scrollRequest = scrollRequest + 1;"
     />
     <Masonry when="{!!events.value && viewMode === 'all' && layoutMode === 'multicol'}" data="{getPagedEvents(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter, eventsEpoch)}" columns="3" gap="$space-3" rowGap="0" minColumnWidth="300px">
       <EventCard event="{$item}" filterTerm="{filterTerm}" categoryColorMap="{window.categoryColorMap}" categoryList="{window.categoryList}" />
@@ -399,12 +417,12 @@
       </Items>
     </VStack>
     <Button
-      when="{!!events.value && viewMode === 'all' && !filterTerm && moreHasMore(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter)}"
+      when="{!!events.value && viewMode === 'all' && moreHasMore(dateFilteredEvents, filterTerm, displayStartIndex, pageSizeFor(filterTerm), categoryFilter)}"
       label="Later"
       variant="outlined"
       width="100%"
       marginTop="$space-2"
-      onClick="const nextIndex = moreNextIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = nextIndex; browseStartIndex = nextIndex; scrollRequest = scrollRequest + 1;"
+      onClick="const nextIndex = moreNextIndex(displayStartIndex, pageSizeFor(filterTerm)); displayStartIndex = nextIndex; scrollRequest = scrollRequest + 1;"
     />
     <VStack when="{viewMode === 'picks'}" gap="$space-2">
       <Text fontSize="$fontSize-sm" value="{window.dedupePicks(picks.value || []).length + ' events'}" />

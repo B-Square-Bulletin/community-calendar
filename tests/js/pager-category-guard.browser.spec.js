@@ -52,15 +52,16 @@ function dataset() {
 }
 
 async function boot(page, query) {
-  await page.route('**/rest/v1/**', (route) =>
-    route.fulfill({
+  await page.route('**/rest/v1/**', (route) => {
+    const url = route.request().url();
+    const offset = new URL(url).searchParams.get('offset');
+    return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: route.request().url().includes('/deduplicated_events')
-        ? JSON.stringify(dataset())
-        : '[]',
-    })
-  );
+      body:
+        url.includes('/deduplicated_events') && offset === '0' ? JSON.stringify(dataset()) : '[]',
+    });
+  });
   await page.route('**/auth/v1/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   );

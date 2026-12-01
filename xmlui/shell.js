@@ -56,6 +56,13 @@ window._xsLogs = [];
       categories: j('../categories.json' + bust),
       cities: j('../cities.json' + bust),
       sourcePriority: j('../source_priority.json' + bust),
+      // Ticket 13: the allowlisted, timed exclusion fetch is defined by
+      // index.html (it must start with the rest of the boot group). Pages that
+      // boot without it simply get no external exclusions.
+      exclusions:
+        typeof window.__ccStartExcludeFetch === 'function'
+          ? window.__ccStartExcludeFetch()
+          : Promise.resolve(null),
     };
   }
 
@@ -107,6 +114,12 @@ window._xsLogs = [];
   }
 
   var F = ccFetches();
+  // Ticket 13: exclusions do NOT join the awaited boot group. Waiting on a
+  // slow allowlisted host would hold first paint up to the fetch timeout, so
+  // they resolve independently below — the calendar paints unfiltered first
+  // and a late payload triggers one refetch so its exclusions still apply.
+  var exclusionsPromise = F.exclusions || Promise.resolve(null);
+  var booted = false;
   Promise.all([F.localConfig, F.config, F.categories, F.cities, F.sourcePriority]).then(
     function (r) {
       var localCfg = r[0],
@@ -139,6 +152,7 @@ window._xsLogs = [];
       } catch (e) {}
 
       bootShell();
+      booted = true;
       // Gate injection on DCL so the engine's own DOMContentLoaded
       // listener is guaranteed dead by the time the bundle evaluates —
       // our explicit startApp above is then the only boot path.
@@ -151,6 +165,17 @@ window._xsLogs = [];
       }
     }
   );
+
+  // Exclusions resolved before boot land in window.externalExclusions before
+  // the first events fetch, so that paint is filtered. A payload that arrives
+  // after boot still applies — one refetch re-ingests the rows with it — while
+  // a failure or timeout resolves null and leaves the calendar unfiltered.
+  exclusionsPromise.then(function (value) {
+    window.externalExclusions = value || null;
+    if (value && booted && typeof window.refetchEvents === 'function') {
+      window.refetchEvents();
+    }
+  });
 
   function bootShell() {
     // Host-based theme selection from first paint: the engine reads the
@@ -184,26 +209,9 @@ window._xsLogs = [];
       } catch (e) {}
     }
 
-    window.externalExclusions = null;
-    var excludeUrl = params.get('exclude');
-    if (excludeUrl) {
-      try {
-        var exhr = new XMLHttpRequest();
-        exhr.open('GET', excludeUrl, false);
-        if (excludeUrl.indexOf('api.github.com') !== -1) {
-          exhr.setRequestHeader('Accept', 'application/vnd.github.v3+json');
-        }
-        exhr.send();
-        if (exhr.status === 200) {
-          var resp = JSON.parse(exhr.responseText);
-          if (resp.content && resp.encoding === 'base64') {
-            window.externalExclusions = JSON.parse(decodeURIComponent(escape(atob(resp.content))));
-          } else {
-            window.externalExclusions = resp;
-          }
-        }
-      } catch (e) {}
-    }
+    // External exclusions (ticket 13) resolve independently of boot; if they
+    // are already here window.externalExclusions is set, otherwise the
+    // exclusionsPromise handler above sets it and refetches after first paint.
 
     window.hasLayoutModeParam = params.has('mode');
     window.layoutMode = params.get('mode') || 'list';
@@ -332,6 +340,7 @@ window._xsLogs = [];
     window.initialDateStart = null;
     window.initialDateEnd = null;
     window.initialDateTruncationLabel = null;
+    window.initialDateEmptyLabel = null;
     (function () {
       if (typeof window.decodeDateParams !== 'function' || typeof window.commitFor !== 'function') {
         return;
@@ -358,6 +367,7 @@ window._xsLogs = [];
       window.initialDateStart = commit.start;
       window.initialDateEnd = commit.end;
       window.initialDateTruncationLabel = commit.truncationLabel;
+      window.initialDateEmptyLabel = commit.emptyLabel;
       if (!commit.rewritten) return;
       // Clamping moved a stale Custom start forward: rewrite the three date
       // keys the commit names so a reload lands on the same window.
@@ -544,6 +554,7 @@ window._xsLogs = [];
     // window.subscribeEvents; window.refetchEvents replaces events.refetch().
     (function () {
       var STORE = 'payloads';
+      window.eventsTruncated = false;
       function idbOpen() {
         return new Promise(function (resolve, reject) {
           var req = indexedDB.open('cc-events-cache', 1);
@@ -642,16 +653,24 @@ window._xsLogs = [];
         window.__ccEmitSig = (sig == null ? 'null' : sig) + '#' + emitSeq;
       }
 
-      // #247: the event prefetch's REST row cap.
-      var EVENTS_FETCH_LIMIT = 6000;
+      // #247: the prefetch pages through the Date window instead of stopping
+      // at one row cap. EVENTS_PAGE_SIZE is the request size; the ceiling is a
+      // browser-safety limit, not the normal path — reaching it means the
+      // calendar is genuinely too large and the UI shows a truncation notice.
+      var EVENTS_PAGE_SIZE = 6000;
+      var EVENTS_FETCH_CEILING = 30000;
 
-      function eventsUrl(city) {
+      function eventsUrl(city, offset, limit) {
         return (
           window.SUPABASE_URL +
           '/rest/v1/deduplicated_events' +
           '?select=id,title,start_time,end_time,url,location,description,source,source_names,transcript,source_urls,category,image_url,all_day,merged_ids,duplicate_group,city' +
-          '&order=start_time.asc&limit=' +
-          EVENTS_FETCH_LIMIT +
+          // id.asc breaks ties on start_time: without it, offset paging over a
+          // non-deterministic order can repeat one row and skip another.
+          '&order=start_time.asc,id.asc&limit=' +
+          (limit || EVENTS_PAGE_SIZE) +
+          '&offset=' +
+          offset +
           '&start_time=gte.' +
           window.fromDate +
           '&start_time=lte.' +
@@ -661,60 +680,115 @@ window._xsLogs = [];
         );
       }
 
-      function startFetch(city) {
-        fetchCity = city;
-        fetchResolvedCity = null;
-        fetchPromise = fetch(eventsUrl(city), {
-          headers: {
-            apikey: window.SUPABASE_KEY,
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-          },
-        })
+      function eventsHeaders() {
+        return {
+          apikey: window.SUPABASE_KEY,
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+        };
+      }
+
+      // At the ceiling, a full last page cannot distinguish "exactly complete"
+      // from "more remain". One probe row settles it; a failed probe stays
+      // truncated rather than claiming a complete calendar.
+      function hasMoreAfter(city, offset) {
+        if (city !== window.cityFilter) return Promise.resolve(true);
+        return fetch(eventsUrl(city, offset, 1), { headers: eventsHeaders() })
           .then(function (res) {
+            if (!res.ok) throw new Error('probe failed');
             return res.json();
           })
           .then(function (rows) {
-            if (Array.isArray(rows)) {
-              fetchResolvedCity = city;
-              // Ordered start_time.asc: a capped page is the earliest rows
-              // only, so the far months would render silently empty (#247).
-              // shortcut: exactly 6000 events warns falsely, upgrade if a
-              // real city hits that boundary.
-              if (rows.length >= EVENTS_FETCH_LIMIT) {
-                console.warn(
-                  'Events fetch hit the ' +
-                    EVENTS_FETCH_LIMIT +
-                    '-row cap for ' +
-                    city +
-                    '; events later in the window are missing'
-                );
-              }
-              // True network completion, independent of any subscriber —
-              // cc-events-emit-fresh records delivery, which collapses to
-              // subscription time when the response wins that race.
-              try {
-                performance.mark('cc-events-fetch-resolved');
-              } catch (e) {}
-            }
-            return rows;
+            // A non-list body is an error, not proof that the window ended.
+            return !Array.isArray(rows) || rows.length > 0;
+          })
+          .catch(function () {
+            return true;
           });
+      }
+
+      // Fetch successive start_time.asc,id.asc pages and merge them (#247).
+      // A page is "complete" only when the server returns nothing: PostgREST
+      // may cap the response below our requested limit (config.toml max_rows),
+      // so a short page is not proof the window ended. Advance by the rows
+      // actually returned, stop on an empty page or the safety ceiling, or when
+      // the user switches city. Resolves to {rows, truncated} or null.
+      function fetchEventPages(city) {
+        var pages = [];
+        var total = 0;
+        function next(offset) {
+          if (city !== window.cityFilter) return Promise.resolve(null); // stale-city guard (#76)
+          var limit = Math.min(EVENTS_PAGE_SIZE, EVENTS_FETCH_CEILING - total);
+          return fetch(eventsUrl(city, offset, limit), { headers: eventsHeaders() })
+            .then(function (res) {
+              return res.json();
+            })
+            .then(function (rows) {
+              if (!Array.isArray(rows)) return null;
+              pages.push(rows);
+              total += rows.length;
+              if (rows.length === 0) {
+                return window.mergeEventPages(pages, EVENTS_PAGE_SIZE);
+              }
+              if (total >= EVENTS_FETCH_CEILING) {
+                return hasMoreAfter(city, total).then(function (more) {
+                  return {
+                    rows: window.mergeEventPages(pages, EVENTS_PAGE_SIZE).rows,
+                    truncated: more,
+                  };
+                });
+              }
+              return next(offset + rows.length);
+            });
+        }
+        return next(0).then(function (merged) {
+          if (!merged) return null;
+          // True network completion, independent of any subscriber —
+          // cc-events-emit-fresh records delivery, which collapses to
+          // subscription time when the response wins that race.
+          try {
+            performance.mark('cc-events-fetch-resolved');
+          } catch (e) {}
+          return merged;
+        });
+      }
+
+      function startFetch(city) {
+        fetchCity = city;
+        fetchResolvedCity = null;
+        fetchPromise = fetchEventPages(city).then(function (merged) {
+          if (merged) fetchResolvedCity = city;
+          return merged;
+        });
         return fetchPromise;
       }
 
-      function deliverFresh(promise, city) {
+      function deliverFresh(promise, city, force) {
         return promise
-          .then(function (rows) {
-            if (!Array.isArray(rows)) return false;
+          .then(function (payload) {
+            if (!payload || !Array.isArray(payload.rows)) return false;
+            var rows = payload.rows;
             // rows are genuinely `city`'s rows — cache them even if the user has
             // switched away, but only emit if this city is still current.
-            idbSet('events:' + city, { at: Date.now(), rows: rows }).catch(function () {});
+            idbSet('events:' + city, {
+              at: Date.now(),
+              rows: rows,
+              truncated: !!payload.truncated,
+            }).catch(function () {});
             if (city !== window.cityFilter) return false; // stale-city race guard (#76)
+            // Main.xmlui renders a visible notice from this flag (#247); the
+            // console warning alone let a truncated calendar look complete.
+            var wasTruncated = !!window.eventsTruncated;
+            window.eventsTruncated = !!payload.truncated;
             // Hash the payload once: the coalescing decision and the stored
             // lastEmitSig both need the same full-payload eventsSignature.
             var freshSig = window.eventsSignature(rows);
             // issue-82: skip the replacement when this same subscriber already
             // holds identical data — the emit would only trigger a re-render.
+            // An explicit refetch forces the emit, and a completeness change
+            // must repaint the truncation notice even when the rows are equal.
             if (
+              !force &&
+              wasTruncated === window.eventsTruncated &&
               window.shouldSkipFreshEmit(
                 {
                   currentEmit: currentEmit,
@@ -747,7 +821,12 @@ window._xsLogs = [];
       function startCacheRead(city) {
         cachedCity = city;
         cachedPromise = idbGet('events:' + city)
-          .then(unwrapCachedRows)
+          .then(function (val) {
+            return {
+              rows: unwrapCachedRows(val),
+              truncated: !!(val && val.truncated),
+            };
+          })
           .catch(function () {
             return null;
           });
@@ -764,7 +843,7 @@ window._xsLogs = [];
         // and the emit fires immediately.
         var c = cachedPromise && cachedCity === city ? cachedPromise : startCacheRead(city);
         c.then(function (cached) {
-          if (Array.isArray(cached) && !gotFresh) {
+          if (cached && Array.isArray(cached.rows) && !gotFresh) {
             if (city !== window.cityFilter) return; // stale-city guard (#76)
             // issue-82: when the network fetch has already resolved, the
             // fresh emit is imminent — a cached paint would only add a
@@ -776,9 +855,10 @@ window._xsLogs = [];
             performance.mark('cc-events-emit-cached');
             lastEmitFn = emit;
             lastEmitCity = city;
-            lastEmitSig = window.eventsSignature(cached);
+            lastEmitSig = window.eventsSignature(cached.rows);
+            window.eventsTruncated = !!cached.truncated;
             publishEmitSig(lastEmitSig);
-            emit(cached);
+            emit(cached.rows);
           }
         });
         var p = fetchPromise && fetchCity === city ? fetchPromise : startFetch(city);
@@ -793,7 +873,9 @@ window._xsLogs = [];
       window.refetchEvents = function () {
         var city = window.cityFilter;
         if (!city) return;
-        deliverFresh(startFetch(city), city);
+        // Force: a late exclusion payload does not change the REST rows, so
+        // the identical-payload skip would otherwise swallow this emit.
+        deliverFresh(startFetch(city), city, true);
       };
 
       if (window.cityFilter) {

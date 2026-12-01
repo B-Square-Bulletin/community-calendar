@@ -341,8 +341,9 @@ cities/{city}/example.ics (with X-SOURCE headers)
 - **events** — All calendar events (title, start_time, location, description, source, category, city, source_uid). `load-events` upserts by `source_uid`, then sweeps stale rows scoped to the `source_id`s present in the payload, so a source that failed to produce output keeps its rows.
 - **feeds** — Source registry (url, name, city, status, feed_type, scraper_cmd, source_ids, curator_user_id). A curator feed stores `curator://<user_id>`, never its tokenized URL: `download_feeds` mints that URL from `feed_tokens` at build time.
 - **picks** — User-saved events (user_id, event_id)
-- **category_overrides** — Curator manual category corrections (source_uid, category)
-- **event_enrichments** — Audio capture transcripts and enrichments (event_id, transcript)
+- **category_overrides** — Curator manual category corrections (source_uid, category). Writes are admin-only (auth.uid() in `admin_users`); SELECT stays public so the classifier can read the few-shot corpus.
+- **event_enrichments** — Audio capture transcripts and curator enrichments (rrule, categories, notes, transcript; event_id nullable, source_uid durable). Deleting an event detaches the row (ON DELETE SET NULL); a trigger re-attaches it when an event reappears under the same source_uid.
+- **capture_usage** — Per-user poster/audio capture quota (user_id, UTC day, count). `consume_capture_quota()` increments atomically and refuses past the daily limit; the number lives only in that RPC (ADR 0027). Service-role only: RLS with no policies plus table/EXECUTE privileges revoked from anon and authenticated.
 
 ## Important Patterns
 

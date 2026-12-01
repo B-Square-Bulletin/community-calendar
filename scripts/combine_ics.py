@@ -16,7 +16,11 @@ sys.path.insert(0, "scrapers")
 
 import icalendar
 import recurring_ical_events
-from lib.city_filter import load_allowed_cities, location_matches_allowed_cities
+from lib.city_filter import (
+    load_allowed_cities,
+    load_city_state,
+    location_matches_allowed_cities,
+)
 from lib.ics_text import unescape_ics
 from lib.timeutil import assume_utc, parse_naive_ics, utc_today
 
@@ -528,6 +532,7 @@ def combine_ics_files(
 
     # Load allowed cities for geo filtering
     allowed_cities, excluded_cities, allowed_zips = load_allowed_cities(input_dir)
+    city_state = load_city_state(input_dir)
     if allowed_cities:
         print(f"  Geo filter active: {len(allowed_cities)} allowed cities")
     if allowed_zips:
@@ -584,7 +589,11 @@ def combine_ics_files(
                     else:
                         location = ""
                     if location_matches_allowed_cities(
-                        location, allowed_cities, excluded_cities, allowed_zips
+                        location,
+                        allowed_cities,
+                        excluded_cities,
+                        allowed_zips,
+                        city_state=city_state,
                     ):
                         filtered_events.append(e)
                     else:

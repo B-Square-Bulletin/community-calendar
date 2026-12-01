@@ -31,14 +31,14 @@ import html as html_mod
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from lib.base import BaseScraper
 from lib.jsonld import extract_events_from_blocks, extract_jsonld_blocks, parse_location
-from lib.timeutil import assume_utc
+from lib.timeutil import in_source_zone, past_in_source_zone
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -98,23 +98,23 @@ class EventbriteScraper(BaseScraper):
             self.logger.warning(f"No JSON-LD Event found at {url}")
             return None
 
-        item = events[0]
+        return self._parse_item(events[0], url)
 
+    def _parse_item(self, item: dict[str, Any], url: str) -> dict[str, Any] | None:
+        """Parse one JSON-LD Event dict for the page at `url`."""
         title = html_mod.unescape(item.get("name", "Untitled"))
         start_str = item.get("startDate", "")
         if not start_str:
             return None
 
         try:
-            dtstart = datetime.fromisoformat(start_str)
+            dtstart = in_source_zone(datetime.fromisoformat(start_str), self.timezone)
         except ValueError:
             self.logger.debug(f"Skipping {title}: bad startDate {start_str}")
             return None
 
         # Skip past events
-        now = datetime.now(UTC)
-        start_aware = assume_utc(dtstart)
-        if start_aware < now:
+        if past_in_source_zone(start_str, dtstart, self.timezone):
             return None
 
         # End time
@@ -122,7 +122,7 @@ class EventbriteScraper(BaseScraper):
         end_str = item.get("endDate", "")
         if end_str:
             with contextlib.suppress(ValueError):
-                dtend = datetime.fromisoformat(end_str)
+                dtend = in_source_zone(datetime.fromisoformat(end_str), self.timezone)
 
         # Location
         location = parse_location(item.get("location"), "")

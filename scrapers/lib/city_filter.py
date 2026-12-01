@@ -69,7 +69,7 @@ US_STATES = (
 )
 CA_PROVINCES = "AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT"
 _STATE_RE = re.compile(rf", (?:{US_STATES}|{CA_PROVINCES})\b")  # ", CA" or ", ON"
-_CITY_STATE_RE = re.compile(rf", [A-Z][a-z]+ (?:{US_STATES}|{CA_PROVINCES})\b")
+_CITY_STATE_RE = re.compile(rf", [A-Z][a-z]+ ({US_STATES}|{CA_PROVINCES})\b")
 _ZIP_RE = re.compile(r"\b\d{5}\b")
 # A ZIP in postal position: a 5-digit (optionally ZIP+4) token at the end of the
 # location or immediately before a comma. Used when deciding whether an address
@@ -85,6 +85,40 @@ _STREET_RE = re.compile(
 # A city.conf directive listing the ZIP codes of the allowed towns, e.g.
 # "# zips: 47401, 47403, 47404". Comments elsewhere are ignored.
 _CONF_ZIPS_RE = re.compile(r"^#\s*zips\s*:\s*(.*)$", re.IGNORECASE)
+# The state the allowed towns are in, e.g. "# state: IN".
+_CONF_STATE_RE = re.compile(r"^#\s*state\s*:\s*([A-Za-z]{2})\s*$", re.IGNORECASE)
+# A ", ST" marker inside a location, tolerating an ICS-escaped comma ("\,").
+_LOCATION_STATE_RE = re.compile(rf"\\?,\s*({US_STATES}|{CA_PROVINCES})\b")
+# A lower/mixed-case state marker is only trusted at the end of the location
+# (optionally before a ZIP/state pair) AND when the town matches an allowed
+# town. State codes collide with English words (", in the park", ", me"), so
+# the general indicator patterns above stay upper-case-only.
+_STATE_AT_END_RE = re.compile(
+    rf",\s*({US_STATES}|{CA_PROVINCES})(?:\s+\d{{5}}(?:-\d{{4}})?)?\s*$",
+    re.IGNORECASE,
+)
+
+
+def parse_state_directive(line):
+    """State declared by a city.conf `# state:` line, or None if not one."""
+    match = _CONF_STATE_RE.match(line.strip())
+    return match.group(1).upper() if match else None
+
+
+def load_city_state(input_dir):
+    """State declared by the city.conf `# state:` line, or None.
+
+    A sibling of `load_allowed_cities` rather than a fourth tuple element, so
+    existing unpacking call sites keep working.
+    """
+    cities_file = Path(input_dir) / "city.conf"
+    if not cities_file.exists():
+        return None
+    for line in cities_file.read_text().splitlines():
+        state = parse_state_directive(line)
+        if state is not None:
+            return state
+    return None
 
 
 def parse_zips_directive(line):
@@ -105,6 +139,14 @@ def _postal_zips(location):
     return set(_POSTAL_ZIP_RE.findall(location))
 
 
+def _names_town(location_lower, town):
+    """True when `town` appears as a whole word, not inside a longer word.
+
+    "Nashvilleton" and "Nashville-Something" are not the town of Nashville.
+    """
+    return bool(re.search(rf"(?<![\w-]){re.escape(town)}(?![\w-])", location_lower))
+
+
 def has_address_indicator(location):
     """Check if a location string looks like a real address.
 
@@ -122,7 +164,11 @@ def has_address_indicator(location):
 
 
 def location_matches_allowed_cities(
-    location, allowed_cities, excluded_cities=None, allowed_zips=None
+    location,
+    allowed_cities,
+    excluded_cities=None,
+    allowed_zips=None,
+    city_state=None,
 ):
     """Check if a location string is in the allowed area.
 
@@ -130,6 +176,9 @@ def location_matches_allowed_cities(
     belonging to one of them. Only locations that look like real addresses are
     geo-filtered, UNLESS the location contains an explicitly excluded city name.
     Venue-only names ("Theater", "BiblioBus") are allowed through.
+
+    When `city_state` is given, an address whose state marker names another
+    state is out of area, except when its ZIP belongs to an allowed town.
     """
     if not allowed_cities:
         return True  # No filter configured
@@ -149,15 +198,29 @@ def location_matches_allowed_cities(
             if city in location_lower:
                 return False
 
-    # Check if location looks like an address
-    # If not, allow it through (venue name only, no geo info to filter on)
-    if not has_address_indicator(location):
-        return True
-
-    # Location has address info - check against allowed cities
-    if any(city in location_lower for city in allowed_cities):
-        return True
-
     # A ZIP-only address (common in the US) carries no town name; accept it
     # when its postal code belongs to an allowed town.
-    return bool(allowed_zips and _postal_zips(location) & allowed_zips)
+    zip_in_area = bool(allowed_zips and _postal_zips(location) & allowed_zips)
+    town_match = any(_names_town(location_lower, city) for city in allowed_cities)
+
+    # A same-named town in another state is not the allowed town; only a ZIP
+    # that belongs to an allowed town can still place it in area. A lower-case
+    # state marker is only trusted when the town itself is allowed, so venue
+    # prose such as ", me" is still not treated as an address.
+    if city_state:
+        states = {s.upper() for s in _LOCATION_STATE_RE.findall(location)}
+        # ", Nashville TN" (no comma before the state) is already an address
+        # indicator; include its state in the same gate.
+        states |= {s.upper() for s in _CITY_STATE_RE.findall(location)}
+        if town_match:
+            states |= {s.upper() for s in _STATE_AT_END_RE.findall(location)}
+        if states and city_state not in states:
+            return zip_in_area
+
+    # Location has address info - check against allowed cities
+    if not has_address_indicator(location):
+        return True
+    if town_match:
+        return True
+
+    return zip_in_area

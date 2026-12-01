@@ -51,29 +51,29 @@ const FRESH_MID = [
   event(3, 'Cached Gamma', 3),
 ];
 
-async function seedEventsCache(page, city, rows) {
+async function seedEventsCache(page, city, rows, truncated = false) {
   await page.evaluate(
-    ({ city, rows }) =>
+    ({ city, rows, truncated }) =>
       new Promise((resolve, reject) => {
         const req = indexedDB.open('cc-events-cache', 1);
         req.onupgradeneeded = () => req.result.createObjectStore('payloads');
         req.onsuccess = () => {
           const db = req.result;
           const tx = db.transaction('payloads', 'readwrite');
-          tx.objectStore('payloads').put({ at: Date.now(), rows }, 'events:' + city);
+          tx.objectStore('payloads').put({ at: Date.now(), rows, truncated }, 'events:' + city);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         };
         req.onerror = () => reject(req.error);
       }),
-    { city, rows }
+    { city, rows, truncated }
   );
 }
 
 // Boot the app with `cached` seeded, hold the events fetch open until the
 // cached paint is observed (so the cached emit is never skipped by a boot-fast
 // network response), and return a release function that lets `fresh` through.
-async function bootCachedThenFresh(page, cached, fresh) {
+async function bootCachedThenFresh(page, cached, fresh, opts = {}) {
   let releaseFresh;
   const freshGate = new Promise((resolve) => {
     releaseFresh = resolve;
@@ -81,10 +81,11 @@ async function bootCachedThenFresh(page, cached, fresh) {
   await page.route('**/rest/v1/**', async (route) => {
     if (route.request().url().includes('/deduplicated_events')) {
       await freshGate;
+      const offset = new URL(route.request().url()).searchParams.get('offset');
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(fresh),
+        body: offset === '0' ? JSON.stringify(fresh) : '[]',
       });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
@@ -96,7 +97,7 @@ async function bootCachedThenFresh(page, cached, fresh) {
   // Seed from a same-origin page first: async init scripts are not awaited
   // before a page's own scripts, and shell.js reads IndexedDB at boot.
   await page.goto('/xmlui/test.html');
-  await seedEventsCache(page, CITY, cached);
+  await seedEventsCache(page, CITY, cached, opts.cachedTruncated);
   await page.goto('/xmlui/index.html?city=' + CITY);
   await expect(page.getByText('Cached Beta', { exact: true })).toBeVisible({ timeout: 45000 });
   return releaseFresh;
@@ -114,4 +115,12 @@ test('mid-only fresh change repaints', async ({ page }) => {
   const releaseFresh = await bootCachedThenFresh(page, CACHED, FRESH_MID);
   releaseFresh();
   await expect(page.getByText('Fresh Beta', { exact: true })).toBeVisible({ timeout: 45000 });
+});
+
+test('a cached truncation warning clears when the fresh payload is complete', async ({ page }) => {
+  const NOTICE = 'Calendar truncated: not all events could be loaded, so some may be missing.';
+  const releaseFresh = await bootCachedThenFresh(page, CACHED, CACHED, { cachedTruncated: true });
+  await expect(page.getByText(NOTICE, { exact: true })).toBeVisible({ timeout: 45000 });
+  releaseFresh();
+  await expect(page.getByText(NOTICE, { exact: true })).toBeHidden({ timeout: 45000 });
 });

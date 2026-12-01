@@ -338,6 +338,17 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+// Seconds until the quota resets: the next UTC midnight.
+function secondsUntilUtcMidnight(): number {
+  const now = new Date();
+  const nextMidnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + 1,
+  );
+  return Math.max(1, Math.ceil((nextMidnight - now.getTime()) / 1000));
+}
+
 async function authenticatedUser(
   req: Request,
 ): Promise<Response | { id: string; displayName: string }> {
@@ -409,6 +420,39 @@ export async function handler(req: Request): Promise<Response> {
         }
         if (file.size > MAX_UPLOAD_BYTES) {
           return jsonResponse({ error: "Upload too large (max 10 MiB)" }, 413);
+        }
+
+        // Consume the per-user daily quota before any Anthropic or Whisper
+        // call. Fail closed: a quota store outage must not become free spend.
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        const { data: allowed, error: quotaError } = await supabase.rpc(
+          "consume_capture_quota",
+          { p_user_id: user.id },
+        );
+        if (quotaError) {
+          console.error("Capture quota check failed:", quotaError);
+          return jsonResponse({
+            error: "Capture is temporarily unavailable. Please try again later.",
+          }, 503);
+        }
+        if (allowed !== true) {
+          return new Response(
+            JSON.stringify({
+              error:
+                "Daily capture limit reached. Please try again after midnight UTC.",
+            }),
+            {
+              status: 429,
+              headers: {
+                ...corsHeaders,
+                "Content-Type": "application/json",
+                "Retry-After": String(secondsUntilUtcMidnight()),
+              },
+            },
+          );
         }
 
         const fileBytes = new Uint8Array(await file.arrayBuffer());

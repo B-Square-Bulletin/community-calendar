@@ -2,14 +2,18 @@
 
   <DataSource
     id="tileEvents"
-    url="{appGlobals.supabaseUrl + '/rest/v1/deduplicated_events?select=id,title,start_time,end_time,url,location,description,source,source_names,source_urls,category,image_url,all_day,merged_ids,duplicate_group,transcript,city&order=start_time.asc&limit=200&start_time=gte.' + window.getFromDate() + '&start_time=lte.' + window.getToDate() + '&city=eq.' + ($props.city || 'none')}"
+    url="{appGlobals.supabaseUrl + '/rest/v1/deduplicated_events?select=id,title,start_time,end_time,url,location,description,source,source_names,source_urls,category,image_url,all_day,merged_ids,duplicate_group,transcript,city&order=start_time.asc&limit=51&start_time=gte.' + window.getFromDate() + '&start_time=lte.' + window.getToDate() + '&city=eq.' + encodeURIComponent($props.city || 'none') + window.tileFilterParams($props.category, $props.search)}"
     headers="{{
       apikey: appGlobals.supabasePublishableKey,
       'Cache-Control': 'no-cache, no-store, must-revalidate'
     }}"
   />
 
+  <!-- The server applied category/search; this guard keeps the rendered rows
+       honest when a tile's filter changes mid-fetch. limit=51 (display 50 + 1)
+       is what lets the notice below tell a subset from a complete page. -->
   <variable name="filteredEvents" value="{window.filterTileEvents(tileEvents.value, $props.category, $props.search)}" />
+  <variable name="tileHasMore" value="{tileEvents.loaded && filteredEvents && filteredEvents.length > 50}" />
 
   <VStack height="100%" gap="$space-0">
     <HStack padding="$space-1 $space-2" gap="$space-1" verticalAlignment="center" backgroundColor="$color-surface-100" borderBottom="1px solid $color-surface-200">
@@ -46,6 +50,7 @@
     <VStack padding="$space-1" height="*" overflowY="auto">
       <Spinner when="{!tileEvents.loaded}" />
       <Text when="{tileEvents.loaded && (!filteredEvents || filteredEvents.length === 0)}" fontSize="$fontSize-sm" color="$color-text-secondary" padding="$space-2">No events found</Text>
+      <Text when="{tileHasMore}" fontSize="$fontSize-xs" color="$color-text-secondary" padding="$space-0_5 $space-2">Showing a subset of matches</Text>
       <List when="{tileEvents.loaded && filteredEvents && filteredEvents.length > 0}" data="{filteredEvents}" fixedItemSize="true" limit="50">
         <EventCard event="{$item}" filterTerm="{$props.search}" categoryColorMap="{window.categoryColorMap}" categoryList="{window.categoryList}" />
       </List>

@@ -6,7 +6,7 @@ from typing import Any, ClassVar
 import requests
 from icalendar import Calendar
 
-from .base import BaseScraper
+from .base import BaseScraper, SourceNotReachedError
 
 
 class IcsScraper(BaseScraper):
@@ -39,28 +39,45 @@ class IcsScraper(BaseScraper):
         return []
 
     def fetch_events(self) -> list[dict[str, Any]]:
-        """Fetch and parse events from ICS feed(s)."""
+        """Fetch and parse events from ICS feed(s).
+
+        Every configured feed must parse: a partial payload is not the
+        Source's calendar, and publishing it would let the sweep delete the
+        events of the feed that failed. So any failed URL fails the Source.
+        """
         all_events = []
         urls = self.get_ics_urls()
 
         if not urls:
-            self.logger.error("No ICS URLs configured")
-            return []
+            raise SourceNotReachedError(
+                f"{self.name} has no ICS URLs configured: a Source with no feed "
+                "cannot be a quiet Source"
+            )
 
         headers = self.request_headers or {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         }
 
+        failures = []
         for url in urls:
             self.logger.debug(f"Fetching ICS: {url}")
             try:
                 response = requests.get(url, headers=headers, timeout=self.request_timeout)
                 response.raise_for_status()
                 events = self._parse_ics(response.text)
-                all_events.extend(events)
-                self.logger.debug(f"Parsed {len(events)} events from {url}")
             except Exception as e:
+                failures.append(f"{url}: {e}")
                 self.logger.error(f"Error fetching {url}: {e}")
+                continue
+            all_events.extend(events)
+            self.logger.debug(f"Parsed {len(events)} events from {url}")
+
+        if failures:
+            raise SourceNotReachedError(
+                f"{self.name} failed {len(failures)} of {len(urls)} ICS feed(s): "
+                + "; ".join(failures)
+            )
+        self.mark_source_reached()
 
         # Deduplicate by UID
         seen_uids = set()
@@ -89,13 +106,13 @@ class IcsScraper(BaseScraper):
         )
 
     def _parse_ics(self, ics_content: str) -> list[dict[str, Any]]:
-        """Parse events from ICS content."""
+        """Parse events from ICS content.
+
+        Raises when the body is not a calendar: a block page or truncation is a
+        failed fetch, not a quiet Source.
+        """
         events: list[dict[str, Any]] = []
-        try:
-            cal = Calendar.from_ical(self.normalize_ics_content(ics_content))
-        except Exception as e:
-            self.logger.warning(f"Error parsing ICS: {e}")
-            return events
+        cal = Calendar.from_ical(self.normalize_ics_content(ics_content))
 
         for component in cal.walk():
             if component.name != "VEVENT":

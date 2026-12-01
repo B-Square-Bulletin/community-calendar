@@ -45,11 +45,6 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
 
   if (!filtered.length) return [];
 
-  if (term) {
-    const clampedIndex = Math.max(0, Math.min(index, Math.max(0, filtered.length - 1)));
-    return filtered.slice(clampedIndex, clampedIndex + size);
-  }
-
   return filtered.slice(index, index + size);
 }
 
@@ -80,8 +75,8 @@ function applyDateCommit(commit, withScroll) {
   dateWindowStart = commit.start;
   dateWindowEnd = commit.end;
   dateTruncationLabel = commit.truncationLabel;
+  dateEmptyLabel = commit.emptyLabel;
   displayStartIndex = 0;
-  browseStartIndex = 0;
   if (withScroll) scrollRequest = scrollRequest + 1;
   window.syncDateParams(commit.urlParams);
 }
@@ -183,6 +178,8 @@ function togglePick(event) {
     Authorization: 'Bearer ' + authSession?.access_token
   };
   const ids = window.eventMergedIds(event);
+  const pickId = window.eventPickId(event);
+  if (!ids.length || pickId == null) return;
   const existing = Actions.callApi({
     method: 'get',
     url: appGlobals.supabaseUrl + '/rest/v1/picks?select=id&user_id=eq.' + authUser.id + '&event_id=in.(' + ids.join(',') + ')',
@@ -209,7 +206,7 @@ function togglePick(event) {
       });
     });
     picksCounter = picksCounter + 1;
-  } else if (oneClickPick && event.id) {
+  } else if (oneClickPick && pickId != null) {
     // One-click pick: skip the editor and create pick directly
     Actions.callApi({
       method: 'post',
@@ -220,7 +217,7 @@ function togglePick(event) {
       }),
       body: {
         user_id: authUser.id,
-        event_id: event.id
+        event_id: pickId
       },
       invalidates: []
     });

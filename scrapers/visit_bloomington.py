@@ -49,7 +49,11 @@ from zoneinfo import ZoneInfo
 
 import requests
 from lib.base import BaseScraper
-from lib.city_filter import load_allowed_cities, location_matches_allowed_cities
+from lib.city_filter import (
+    load_allowed_cities,
+    load_city_state,
+    location_matches_allowed_cities,
+)
 from lib.horizon import within
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -583,6 +587,7 @@ class VisitBloomingtonScraper(BaseScraper):
         today = now.date()
         horizon = self.horizon_cutoff(now)
         allowed_cities, excluded_cities, allowed_zips = load_allowed_cities(str(CITY_DIR))
+        city_state = load_city_state(str(CITY_DIR))
 
         events = []
         seen_uids: set[str] = set()
@@ -592,7 +597,11 @@ class VisitBloomingtonScraper(BaseScraper):
             if not parsed or parsed["uid"] in seen_uids:
                 continue
             if not location_matches_allowed_cities(
-                parsed["location"], allowed_cities, excluded_cities, allowed_zips
+                parsed["location"],
+                allowed_cities,
+                excluded_cities,
+                allowed_zips,
+                city_state=city_state,
             ):
                 out_of_area += 1
                 continue

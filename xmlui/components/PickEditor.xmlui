@@ -154,9 +154,10 @@
         lastFormData = data;
         const formData = data;
         if ($props.event?.id) {
+          const pickId = window.eventPickId($props.event);
           createPickApi.execute({
             user_id: window.authUser.id,
-            event_id: $props.event.id
+            event_id: pickId
           });
           if (showRecurrence && rruleFrequency !== 'none') {
             const rruleStr = window.buildRRule(rruleFrequency, rruleDays, rruleOrdinal, rruleMonthDay, rruleUntil);
@@ -164,7 +165,7 @@
             const startTime = window.applyTimezoneOffset((formData.date || '').substring(0, 10) + 'T' + window.normalizeTimeValue(formData.time || '00:00') + ':00', cityTz2);
             const endTime = formData.endTime ? window.applyTimezoneOffset((formData.date || '').substring(0, 10) + 'T' + window.normalizeTimeValue(formData.endTime) + ':00', cityTz2) : null;
             enrichmentApi.execute({
-              event_id: $props.event.id,
+              event_id: pickId,
               curator_id: window.authUser.id,
               rrule: rruleStr,
               title: formData.title,

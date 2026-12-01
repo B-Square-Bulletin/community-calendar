@@ -5,6 +5,7 @@ import logging
 import os
 import subprocess
 from abc import ABC, abstractmethod
+from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
@@ -44,7 +45,8 @@ class BaseScraper(ABC):
     Each event dict should have:
     - title: str (required)
     - dtstart: datetime (required)
-    - dtend: datetime (optional, defaults to dtstart)
+    - dtend: datetime (optional; defaults to dtstart, or one hour later when a
+      side carries a timezone)
     - url: str (optional)
     - location: str (optional)
     - description: str (optional)
@@ -137,17 +139,32 @@ class BaseScraper(ABC):
         event.add("summary", title)
         # Convert to target timezone then strip tzinfo, setting TZID explicitly
         # as a string to avoid icalendar serializing ZoneInfo objects
-        if hasattr(dtstart, "tzinfo") and dtstart.tzinfo is not None:
+        dtend = data.get("dtend")
+        had_end = dtend is not None
+        if getattr(dtstart, "tzinfo", None) or getattr(dtend, "tzinfo", None):
             target_tz = ZoneInfo(self.timezone)
-            dtstart = dtstart.astimezone(target_tz)
-            dtend = data.get("dtend") or dtstart
-            dtend = dtend.astimezone(target_tz)
+
+            def _as_target(value):
+                # A naive side of a mixed pair is the source's wall clock, not
+                # the machine's local zone.
+                if value.tzinfo is None:
+                    return value.replace(tzinfo=target_tz)
+                return value.astimezone(target_tz)
+
+            dtstart = _as_target(dtstart)
+            dtend = _as_target(dtend or dtstart)
+            # A mixed offset/naive pair can resolve to an end at or before the
+            # start in the target zone; keep it a real one-hour event instead of
+            # a zero-length slot. An event with no end at all keeps its
+            # zero-length representation.
+            if had_end and dtend <= dtstart:
+                dtend = dtstart + timedelta(hours=1)
             tz_params = {"TZID": self.timezone}
             event.add("dtstart", dtstart.replace(tzinfo=None), parameters=tz_params)
             event.add("dtend", dtend.replace(tzinfo=None), parameters=tz_params)
         else:
             event.add("dtstart", dtstart)
-            event.add("dtend", data.get("dtend") or dtstart)
+            event.add("dtend", dtend or dtstart)
 
         url = data.get("url") or self.default_url
         if url:

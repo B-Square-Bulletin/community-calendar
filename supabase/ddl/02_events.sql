@@ -182,13 +182,27 @@ CREATE INDEX IF NOT EXISTS events_city_source_uid_idx ON events (city, source_ui
 -- Index for general source-column lookups
 CREATE INDEX IF NOT EXISTS events_source_idx ON events (source);
 
--- Enable Row Level Security (public read access)
+-- Enable Row Level Security (public read for ordinary events)
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
 
--- Allow anyone to read events
-CREATE POLICY "Anyone can read events"
+-- Ordinary events are public. A capture row (source = 'poster_capture') is
+-- readable only by the user who captured it, because it carries a transcript
+-- and the capturing user's identity (ADR 0026).
+--
+-- Ownership contract: the capture-event edge function writes
+--   source_uid = 'poster_capture:<user-id>:<uuid>'
+-- The prefix is part of the privacy gate, not an implementation detail. A
+-- capture row whose source_uid is NULL or does not carry the caller's prefix
+-- is visible only to the service role, so a malformed row fails closed.
+CREATE POLICY "Ordinary events are public; captures are owner-only"
   ON events FOR SELECT
-  USING (true);
+  USING (
+    source IS DISTINCT FROM 'poster_capture'
+    OR (
+      auth.uid() IS NOT NULL
+      AND source_uid LIKE 'poster_capture:' || auth.uid()::text || ':%'
+    )
+  );
 
 -- Only the service role inserts events. The policy previously applied to
 -- PUBLIC, so anonymous REST callers could inject rows and bypass the edge

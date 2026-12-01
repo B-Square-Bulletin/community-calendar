@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { dedupePickedEvents, withGroupMembership } from "./dedupe.ts";
 import { respondWithICS, CACHE_CONTROL } from "./cache.ts";
 import { compareEvents, generateICS, laterTimestamp } from "./ics.ts";
+import { captureVisibleToUser } from "./capture_visibility.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -145,6 +146,9 @@ Deno.serve(async (req) => {
       .map((p: any) => {
         const event = p.events;
         if (!event) return null;
+        // Service-role reads bypass the capture RLS policy, so an old Pick can
+        // still point at another user's capture. Keep the same boundary here.
+        if (!captureVisibleToUser(event, userId)) return null;
         const enrichment = enrichmentMap.get(event.id);
         return {
           ...event,

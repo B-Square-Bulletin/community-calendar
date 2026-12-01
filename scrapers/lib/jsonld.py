@@ -27,13 +27,13 @@ import html as html_mod
 import json
 import logging
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .base import BaseScraper
-from .timeutil import assume_utc
+from .timeutil import in_source_zone, past_in_source_zone
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -236,15 +236,13 @@ class JsonLdScraper(BaseScraper):
             return None
 
         try:
-            dtstart = datetime.fromisoformat(start_str)
+            dtstart = in_source_zone(datetime.fromisoformat(start_str), self.timezone)
         except ValueError:
             self.logger.debug(f"Skipping {title}: bad startDate {start_str}")
             return None
 
         # Skip past events
-        now = datetime.now(UTC)
-        start_aware = assume_utc(dtstart)
-        if start_aware < now:
+        if past_in_source_zone(start_str, dtstart, self.timezone):
             return None
 
         # End time
@@ -252,7 +250,7 @@ class JsonLdScraper(BaseScraper):
         end_str = item.get("endDate", "")
         if end_str:
             with contextlib.suppress(ValueError):
-                dtend = datetime.fromisoformat(end_str)
+                dtend = in_source_zone(datetime.fromisoformat(end_str), self.timezone)
 
         # Location
         location = parse_location(item.get("location"), self.default_location)

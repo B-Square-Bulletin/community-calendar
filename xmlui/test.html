@@ -1017,10 +1017,13 @@
             }];
             const result = expandEnrichments(enrichments, '2026-03-29T00:00:00Z', '2026-04-12T23:59:59Z');
             assert(result.length >= 2, 'Should produce at least 2 Tuesdays, got ' + result.length);
+            // Real instant, not fake-UTC: the stored Wed 01:00Z is Tue 6 PM PDT.
+            assertEqual(result[0].start_time, '2026-04-01T01:00:00.000Z');
             result.forEach(e => {
-              // The fake-UTC date from rrule.js represents local time — day should be Tuesday (2)
-              const d = new Date(e.start_time);
-              assertEqual(d.getUTCDay(), 2, 'Occurrence should be on Tuesday (UTC day of fake-UTC), got day ' + d.getUTCDay() + ' for ' + e.start_time);
+              // The emitted instant renders on Tuesday at 18:00 in the city tz.
+              const local = window.utcToLocal(e.start_time, 'America/Los_Angeles');
+              assertEqual(local.time, '18:00', 'Occurrence should render at 18:00 local, got ' + local.time + ' for ' + e.start_time);
+              assertEqual(new Date(local.date + 'T00:00:00Z').getUTCDay(), 2, 'Occurrence should be Tuesday local, got ' + local.date);
             });
           } finally {
             window.cityFilter = savedCityFilter;
@@ -1411,8 +1414,11 @@
           assert(filterByDateWindow(evts, '2026-02-11T08:00:00.000Z', 'nope') === evts, 'Bad end must pass through');
         });
 
-        it('fails open to All on an inverted window', () => {
-          assert(filterByDateWindow(evts, '2026-02-18T08:00:00.000Z', '2026-02-11T08:00:00.000Z') === evts, 'Inverted window must pass through');
+        it('fails closed on an inverted window (both bounds present)', () => {
+          assert(
+            filterByDateWindow(evts, '2026-02-18T08:00:00.000Z', '2026-02-11T08:00:00.000Z').length === 0,
+            'Inverted explicit window must be empty'
+          );
         });
 
         it('Tonight keeps only starts in [17:00, midnight): 16:59, all-day, and next-midnight excluded', () => {

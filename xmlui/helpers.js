@@ -276,7 +276,9 @@ window.customDisabledDates = function () {
 // commit ignores it, so nothing filters mid-drag or per tick). End-before-start
 // coerces to a single day, over-long ranges cap at 180 days, past starts
 // clamp to today, and ends past the prefetch horizon truncate with the
-// truncation label. Takes the window shape {from, to} (prio-90 Data Clumps
+// truncation label. A start at/past the horizon resolves to an explicit empty
+// window (start >= end, `empty`) that keeps the requested from/to and carries
+// the no-events label. Takes the window shape {from, to} (prio-90 Data Clumps
 // fix); the legacy positional (from, to) pair still works so existing
 // harnesses stay green.
 window.dateWindowForCustom = function (rangeOrFrom, to) {
@@ -302,6 +304,8 @@ window.dateWindowForCustom = function (rangeOrFrom, to) {
       from: windowRange.from,
       to: windowRange.to,
       truncated: !!windowRange.truncated,
+      empty: !!windowRange.empty,
+      horizonEnd: windowRange.horizonEnd || null,
       clamped: !!windowRange.clamped,
     };
   } catch (e) {
@@ -399,7 +403,11 @@ function filterByDateWindow(events, windowOrStartISO, endISOOrOpts, maybeOpts) {
   if (startISO == null || endISO == null) return events;
   var fromMs = new Date(startISO).getTime();
   var toMs = new Date(endISO).getTime();
-  if (!isFinite(fromMs) || !isFinite(toMs) || !(toMs > fromMs)) return events;
+  if (!isFinite(fromMs) || !isFinite(toMs)) return events;
+  // Both bounds present and start >= end is an explicit empty window (#110):
+  // fail closed. Only absent bounds mean All; unparseable bounds keep failing
+  // open so a bad value never strands the visitor on an empty list.
+  if (!(toMs > fromMs)) return [];
   var startTimeOnly = !!(opts && opts.startTimeOnly);
   var tz =
     (opts && opts.timeZone) ||
@@ -552,6 +560,22 @@ function uploadCaptureFile(file, supabaseUrl, publishableKey) {
     .then(function (resp) {
       if (resp.status === 401) {
         return { error: 'Please sign in again to capture events' };
+      }
+      if (resp.status === 429) {
+        return resp.text().then(function (t) {
+          var serverError = null;
+          try {
+            var parsed = JSON.parse(t);
+            if (parsed && typeof parsed.error === 'string') {
+              serverError = parsed.error;
+            }
+          } catch {
+            // Not JSON; fall back to the limit copy.
+          }
+          return {
+            error: serverError || 'Daily capture limit reached. Please try again tomorrow.',
+          };
+        });
       }
       if (!resp.ok) {
         return resp.text().then(function (t) {
@@ -810,43 +834,12 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
   const filtered = filterEvents(events, term, category) || [];
   const size = pageSize || 50;
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
-  const step = Math.max(1, size - 1);
 
   if (!filtered.length) {
-    if (typeof window !== 'undefined') {
-      window._moreHasMore = false;
-      window._moreNextIndex = null;
-      window._moreHasPrev = false;
-      window._morePrevIndex = null;
-    }
     return [];
   }
 
-  // During search we keep first-N behavior and hide paging controls in UI.
-  if (term) {
-    const clampedIndex = Math.max(0, Math.min(index, Math.max(0, filtered.length - 1)));
-    const page = filtered.slice(clampedIndex, clampedIndex + size);
-    if (typeof window !== 'undefined') {
-      window._moreHasMore = false;
-      window._moreNextIndex = null;
-      window._moreHasPrev = false;
-      window._morePrevIndex = null;
-    }
-    return page;
-  }
-
   const page = filtered.slice(index, index + size);
-  const hasMore = index + size < filtered.length;
-  const nextIndex = hasMore ? index + step : null;
-  const hasPrev = index > 0;
-  const prevIndex = hasPrev ? Math.max(0, index - step) : null;
-
-  if (typeof window !== 'undefined') {
-    window._moreHasMore = hasMore;
-    window._moreNextIndex = nextIndex;
-    window._moreHasPrev = hasPrev;
-    window._morePrevIndex = prevIndex;
-  }
 
   return page;
 }
@@ -857,10 +850,9 @@ function getPagedEvents(events, term, startIndex, pageSize, category) {
 // does not have (#146: 245 events in the window, 4 in the selected category,
 // yet "Later" paged that category into an empty list). Pure functions with
 // explicit arguments, because XMLUI reactivity tracks the arguments, not
-// mutations of globals (d86627969). The term branch matches getPagedEvents'
-// search first-N behavior, where the controls are hidden by markup anyway.
+// mutations of globals (d86627969). Search uses the same predicate at its own
+// page size (ticket 11), so every match stays reachable.
 function moreHasMore(events, term, startIndex, pageSize, category) {
-  if (term) return false;
   const filtered = filterEvents(events, term, category) || [];
   const size = pageSize || 50;
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
@@ -868,7 +860,6 @@ function moreHasMore(events, term, startIndex, pageSize, category) {
 }
 
 function moreHasPrev(events, term, startIndex, category) {
-  if (term) return false;
   const filtered = filterEvents(events, term, category) || [];
   const index = Number.isFinite(startIndex) ? Math.max(0, startIndex) : 0;
   // "Earlier" is available whenever a nonempty filtered list sits behind a
@@ -1483,7 +1474,8 @@ function dedupeEvents(events) {
       };
       delete out.sourceNames;
       delete out.structuredSources;
-      delete out._enrichment_event_id;
+      // Keep _enrichment_event_id: it is the stored event a virtual
+      // occurrence's Pick resolves to (see eventPickId).
       delete out._enrichment_is_original_occurrence;
       return out;
     })
@@ -1731,15 +1723,42 @@ function isEventPicked(mergedIds, picks) {
   return picks.some((p) => ids.some((id) => p.event_id == id));
 }
 
+// The one lookup behind all three helpers. A virtual recurrence occurrence
+// carries `_enrichment_event_id` (the stored event it belongs to); a pure
+// enrichment has no stored event, so the pick target is null. Returns
+// undefined when the event is not an enrichment at all, so callers can fall
+// back to the ordinary id.
+function enrichmentLinkedEventId(event) {
+  if (!event) return null;
+  if (event._enrichment_event_id != null) return event._enrichment_event_id;
+  if (event._enrichment_id != null) return null;
+  return undefined;
+}
+
 // The complete membership of the card an event belongs to. Prefers the
 // client-computed camelCase `mergedIds`; otherwise reads the view's `merged_ids`
 // column; otherwise the event is its own single-member group. Picks and
 // unpicks route through here so one card covers every stored member.
+// A virtual recurrence occurrence belongs to its linked stored event, not to
+// its synthetic `enrichment-…` id.
 function eventMergedIds(event) {
-  if (!event) return [];
+  var linked = enrichmentLinkedEventId(event);
+  if (linked !== undefined) return linked == null ? [] : [linked];
   if (Array.isArray(event.mergedIds) && event.mergedIds.length) return event.mergedIds;
   if (Array.isArray(event.merged_ids) && event.merged_ids.length) return event.merged_ids;
   return event.id != null ? [event.id] : [];
+}
+
+// The real event id a Pick may be stored against. A virtual occurrence with no
+// linked event has none, so it is not pickable and no synthetic id is posted.
+function eventPickId(event) {
+  var linked = enrichmentLinkedEventId(event);
+  if (linked !== undefined) return linked;
+  return event && event.id != null ? event.id : null;
+}
+
+function isEventPickable(event) {
+  return eventPickId(event) != null;
 }
 
 // My Picks shows one row per stored Group, not one per picked member. Rows
@@ -2216,27 +2235,28 @@ function _detectRecurrenceInText(text) {
   return null;
 }
 
-// Expand enrichments with RRULEs into virtual events within a date range
+// Expand enrichments with RRULEs into virtual events within a date range.
+// rrule.js expands in a "fake UTC" domain (the city's wall clock treated as
+// UTC) so a series keeps its local day and time. Each occurrence is converted
+// back to the real instant in the city timezone before it is emitted;
+// otherwise 19:00 renders at 11:00 and a midnight series shifts a day.
 function expandEnrichments(enrichments, fromDateStr, toDateStr) {
   if (!enrichments || !enrichments.length) return [];
 
   // Use city timezone to handle UTC→local conversion (same trick as getNextOccurrence)
   const tz = getCityTimezone();
+  // Two-pass DST resolution owned by the date-window engine (date-windows.js).
+  const zonedToUtc =
+    typeof window !== 'undefined' && typeof window.zonedTimeToUtcMs === 'function'
+      ? window.zonedTimeToUtcMs
+      : null;
 
   // Convert from/to range to local-as-UTC for rrule.js comparison
   function toLocalFakeUTC(dateStr) {
     if (tz) {
-      const d = new Date(dateStr);
-      const local = new Date(d.toLocaleString('en-US', { timeZone: tz }));
-      return new Date(
-        Date.UTC(
-          local.getFullYear(),
-          local.getMonth(),
-          local.getDate(),
-          local.getHours(),
-          local.getMinutes()
-        )
-      );
+      const parts = window.utcToLocal(dateStr, tz);
+      if (!parts.date) return new Date(dateStr);
+      return new Date(parts.date + 'T' + (parts.time || '00:00') + ':00Z');
     }
     return new Date(dateStr);
   }
@@ -2274,16 +2294,33 @@ function expandEnrichments(enrichments, fromDateStr, toDateStr) {
       // Get occurrences within the date range
       const occurrences = ruleWithStart.between(fromDate, toDate, true);
 
+      // Recurring occurrences repeat the original event's duration from each
+      // real start, so a 19:00–21:00 series stays two hours every week.
+      const origStartMs = new Date(enrichment.start_time).getTime();
+      const origEndMs = enrichment.end_time ? new Date(enrichment.end_time).getTime() : NaN;
+      const durationMs =
+        isFinite(origStartMs) && isFinite(origEndMs) ? origEndMs - origStartMs : null;
+
       occurrences.forEach((date) => {
-        // Convert local-as-UTC back to a display-friendly ISO string
-        // The date from rrule.js is in fake-UTC (actually local time), use as-is for display
-        const isoDate = date.toISOString();
+        // date is local wall clock in fake-UTC; turn it into the real instant.
+        const startMs =
+          zonedToUtc && tz
+            ? zonedToUtc(
+                date.getUTCFullYear(),
+                date.getUTCMonth() + 1,
+                date.getUTCDate(),
+                date.getUTCHours(),
+                date.getUTCMinutes(),
+                tz
+              )
+            : date.getTime();
+        const isoDate = new Date(startMs).toISOString();
 
         virtualEvents.push({
           id: 'enrichment-' + enrichment.id + '-' + isoDate,
           title: enrichment.title,
           start_time: isoDate,
-          end_time: enrichment.end_time || null,
+          end_time: durationMs != null ? new Date(startMs + durationMs).toISOString() : null,
           location: enrichment.location || null,
           description: enrichment.description || null,
           url: enrichment.url || null,
@@ -2813,6 +2850,8 @@ if (typeof window !== 'undefined') {
   window.clearDedupeCache = clearDedupeCache;
   window.isEventPicked = isEventPicked;
   window.eventMergedIds = eventMergedIds;
+  window.eventPickId = eventPickId;
+  window.isEventPickable = isEventPickable;
   window.dedupePicks = dedupePicks;
   window.buildGoogleCalendarUrl = buildGoogleCalendarUrl;
   window.downloadEventICS = downloadEventICS;
@@ -2891,6 +2930,46 @@ if (typeof window !== 'undefined') {
   window.toBigCalendarEvents = toBigCalendarEvents;
 
   // --- Dashboard helpers ---
+  // A tile's category/search are server-side predicates over the whole Date
+  // window; filtering the first page of unfiltered rows hid rare categories
+  // and later terms. Appended to the tile's deduplicated_events request.
+  // filterTileEvents below stays as a guard on the returned rows.
+  // A raw term cannot carry PostgREST grammar: ',' '(' ')' '"' end or alter
+  // the or=() predicate, '%' '_' '*' are LIKE wildcards, and '\' is the LIKE
+  // escape character. The server predicate and the client guard below must
+  // normalize identically, or a punctuation term is found by one and dropped
+  // by the other.
+  function normalizeTileSearch(search) {
+    var term =
+      search &&
+      String(search)
+        .trim()
+        .replace(/[\\,()"%_*]/g, ' ');
+    return (term && term.replace(/\s+/g, ' ').trim()) || '';
+  }
+
+  window.tileFilterParams = function (category, search) {
+    var params = '';
+    if (category) {
+      params += '&category=eq.' + encodeURIComponent(category);
+    }
+    var term = normalizeTileSearch(search);
+    if (term) {
+      params +=
+        '&or=' +
+        encodeURIComponent(
+          '(title.ilike.*' +
+            term +
+            '*,description.ilike.*' +
+            term +
+            '*,location.ilike.*' +
+            term +
+            '*)'
+        );
+    }
+    return params;
+  };
+
   window.filterTileEvents = function (events, category, search) {
     if (!events || !Array.isArray(events)) return [];
     var result = events;
@@ -2900,14 +2979,16 @@ if (typeof window !== 'undefined') {
       });
     }
     if (search) {
-      var term = search.toLowerCase();
-      result = result.filter(function (e) {
-        return (
-          (e.title && e.title.toLowerCase().indexOf(term) >= 0) ||
-          (e.description && e.description.toLowerCase().indexOf(term) >= 0) ||
-          (e.location && e.location.toLowerCase().indexOf(term) >= 0)
-        );
-      });
+      var term = normalizeTileSearch(search).toLowerCase();
+      if (term) {
+        result = result.filter(function (e) {
+          return (
+            (e.title && e.title.toLowerCase().indexOf(term) >= 0) ||
+            (e.description && e.description.toLowerCase().indexOf(term) >= 0) ||
+            (e.location && e.location.toLowerCase().indexOf(term) >= 0)
+          );
+        });
+      }
     }
     return result;
   };
