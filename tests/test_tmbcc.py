@@ -2,15 +2,20 @@
 """Tests for the TMBCC scraper against the 2026 static site (/events, /news)."""
 
 import sys
-from datetime import datetime
+from datetime import datetime, tzinfo
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import pytest
 
 # Add project root and scrapers/ to path so scraper imports resolve
 _proj_root = Path(__file__).parent.parent
 sys.path.insert(0, str(_proj_root))
 sys.path.insert(0, str(_proj_root / "scrapers"))
 
+from lib.base import SourceNotReachedError  # noqa: E402
+
+import scrapers.tmbcc as tmbcc  # noqa: E402
 from scrapers.tmbcc import EVENTS_URL, NEWS_URL, TmbccScraper  # noqa: E402
 
 TZ = ZoneInfo("America/Indiana/Indianapolis")
@@ -81,3 +86,25 @@ def test_calendar_written_with_events(monkeypatch, tmp_path):
     out.write_bytes(cal.to_ical())
 
     assert out.read_text().count("BEGIN:VEVENT") == 4
+
+
+def test_failed_events_fetch_fails_the_run(monkeypatch, tmp_path):
+    # /news holds a future retreat at this date, so a run that ignores the
+    # dead /events page writes a partial calendar instead of failing.
+    pages = {NEWS_URL: (FIXTURES / "tmbcc_news_page.html").read_text()}
+    scraper = TmbccScraper()
+    monkeypatch.setattr(scraper, "_fetch", lambda url: pages.get(url))
+
+    retreat_now = datetime(2026, 6, 1, 12, 0, tzinfo=TZ)
+
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> FrozenDatetime:
+            return cls.fromtimestamp(retreat_now.timestamp(), tz)
+
+    monkeypatch.setattr(tmbcc, "datetime", FrozenDatetime)
+
+    out = tmp_path / "tmbcc.ics"
+    with pytest.raises(SourceNotReachedError):
+        scraper.run(str(out))
+    assert not out.exists()

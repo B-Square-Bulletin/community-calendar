@@ -335,12 +335,16 @@ class TmbccScraper(BaseScraper):
 
         posts = []
         events_html = self._fetch(EVENTS_URL)
-        if events_html:
-            cards = self._parse_events_page(events_html)
-            self.mark_source_reached()
-            self.logger.info(f"Found {len(cards)} cards on {EVENTS_URL}")
-            for card in cards:
-                posts.append({**card, "published": now.date()})
+        if not events_html:
+            # The cards are the only listing of the festivals, and /news cannot
+            # stand in for them. Return empty and unreached so BaseScraper fails
+            # the run instead of writing a partial calendar.
+            return []
+        cards = self._parse_events_page(events_html)
+        self.mark_source_reached()
+        self.logger.info(f"Found {len(cards)} cards on {EVENTS_URL}")
+        for card in cards:
+            posts.append({**card, "published": now.date()})
         news_html = self._fetch(NEWS_URL)
         if news_html:
             posts.extend(self._parse_news_page(news_html))
