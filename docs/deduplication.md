@@ -152,19 +152,17 @@ const { error } = await supabase
 
 ### Stage 5: PostgreSQL Database
 
-**Location:** `supabase/ddl/events.sql`
+**Location:** `supabase/ddl/02_events.sql`
 
 **Mechanism:** UNIQUE constraint on `source_uid`:
 
 ```sql
 source_uid text UNIQUE,   -- unique ID from source for deduplication
-
--- Compound unique index for deduplication by source
-CREATE UNIQUE INDEX IF NOT EXISTS events_source_source_uid_key 
-  ON events (source, source_uid);
 ```
 
 **Scope:** Enforces that each `source_uid` appears only once in the database.
+The older compound `(source, source_uid)` index added nothing once `source_uid`
+alone was unique, so it was dropped ([#339](https://github.com/B-Square-Bulletin/community-calendar/issues/339)).
 
 **Gap:** Still doesn't address cross-source duplicates with different UIDs.
 

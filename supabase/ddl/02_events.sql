@@ -167,7 +167,9 @@ REVOKE EXECUTE ON FUNCTION public.delete_stale_events(text, text[], text[])
 GRANT EXECUTE ON FUNCTION public.delete_stale_events(text, text[], text[])
   TO service_role;
 
--- Unique index on source_uid for deduplication
+-- Unique index on source_uid for deduplication. A compound
+-- (source, source_uid) unique index added nothing on top of this, so it was
+-- dropped (#339).
 CREATE UNIQUE INDEX IF NOT EXISTS events_source_uid_unique ON events (source_uid);
 
 -- Index for city filtering

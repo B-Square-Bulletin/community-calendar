@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS feed_tokens (
 );
 
 -- Note: token column is UNIQUE, which auto-creates feed_tokens_token_key index.
--- No additional index needed for token lookups.
+-- No additional index is needed for token lookups; the old duplicate
+-- feed_tokens_token_idx was dropped (#339).
 
 -- Enable Row Level Security
 ALTER TABLE feed_tokens ENABLE ROW LEVEL SECURITY;
