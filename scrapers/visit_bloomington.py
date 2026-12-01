@@ -356,7 +356,16 @@ class VisitBloomingtonScraper(BaseScraper):
             # minutes on every page holding one blocked occurrence. Reserve
             # that backoff for a page that served nothing.
             time.sleep(CRAWL_DELAY)
-            if docs:
+            if count is None:
+                # Nothing served anywhere: a whole-host window, worth waiting out.
+                response = self._get(EVENTS_URL, self._events_params(token, options))
+                if response.status_code == 403:
+                    _raise_for_status(response, EVENTS_URL)
+            else:
+                # The host is serving (a slice reported the total), so this is a
+                # document refusal. One read tells a window that ended mid-split
+                # from one that will not serve at all; _get's backoff would add
+                # ten minutes to every page holding one blocked occurrence.
                 response = requests.get(
                     EVENTS_URL,
                     headers=HEADERS,
@@ -366,10 +375,6 @@ class VisitBloomingtonScraper(BaseScraper):
                 if response.status_code == 403:
                     self.mark_source_reached()
                     return docs, count
-            else:
-                response = self._get(EVENTS_URL, self._events_params(token, options))
-                if response.status_code == 403:
-                    _raise_for_status(response, EVENTS_URL)
         _raise_for_status(response, EVENTS_URL)
         payload: dict[str, Any] = response.json().get("docs", {}) or {}
         page_docs: list[dict] = payload.get("docs") or []

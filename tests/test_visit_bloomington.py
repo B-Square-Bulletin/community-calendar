@@ -999,6 +999,36 @@ class TestFetchRetry:
         assert docs == []
         assert scraper._source_reached is True
 
+    def test_a_blocked_final_page_fails_fast_not_after_the_backoff(self):
+        # The final page holds one occurrence and it is refused. The split still
+        # reported the total, so the host is serving and this is not a
+        # whole-host window: fail on the gap at once, not after ten minutes.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(51)]
+        blocked = 50
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep") as mock_sleep,
+            pytest.raises(RuntimeError, match="empty page"),
+        ):
+            scraper._fetch_docs("tok")
+
+        assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
+
     def test_a_slice_without_a_count_raises(self):
         # A later page's slices that omit the total would otherwise inherit the
         # earlier page's count and pass as complete: 50 served, 48 served, 2
