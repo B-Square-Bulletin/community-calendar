@@ -38,23 +38,25 @@ The migration set and the linked project should produce the same schema. After
 any schema change, compare them:
 
 ```bash
-supabase db diff --linked -s public
+supabase link --project-ref <project-ref>
+supabase db diff --remote -s public
 ```
 
 This builds a shadow database from `supabase/migrations/`, diffs it against the
 linked project, and prints the SQL as JSON. Read the `diff` and `dropStatements`
 fields: both empty means the migration set matches production, and any
-statement is an object that exists on only one side. It needs `supabase login`;
-on CLI v4+ use `--remote` instead of `--linked`.
+statement is an object that exists on only one side. The command needs
+`supabase login`. `--linked` still works on CLI 3.x but is deprecated; use
+`--remote`, which selects the linked project.
 
 Index usage is the other half of an index decision:
 
 ```bash
-supabase inspect db index-usage --linked
+supabase inspect db index-stats --remote
 ```
 
-A low `idx_scan` makes an index a drop candidate; any index with real scans
-needs the remaining index to serve the same lookup.
+An index with few scans is a drop candidate; an index with real scans needs the
+remaining index to serve the same lookup.
 
 ## Directory Structure
 
