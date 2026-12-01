@@ -975,6 +975,34 @@ class TestFetchRetry:
         assert count == len(inventory)
         assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
 
+    def test_a_slice_without_a_count_raises(self):
+        # A later page's slices that omit the total would otherwise inherit the
+        # earlier page's count and pass as complete: 50 served, 48 served, 2
+        # missing, and skip >= count ends the pull.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(100)]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start == 0:
+                return _Resp(200, payload={"docs": {"count": 100, "docs": inventory[0:50]}})
+            if limit == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(200, payload={"docs": {"docs": inventory[start : start + 24]}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+            pytest.raises(RuntimeError, match="without a reported count"),
+        ):
+            scraper._fetch_docs("tok")
+
     def test_an_empty_slice_inside_the_inventory_raises(self):
         # A 200 slice with no docs while its range is inside the inventory is
         # a gap, not a refusal; a served sibling slice must not hide it.

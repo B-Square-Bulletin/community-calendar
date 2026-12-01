@@ -401,6 +401,14 @@ class VisitBloomingtonScraper(BaseScraper):
             payload: dict[str, Any] = response.json().get("docs", {}) or {}
             docs: list[dict] = payload.get("docs") or []
             count = payload.get("count")
+            if not count:
+                # `count` is requested explicitly; without it a short slice
+                # cannot be told from a refusal, and a sibling's count would
+                # paper over the gap.
+                raise RuntimeError(
+                    f"Visit Bloomington API returned {len(docs)} docs at skip={start} "
+                    f"without a reported count; cannot confirm the inventory is complete"
+                )
             expected = _expected_rows(count, start, limit)
             if expected is not None and len(docs) < expected:
                 raise RuntimeError(
