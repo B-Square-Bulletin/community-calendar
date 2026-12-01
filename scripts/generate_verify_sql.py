@@ -120,6 +120,12 @@ def parse_ddl_files():
             name = m.group(1)
             if name not in indexes:
                 indexes[name] = mig_file
+        # A later migration can drop an index the initial schema created; the
+        # checklist must describe the final schema, not every object ever made.
+        for m in re.finditer(
+            r"DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?(?:public\.)?(\w+)", text, re.IGNORECASE
+        ):
+            indexes.pop(m.group(1), None)
 
     return tables, columns, functions, indexes, views, matviews, extensions
 
