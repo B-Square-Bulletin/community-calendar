@@ -17,7 +17,7 @@ This is backed by:
 
 - A new **`feeds` table** (`supabase/ddl/16_feeds.sql`) that stores all calendar sources (ICS URLs, scrapers, curators) with city, name, status, and feed type.
 - A new **`validate-feed` edge function** that fetches an ICS URL server-side, parses it, and returns a preview of upcoming events. It also detects recurring events (RRULE) and warns that the build will expand them.
-- Two new **RPC functions**: `get_source_counts` (used by the sources dialog) and `remove_feed` (used by the delete button).
+- Two new **RPC functions**: `get_source_counts` (used by the sources dialog; later dropped — see Step 3) and `remove_feed` (used by the delete button).
 
 ### 2. Build pipeline: feeds table is now the source of truth
 
@@ -173,25 +173,13 @@ CREATE POLICY "Admin users can manage feeds" ON feeds
   FOR ALL USING (auth.uid() IN (SELECT user_id FROM admin_users));
 ```
 
-### Step 3: Create the RPC functions
+### Step 3: Create the `remove_feed` RPC function
+
+`get_source_counts` was added here at the time; it was dropped in [#340](https://github.com/B-Square-Bulletin/community-calendar/pull/340) because the Sources panel now counts sources from the events it already loaded. Do not create it.
 
 Still in the SQL Editor, run:
 
 ```sql
--- Used by the sources dialog to show event counts per source
-CREATE OR REPLACE FUNCTION get_source_counts(target_city text)
-RETURNS TABLE(name text, event_count bigint)
-LANGUAGE sql STABLE
-AS $$
-  SELECT source AS name, COUNT(*) AS event_count
-  FROM events
-  WHERE city = target_city
-    AND source IS NOT NULL
-    AND source NOT LIKE '%,%'
-  GROUP BY source
-  ORDER BY source;
-$$;
-
 -- Used by the Manage Feeds delete button (SECURITY DEFINER bypasses RLS)
 CREATE OR REPLACE FUNCTION remove_feed(feed_id bigint)
 RETURNS void
