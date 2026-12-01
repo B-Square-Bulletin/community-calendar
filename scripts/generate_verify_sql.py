@@ -122,8 +122,12 @@ def parse_ddl_files():
                 indexes[name] = mig_file
         # A later migration can drop an index the initial schema created; the
         # checklist must describe the final schema, not every object ever made.
+        # shortcut: one unquoted index name per statement; extend when a
+        # migration quotes the name or drops several at once.
         for m in re.finditer(
-            r"DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?(?:public\.)?(\w+)", text, re.IGNORECASE
+            r"DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?(?:public\.)?(\w+)",
+            text,
+            re.IGNORECASE,
         ):
             indexes.pop(m.group(1), None)
 

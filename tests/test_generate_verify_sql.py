@@ -22,12 +22,15 @@ def test_dropped_index_is_not_required(monkeypatch, tmp_path):
     ddl.mkdir()
     migrations.mkdir()
     (ddl / "01.sql").write_text(
-        "CREATE TABLE t (id int, uid text);\nCREATE UNIQUE INDEX t_uid_idx ON t (uid);\n"
+        "CREATE TABLE t (id int, uid text);\n"
+        "CREATE UNIQUE INDEX t_uid_idx ON t (uid);\n"
+        "CREATE INDEX t_keep_idx ON t (id);\n"
     )
-    (migrations / "0001.sql").write_text("DROP INDEX IF EXISTS public.t_uid_idx;\n")
+    (migrations / "0001.sql").write_text("DROP INDEX CONCURRENTLY IF EXISTS public.t_uid_idx;\n")
     monkeypatch.setattr(gvs, "DDL_DIR", ddl)
     monkeypatch.setattr(gvs, "MIGRATIONS_DIR", migrations)
 
     _, _, _, indexes, _, _, _ = gvs.parse_ddl_files()
 
     assert "t_uid_idx" not in indexes
+    assert "t_keep_idx" in indexes
