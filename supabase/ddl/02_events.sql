@@ -167,10 +167,10 @@ REVOKE EXECUTE ON FUNCTION public.delete_stale_events(text, text[], text[])
 GRANT EXECUTE ON FUNCTION public.delete_stale_events(text, text[], text[])
   TO service_role;
 
--- Unique index on source_uid for deduplication. A compound
--- (source, source_uid) unique index added nothing on top of this, so it was
--- dropped (#339).
-CREATE UNIQUE INDEX IF NOT EXISTS events_source_uid_unique ON events (source_uid);
+-- source_uid is UNIQUE, which auto-creates events_source_uid_key. That
+-- constraint index is the only unique index on the column: the compound
+-- (source, source_uid) index (#339) and the explicit duplicate
+-- events_source_uid_unique (#341) were both dropped.
 
 -- Index for city filtering
 CREATE INDEX IF NOT EXISTS events_city_idx ON events (city);

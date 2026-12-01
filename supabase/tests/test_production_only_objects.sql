@@ -1,12 +1,14 @@
 -- Issue #339: objects that existed only in production are gone, and the
 -- unique indexes that replace the dropped duplicates still serve the two
 -- lookups that used them (load-events upsert, my-picks token lookup).
+-- Issue #341: the explicit duplicate of the source_uid constraint index is
+-- gone too, leaving only events_source_uid_key.
 --
 -- Run: supabase test db supabase/tests/
 -- Or:  make test-sql
 
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT hasnt_function(
     'public', 'get_source_counts', ARRAY['text'],
@@ -28,14 +30,19 @@ SELECT hasnt_index(
     'the duplicate feed token index is dropped'
 );
 
-SELECT has_index(
+SELECT hasnt_index(
     'public', 'events', 'events_source_uid_unique',
-    'the source_uid unique index remains'
+    'the duplicate source_uid index is dropped'
+);
+
+SELECT has_index(
+    'public', 'events', 'events_source_uid_key',
+    'the source_uid constraint index remains'
 );
 
 SELECT index_is_unique(
-    'public', 'events', 'events_source_uid_unique',
-    'the source_uid index is unique'
+    'public', 'events', 'events_source_uid_key',
+    'the source_uid constraint index is unique'
 );
 
 SELECT has_index(
