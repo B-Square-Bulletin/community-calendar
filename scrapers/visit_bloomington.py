@@ -345,7 +345,9 @@ class VisitBloomingtonScraper(BaseScraper):
         if response.status_code == 403:
             docs, count = self._split(token, skip, PAGE_LIMIT, BISECT_DEPTH)
             expected = _expected_rows(count, skip, PAGE_LIMIT)
-            if docs and (expected is None or len(docs) >= expected):
+            # A reported total means the split reached the source, even when it
+            # served nothing: that is a complete empty inventory, not a window.
+            if count is not None and (expected is None or len(docs) >= expected):
                 self.mark_source_reached()
                 return docs, count
             # Short of the page. When some of it served, one crawl-delayed
@@ -401,10 +403,11 @@ class VisitBloomingtonScraper(BaseScraper):
             payload: dict[str, Any] = response.json().get("docs", {}) or {}
             docs: list[dict] = payload.get("docs") or []
             count = payload.get("count")
-            if not count:
+            if count is None:
                 # `count` is requested explicitly; without it a short slice
                 # cannot be told from a refusal, and a sibling's count would
-                # paper over the gap.
+                # paper over the gap. A reported 0 is a real total: the
+                # inventory is empty, not unknown.
                 raise RuntimeError(
                     f"Visit Bloomington API returned {len(docs)} docs at skip={start} "
                     f"without a reported count; cannot confirm the inventory is complete"

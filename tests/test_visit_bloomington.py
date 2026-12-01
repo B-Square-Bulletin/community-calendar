@@ -975,6 +975,30 @@ class TestFetchRetry:
         assert count == len(inventory)
         assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
 
+    def test_a_split_that_recovers_to_an_empty_inventory_completes(self):
+        # count=0 is a reported total, not a missing one: a genuinely empty
+        # inventory must complete after a refused page is split.
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(200, payload={"docs": {"count": 0, "docs": []}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        assert docs == []
+        assert scraper._source_reached is True
+
     def test_a_slice_without_a_count_raises(self):
         # A later page's slices that omit the total would otherwise inherit the
         # earlier page's count and pass as complete: 50 served, 48 served, 2
