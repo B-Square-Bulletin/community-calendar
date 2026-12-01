@@ -139,7 +139,7 @@ Docs: https://documentation.events.iu.edu/feed-and-linked-calendars/ical-feed.ht
 |--------|------|--------|-------|
 | Visit Bloomington | Scraper | ~484 | `visit_bloomington.py` — Simpleview REST API (`/includes/rest_v2/plugins_events_events_by_date/find/`). Primary source, deliberately **not** an aggregator (ADR 0011): it outranks the Limestone Post echo in cross-source dedup |
 
-Visit Bloomington is pulled in full over the REST API (token + `skip` paging, Chrome UA, crawl-delay spacing). The sitemap fallback is a **contingency only**, triggered when either the API returns non-200 on **three consecutive nightly runs after** the in-run token re-fetch and retry, or the documented-safe request shape draws a WAF 403. Until then, the REST API is the source.
+Visit Bloomington is pulled in full over the REST API (token + `skip` paging, Chrome UA, crawl-delay spacing). A refused page is split into halves until the servable occurrences come back, and a refusal that leaves nothing servable is retried over a minutes-long backoff. The sitemap fallback is a **contingency only**, triggered when the API still refuses a page on **three consecutive nightly runs after** the in-run split and backoff budget, or when any other status aborts the run. Until then, the REST API is the source.
 
 ### Aggregators (11 sources)
 

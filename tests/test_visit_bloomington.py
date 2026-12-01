@@ -21,8 +21,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from scrapers.visit_bloomington import (
+    BISECT_DEPTH,
     CRAWL_DELAY,
     EVENTS_URL,
+    FORBIDDEN_RETRY_DELAYS,
+    PAGE_LIMIT,
     TOKEN_URL,
     VisitBloomingtonScraper,
 )
@@ -523,7 +526,8 @@ class TestLiveRunEvidence:
 class TestFetchPaging:
     """Paging follows the reported count, with browser UA and crawl-delay spacing."""
 
-    def test_paging_continues_until_count_is_exhausted(self):
+    def test_paging_continues_until_count_is_exhausted(self, monkeypatch):
+        monkeypatch.setattr("scrapers.visit_bloomington.PAGE_LIMIT", 2)
         docs = _fixture_docs()
         # The first page holds fewer docs than the reported count, so the loop
         # advances to a second page and stops once the count is received.
@@ -559,10 +563,10 @@ class TestFetchPaging:
         assert mock_sleep.call_count == 2
         mock_sleep.assert_called_with(CRAWL_DELAY)
 
-    def test_empty_page_before_count_is_exhausted_raises(self):
-        # A page that returns nothing while the source still reports
-        # occurrences is an API failure, not a finished pull: the partial
-        # inventory must not be reported as a successful run.
+    def test_short_page_mid_stream_raises(self):
+        # A page that returns fewer docs than its window holds while the
+        # source still reports occurrences is an API failure, not a finished
+        # pull: the partial inventory must not be reported as a successful run.
         docs = _fixture_docs()
         pages = [
             _events_payload(docs[:2], count=52),
@@ -573,7 +577,7 @@ class TestFetchPaging:
             patch("scrapers.visit_bloomington.requests.get", side_effect=_fake_get(pages)),
             patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
             patch("scrapers.visit_bloomington.time.sleep"),
-            pytest.raises(RuntimeError, match="empty page"),
+            pytest.raises(RuntimeError, match="has a gap"),
         ):
             scraper.fetch_events()
 
@@ -597,6 +601,7 @@ class TestFetchPaging:
         # while `count` still reports occurrences must fail loudly rather
         # than return the capped prefix as a complete inventory.
         monkeypatch.setattr("scrapers.visit_bloomington.MAX_PAGES", 2)
+        monkeypatch.setattr("scrapers.visit_bloomington.PAGE_LIMIT", 5)
         docs = _fixture_docs()
         pages = [
             _events_payload(docs, count=1000),
@@ -644,6 +649,7 @@ class TestFetchPaging:
                 side_effect=_fake_get([], events_status=403),
             ),
             patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
+            patch("scrapers.visit_bloomington.time.sleep"),
             pytest.raises(RuntimeError, match="403"),
         ):
             scraper.fetch_events()
@@ -655,6 +661,7 @@ class TestFetchPaging:
                 "scrapers.visit_bloomington.requests.get",
                 side_effect=_fake_get([], token_status=403),
             ),
+            patch("scrapers.visit_bloomington.time.sleep"),
             pytest.raises(RuntimeError, match="403"),
         ):
             scraper.fetch_events()
@@ -690,9 +697,8 @@ class TestRequestSpacing:
 
         assert order == [TOKEN_URL, ("sleep", CRAWL_DELAY), EVENTS_URL]
 
-    def test_crawl_delay_precedes_the_retried_events_request(self):
+    def test_crawl_delay_precedes_each_bisected_events_request(self):
         order: list[object] = []
-        events_calls = {"n": 0}
 
         def _get(
             url: str,
@@ -701,10 +707,8 @@ class TestRequestSpacing:
             timeout: int | None = None,
         ):
             order.append(url)
-            if url == TOKEN_URL:
-                return _Resp(200, text="tok")
-            events_calls["n"] += 1
-            if events_calls["n"] == 1:
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
                 return _Resp(403)
             return _Resp(200, payload=_events_payload(_fixture_docs()))
 
@@ -714,31 +718,171 @@ class TestRequestSpacing:
         scraper = VisitBloomingtonScraper()
         with (
             patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
-            patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
             patch("scrapers.visit_bloomington.time.sleep", side_effect=_sleep),
         ):
-            scraper.fetch_events()
+            scraper._fetch_page("tok", 50)
 
-        # The re-fetched token is itself a request, so the retried page is
-        # spaced from it as well as from the 403 it followed.
+        # The denied page, then each half of it, each spaced from the last.
         assert order == [
-            TOKEN_URL,
-            ("sleep", CRAWL_DELAY),
             EVENTS_URL,
             ("sleep", CRAWL_DELAY),
-            TOKEN_URL,
+            EVENTS_URL,
             ("sleep", CRAWL_DELAY),
             EVENTS_URL,
         ]
 
 
-class TestFetchRetry:
-    """A 403 burst re-fetches the token and retries the request once."""
+class TestFallbackSpacing:
+    """The first backoff attempt is spaced from the last slice, like every request."""
 
-    def test_403_triggers_token_refetch_and_one_successful_retry(self):
+    def test_crawl_delay_precedes_the_backoff_fallback(self):
+        order: list[tuple[str, str] | tuple[str, float]] = []
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            kind = "page" if options["limit"] == PAGE_LIMIT else "slice"
+            order.append((kind, url))
+            return _Resp(403)
+
+        def _sleep(seconds: float) -> None:
+            order.append(("sleep", seconds))
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep", side_effect=_sleep),
+            pytest.raises(RuntimeError, match="403"),
+        ):
+            scraper._fetch_page("tok", 50)
+
+        # The second page-level request is the backoff fallback; the first is
+        # the page that was refused.
+        pages = [i for i, item in enumerate(order) if item[0] == "page"]
+        assert len(pages) == len(FORBIDDEN_RETRY_DELAYS) + 2  # the page + the fallback
+        assert order[pages[1] - 1] == ("sleep", CRAWL_DELAY)
+
+
+class TestFetchRetry:
+    """A denied page is bisected; a whole-host denial is waited out."""
+
+    def test_denied_page_is_bisected_and_every_other_doc_survives(self):
+        # The edge denies any window containing one occurrence (2026-11-30:
+        # every window covering occurrence 700 was denied). The page must lose
+        # that occurrence, not the other 49.
+        blocked = 130
+        inventory = [
+            {
+                "recid": str(i),
+                "title": f"Event {i}",
+                "date": "2026-09-16T03:59:59.000Z",
+                "startDate": "2026-09-15T04:00:00.000Z",
+                "endDate": "2026-09-16T03:59:59.000Z",
+                "city": "Bloomington",
+                "state": "IN",
+            }
+            for i in range(150)
+        ]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        missing = {int(d["recid"]) for d in docs}
+        missing = set(range(len(inventory))) - missing
+        assert blocked in missing
+        assert len(missing) <= 2**BISECT_DEPTH
+        assert scraper._source_reached is True
+
+    def test_a_denied_first_page_is_bisected_and_keeps_the_total(self):
+        # A newly published blocked occurrence sorts to the front, so page 0
+        # can be the denied one; the split must supply the total as well, or
+        # the exhaustion guard fails the run it just rescued.
+        blocked = 3
+        inventory = [
+            {
+                "recid": str(i),
+                "title": f"Event {i}",
+                "date": "2026-09-16T03:59:59.000Z",
+                "startDate": "2026-09-15T04:00:00.000Z",
+                "endDate": "2026-09-16T03:59:59.000Z",
+                "city": "Bloomington",
+                "state": "IN",
+            }
+            for i in range(20)
+        ]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        assert blocked not in {int(d["recid"]) for d in docs}
+        assert len(docs) >= len(inventory) - 2**BISECT_DEPTH
+
+    def test_a_non_403_inside_a_split_raises(self):
+        # Only a refusal may be dropped. A 500 means the calendar cannot be
+        # trusted to be complete, and the run must say so instead of shipping
+        # a quietly short inventory.
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(500)
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+            pytest.raises(RuntimeError, match="500"),
+        ):
+            scraper._fetch_page("tok", 0)
+
+    def test_a_whole_host_denial_is_waited_out(self):
+        # Nothing in the page is servable, so it is the tarpitted window rather
+        # than one blocked document: back off and retry instead of dropping it.
         docs = _fixture_docs()
-        token_calls: list[str] = []
-        events_calls = {"n": 0}
+        page_attempts = {"n": 0}
 
         def _get(
             url: str,
@@ -747,11 +891,12 @@ class TestFetchRetry:
             timeout: int | None = None,
         ):
             if url == TOKEN_URL:
-                token_calls.append(url)
                 return _Resp(200, text="tok")
-            assert url == EVENTS_URL
-            events_calls["n"] += 1
-            if events_calls["n"] == 1:
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] != PAGE_LIMIT:
+                return _Resp(403)  # every slice of the denied page
+            page_attempts["n"] += 1
+            if page_attempts["n"] <= 3:
                 return _Resp(403)
             return _Resp(200, payload=_events_payload(docs))
 
@@ -763,15 +908,209 @@ class TestFetchRetry:
         ):
             events = scraper.fetch_events()
 
-        # The successful retry is not treated as a failure: the whole page is mapped.
         assert len(events) == 5
-        assert len(token_calls) == 2  # initial token + one re-fetch
-        assert events_calls["n"] == 2  # initial request + one retry
-        mock_sleep.assert_any_call(CRAWL_DELAY)
+        # A distinctive delay: FORBIDDEN_RETRY_DELAYS[0] is the ordinary
+        # spacing, so it would pass on the retry-once code this replaced.
+        mock_sleep.assert_any_call(FORBIDDEN_RETRY_DELAYS[1])
 
-    def test_repeated_403_raises_after_a_single_retry(self):
-        token_calls: list[str] = []
-        events_calls = {"n": 0}
+    def test_a_split_that_recovers_short_asks_for_the_page_again(self):
+        # A whole-host window can end part-way through the split. The dropped
+        # leaves are then available again, so the page is asked once more
+        # before a partial result is accepted.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(50)]
+        calls = {"n": 0}
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            calls["n"] += 1
+            if calls["n"] <= 5:  # the page and the first leaves
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs, count = scraper._fetch_page("tok", 0)
+
+        assert len(docs) == len(inventory)
+        assert count == len(inventory)
+
+    def test_a_blocked_occurrence_costs_no_whole_host_backoff(self):
+        # One permanently refused document must not drag the page through the
+        # ten-minute backoff meant for a whole-host window: it costs a crawl
+        # delay and a single recovery read.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(50)]
+        blocked = 47
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep") as mock_sleep,
+        ):
+            docs, count = scraper._fetch_page("tok", 0)
+
+        assert blocked not in {int(d["recid"]) for d in docs}
+        assert count == len(inventory)
+        assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
+
+    def test_a_split_that_recovers_to_an_empty_inventory_completes(self):
+        # count=0 is a reported total, not a missing one: a genuinely empty
+        # inventory must complete after a refused page is split.
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            if options["limit"] == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(200, payload={"docs": {"count": 0, "docs": []}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            docs = scraper._fetch_docs("tok")
+
+        assert docs == []
+        assert scraper._source_reached is True
+
+    def test_a_blocked_final_page_fails_fast_not_after_the_backoff(self):
+        # The final page holds one occurrence and it is refused. The split still
+        # reported the total, so the host is serving and this is not a
+        # whole-host window: fail on the gap at once, not after ten minutes.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(51)]
+        blocked = 50
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start <= blocked < start + limit:
+                return _Resp(403)
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep") as mock_sleep,
+            pytest.raises(RuntimeError, match="empty page"),
+        ):
+            scraper._fetch_docs("tok")
+
+        assert max(call.args[0] for call in mock_sleep.call_args_list) == CRAWL_DELAY
+
+    def test_a_slice_without_a_count_raises(self):
+        # A later page's slices that omit the total would otherwise inherit the
+        # earlier page's count and pass as complete: 50 served, 48 served, 2
+        # missing, and skip >= count ends the pull.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(100)]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if start == 0:
+                return _Resp(200, payload={"docs": {"count": 100, "docs": inventory[0:50]}})
+            if limit == PAGE_LIMIT:
+                return _Resp(403)
+            return _Resp(200, payload={"docs": {"docs": inventory[start : start + 24]}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+            pytest.raises(RuntimeError, match="without a reported count"),
+        ):
+            scraper._fetch_docs("tok")
+
+    def test_an_empty_slice_inside_the_inventory_raises(self):
+        # A 200 slice with no docs while its range is inside the inventory is
+        # a gap, not a refusal; a served sibling slice must not hide it.
+        inventory = [{"recid": str(i), "title": f"Event {i}"} for i in range(60)]
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            options = json.loads((params or {})["json"])["options"]
+            start, limit = options["skip"], options["limit"]
+            if limit == PAGE_LIMIT:
+                return _Resp(403)
+            if start == 0:
+                return _Resp(200, payload={"docs": {"count": len(inventory), "docs": []}})
+            rows = inventory[start : start + limit]
+            return _Resp(200, payload={"docs": {"count": len(inventory), "docs": rows}})
+
+        scraper = VisitBloomingtonScraper()
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+            pytest.raises(RuntimeError, match="has a gap"),
+        ):
+            scraper._fetch_page("tok", 0)
+
+    def test_exhausted_403_budget_raises(self):
+        scraper = VisitBloomingtonScraper()
+        calls = {"n": 0}
+
+        def _get(
+            url: str,
+            headers: dict[str, str] | None = None,
+            params: dict[str, str] | None = None,
+            timeout: int | None = None,
+        ):
+            calls["n"] += 1
+            return _Resp(403)
+
+        with (
+            patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
+            patch("scrapers.visit_bloomington.time.sleep"),
+        ):
+            response = scraper._get(EVENTS_URL, {})
+
+        assert response.status_code == 403
+        assert calls["n"] == len(FORBIDDEN_RETRY_DELAYS) + 1
+
+    def test_token_endpoint_403_is_waited_out_too(self):
+        # The nightly has also been denied on the token endpoint, so the
+        # backoff belongs to every request to the host, not just the pages.
+        token_calls = {"n": 0}
 
         def _get(
             url: str,
@@ -780,35 +1119,22 @@ class TestFetchRetry:
             timeout: int | None = None,
         ):
             if url == TOKEN_URL:
-                token_calls.append(url)
+                token_calls["n"] += 1
+                if token_calls["n"] == 1:
+                    return _Resp(403)
                 return _Resp(200, text="tok")
-            events_calls["n"] += 1
-            return _Resp(403)
+            return _Resp(200, payload=_events_payload(_fixture_docs()))
 
         scraper = VisitBloomingtonScraper()
         with (
             patch("scrapers.visit_bloomington.requests.get", side_effect=_get),
             patch("scrapers.visit_bloomington._now", return_value=FROZEN_NOW),
             patch("scrapers.visit_bloomington.time.sleep"),
-            pytest.raises(RuntimeError, match="403"),
         ):
-            scraper.fetch_events()
+            events = scraper.fetch_events()
 
-        # Only one re-fetch and one retry, then the failure surfaces.
-        assert len(token_calls) == 2
-        assert events_calls["n"] == 2
-
-
-class TestInstanceState:
-    """The token-refresh guard lives on the instance, not as shared class state."""
-
-    def test_token_refresh_flag_is_not_shared_class_state(self, monkeypatch):
-        # A class-level mutable default can leak across instances. Simulate a
-        # poisoned class default: a freshly constructed scraper must still start
-        # with its own per-run guard, independent of the class attribute.
-        monkeypatch.setattr(VisitBloomingtonScraper, "_token_refreshed", True, raising=False)
-
-        assert VisitBloomingtonScraper()._token_refreshed is False
+        assert len(events) == 5
+        assert token_calls["n"] == 2
 
 
 class TestDegradationGuard:
