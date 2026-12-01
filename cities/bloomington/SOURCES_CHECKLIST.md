@@ -321,7 +321,7 @@ Edgewood alone shows 84 aggregator-only events today. Also: third-party IU footb
 | Bloomington Symphony Orchestra | `bloomington_symphony.py` (new, lib/tribe_events subclass) | 6 | **bloomingtonsymphony.COM** (Tribe REST); the `.org/concert/` from discovery is the Bloomington MINNESOTA symphony. Recovers showtime from all-day titles. 4 of 6 at Buskirk-Chumley — dedup overlap expected |
 | Monroe Convention Center | `simpleview.py` (new, parameterized RSS→JSON-LD) | 4 | All-day events with proper multi-day DTEND |
 | Visit Morgan County | `simpleview.py` `--towns Martinsville` | 12 | Tourism aggregator (added to source_priority.json); Mooresville/Monrovia filtered out (outside radius) |
-| Tibetan Mongolian Buddhist Cultural Center | `tmbcc.py` (new) | 1 | Events as blog-post titles; wp-json bypasses mod_security; precision-first (10/10 posts handled right) |
+| Tibetan Mongolian Buddhist Cultural Center | `tmbcc.py` (new) | 4 | Site rebuilt late 2026 (no wp-json/RSS): `tmbcc.py` parses `/events` "Coming up" cards + `/news` titles; precision-first |
 | Bloomington Brewing Co. | `bloomington_brewing.py` (new) | 0 seasonal | Per-event Squarespace ICS from sitemap (correct domain: bloomingtonbrew.com); populates at next festival |
 | Gaden KhachoeShing Monastery | `eventbrite.py` | 0 blocked | Organizer page CAPTCHA-gated locally; wire-and-wait for CI |
 | Exodus Refugee Immigration | `eventbrite.py` | 0 expected | Wire-and-wait per plan; re-probe near World Refugee Day |
@@ -339,7 +339,7 @@ Edgewood alone shows 84 aggregator-only events today. Also: third-party IU footb
 | Orbit Room | Dice widget (partner `WMJ4RCOX`) → Bandsintown `bandsintown.com/v/10090230-the-orbit-room` | 14 aggregator-only events; WFHB also covers it |
 | Waldron Arts Center | Constellation's `window.eventsListing` JSON on seeconstellation.org | Verify whether existing `constellation.py` (Spektrix) already captures Waldron events before writing anything |
 | Edgewood HS non-athletic events | Finalsite CMS at rbbschools.net | ICS behind UI interaction; athletics covered via MaxPreps above |
-| Tibetan Mongolian Buddhist Cultural Center | WordPress RSS `tmbcc.org/feed/` | Events as blog posts; retreats, LOSAR, Summer Prayer Festival; mod_security blocks ?ical=1 |
+| Tibetan Mongolian Buddhist Cultural Center | `tmbcc.py` (static HTML) | Implemented — parsed from `/events` cards + `/news` titles after the 2026 site rebuild |
 | Brown County government | CivicEngage: POST `chkCalendarID=14` to `/iCalendar.aspx` | Button exists; needs form-style request |
 | Owen County Public Library (Spencer) | JSON API `https://owenlib.org/api/events` (87 events) | Payload CMS JSON — trivial adapter, not ICS |
 | Monroe County Public Library ICS | Communico/Stacks | The iCal export lives on the partner portal `mcplin.libnet.info/feeds?data=...` (the `calendar.mcpl.info` custom-domain endpoint 404'd 2026-09-30; see the 2026-10-09 repair entry) |
@@ -433,6 +433,12 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-11-30: TMBCC rebuilt as a static site — scraper moved from wp-json/RSS to `/events` + `/news`
+- tmbcc.org dropped WordPress: `/wp-json/wp/v2/posts` and `/feed/` now 404, so `tmbcc.py` failed the build run with `SourceNotReachedError` (2026-12-01 run 46566416326) and would have produced an empty calendar.
+- The site now hand-authors two event surfaces. `/events` has a "Coming up" list of cards with a day + short month and no year; `/news` announces retreats in article titles ("September 8–20") with a `<time>` publish date. `tmbcc.py` parses both with BeautifulSoup and reuses its existing date/title parser: the card supplies month+day, the title supplies a year when it names one ("Losar 2027"), otherwise publish date/today supplies it and rolls forward if the date has passed.
+- No machine-readable feed replaced the old one (`/wp-json/`, `/events.ics`, `/ics` all 404; the only JSON-LD is `NewsArticle`), so plain HTML parsing is the ceiling here. Weekly offerings (Sunday teaching, Wednesday meditation, Saturday puja, weekend tours) are listed but not emitted — they change around festivals and would need recurring-event support.
+- Regression tests: `tests/test_tmbcc.py` against saved `tests/fixtures/bloomington/tmbcc_events_page.html` and `tmbcc_news_page.html`.
 
 ### 2026-10-23: events.in.gov duplicate feed retired (issue #240)
 - Bloomington carried two feeds on one events.in.gov search endpoint: "Indiana State Events" (no `browse_type`) and "Monroe County Government" (`browse_type=school`). They returned **byte-identical ICS** on 2026-10-23 — 133 UIDs, only `DTSTAMP` differed — all county government meetings (courthouse, commissioners, plan commission). `browse_type=school` filters nothing, so "Indiana State Events" was a **mislabeled duplicate**, not a statewide source.
@@ -571,7 +577,7 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 - **Phase 4 upstream authority**: analyzed events.json for aggregator-only venues; graduated The Back Door (Tockify ICS re-enabled, 268), Brown County Art Guild (?ical=1 + browser UA), Brown County Inn (260), Art Sanctuary (168), Monroe Lake DNR (138)
 - **Dead-end re-litigation**: 13 dead ends re-probed with newer techniques; 1 resolved (Back Door), 1 upgraded (Chamber Atlas → WebLink API), MCCSC + Volunteer Network ICS endpoints found but login-gated
 - **Sports**: 8 MaxPreps school slugs verified (HS athletics was a whole missing category; Edgewood = 84 aggregator events); 8 new Ticketmaster venue IDs; Eventlink/IHSAA/fixtur.es ruled out
-- **Faith**: 6 tested feeds (5 Google Cal + 1 native ICS); TMBCC → RSS scraper lead; 11 congregations ruled out with reasons
+- **Faith**: 6 tested feeds (5 Google Cal + 1 native ICS); TMBCC built as an HTML scraper; 11 congregations ruled out with reasons
 - **Platform sweeps**: Google Sites (nil), Mobilize (+Indivisible South Central Indiana), Tockify/TeamUp/MembershipWorks (Tockify only), CKAN/Legistar (nil)
 - **Surrounding towns**: Ellettsville CivicPlus (205), Morgan County CivicPlus (73), Monroe County Fairgrounds gcal (344), Owen County Library JSON API (87), full festival circuit with 2026 dates
 - **Directories**: Visit Bloomington/Gallery Walk/IDS Happenings/volunteer network mined; Butler Winery (35, tested); long Needs-Scraper bench (BSO, MCCT, BCGC, BLEMF, Cosmic Songwriter…)

@@ -3,11 +3,21 @@
 Scraper for the Tibetan Mongolian Buddhist Cultural Center (tmbcc.org),
 3655 Snoddy Rd, Bloomington IN.
 
-WordPress site; mod_security blocks ?ical=1 and there is no events plugin.
-Events (retreats, LOSAR celebrations, the Summer Prayer Festival, etc.)
-are announced as ordinary BLOG POSTS whose bodies are usually just poster
-images — so the event date must be parsed from the post TITLE (with the
-post body text scanned as a fallback).
+The site was rebuilt in late 2026 as a hand-authored static site; the
+WordPress API (/wp-json) and the RSS feed (/feed/) are gone. Two pages now
+carry events:
+
+  /events  "Coming up" cards, each with a day and a short month name (no year)
+           plus a blurb, e.g. "3 Dec — Ganden Ngamchoe: 108 butter lamps".
+  /news    Announcements whose titles usually carry a retreat's dates
+           ("September 8-20"); the card's <time> is the PUBLISH date.
+
+Cards carry no year, so the year is inferred: the title is checked first
+(posts say "Losar 2027"), otherwise the publish date (news) or today
+(cards) supplies the year, rolling forward when that date has already
+passed. Announcements precede events, so a title date well before its
+publish date rolls to the next year. Posts with no confidently parseable
+future date are logged and skipped - precision over recall.
 
 Date patterns handled:
     "Sept. 8th-20th"                  (day range)
@@ -18,17 +28,9 @@ Date patterns handled:
     "Sept 30 - Oct 2"                 (cross-month range)
     "Saturday, July 26 at 10am"       (with time)
 
-The RSS pubDate / wp-json post date is the PUBLISH date, never the event
-date. It is only used to infer the year when the title carries none:
-announcements precede events, so the event year is the publish year unless
-that would put the event well before the publish date, in which case it
-rolls to the next year. Posts with no confidently parseable future date
-are logged and skipped — precision over recall.
-
-Primary source is the wp-json posts API (bypasses mod_security); the RSS
-feed at /feed/ is the fallback. Multi-day retreats become one spanning
-event. Untimed events default to a 9:00 AM start (5:00 PM end on the last
-day) — dates are never guessed, but a daytime default hour is applied.
+Multi-day retreats become one spanning event. Untimed events default to a
+9:00 AM start (5:00 PM end on the last day) - dates are never guessed, but a
+daytime default hour is applied.
 
 Usage:
     python scrapers/tmbcc.py --output cities/bloomington/tmbcc.ics
@@ -40,16 +42,16 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 
 import argparse
 import html as html_mod
-import json
 import logging
 import re
-import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 from typing import Any
 from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from bs4 import BeautifulSoup
 from lib.base import BaseScraper
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -57,11 +59,11 @@ logger = logging.getLogger(__name__)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
-WP_JSON_URL = "https://tmbcc.org/wp-json/wp/v2/posts?per_page=30&_fields=date,link,title,content"
-RSS_URL = "https://tmbcc.org/feed/"
+EVENTS_URL = "https://tmbcc.org/events"
+NEWS_URL = "https://tmbcc.org/news"
 
 DEFAULT_LOCATION = (
     "Tibetan Mongolian Buddhist Cultural Center, 3655 Snoddy Rd, Bloomington, IN 47401"
@@ -179,7 +181,7 @@ def parse_date_span(text: str) -> dict[str, Any] | None:
 
 
 class TmbccScraper(BaseScraper):
-    """Scrape event announcements from TMBCC blog posts."""
+    """Scrape event announcements from the TMBCC static site."""
 
     name = "Tibetan Mongolian Buddhist Cultural Center"
     domain = "tmbcc.org"
@@ -194,77 +196,59 @@ class TmbccScraper(BaseScraper):
             self.logger.warning(f"Failed to fetch {url}: {e}")
             return None
 
-    def _fetch_posts(self) -> list[dict[str, Any]]:
-        """Return posts as [{title, text, link, published(date)}]."""
-        posts = self._fetch_posts_wpjson()
-        if posts:
-            return posts
-        self.logger.info("wp-json unavailable, falling back to RSS")
-        return self._fetch_posts_rss()
-
-    def _fetch_posts_wpjson(self) -> list[dict[str, Any]]:
-        content = self._fetch(WP_JSON_URL)
-        if not content:
-            return []
-        try:
-            items = json.loads(content)
-        except json.JSONDecodeError as e:
-            self.logger.warning(f"wp-json parse failed: {e}")
-            return []
-        self.mark_source_reached()
+    def _parse_events_page(self, html: str) -> list[dict[str, Any]]:
+        """Parse the "Coming up" cards into posts with a date_text ("Dec 3")."""
+        soup = BeautifulSoup(html, "html.parser")
         posts = []
-        for item in items:
-            if not isinstance(item, dict):
+        for card in soup.select("a.event"):
+            date_el = card.select_one(".event__date")
+            title_el = card.select_one("h3")
+            if date_el is None or title_el is None:
+                continue
+            day_el = date_el.find("b")
+            month_el = date_el.find("span")
+            if day_el is None or month_el is None:
                 continue
             try:
-                published = datetime.fromisoformat(item["date"]).date()
-            except KeyError, ValueError, TypeError:
+                day = int(clean_text(day_el.get_text()))
+            except ValueError:
                 continue
+            month_name = clean_text(month_el.get_text())
+            if month_name.lower().rstrip(".") not in MONTHS:
+                continue
+            desc_el = card.select_one("p")
             posts.append(
                 {
-                    "title": clean_text((item.get("title") or {}).get("rendered", "")),
-                    "text": clean_text((item.get("content") or {}).get("rendered", "")),
-                    "link": item.get("link", ""),
-                    "published": published,
+                    "date_text": f"{month_name} {day}",
+                    "title": clean_text(title_el.get_text()),
+                    "text": clean_text(desc_el.get_text()) if desc_el else "",
+                    "link": urljoin(EVENTS_URL, str(card.get("href") or "")),
                 }
             )
-        self.logger.info(f"Fetched {len(posts)} posts via wp-json")
         return posts
 
-    def _fetch_posts_rss(self) -> list[dict[str, Any]]:
-        content = self._fetch(RSS_URL)
-        if not content:
-            return []
-        try:
-            root = ET.fromstring(content)
-        except ET.ParseError as e:
-            self.logger.warning(f"RSS parse failed: {e}")
-            return []
-        self.mark_source_reached()
-        ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
+    def _parse_news_page(self, html: str) -> list[dict[str, Any]]:
+        """News cards as posts published on the card's <time> date."""
+        soup = BeautifulSoup(html, "html.parser")
         posts = []
-        for item in root.findall(".//item"):
-            title_el = item.find("title")
-            pub_el = item.find("pubDate")
-            if title_el is None or pub_el is None or not pub_el.text:
+        for card in soup.select("a.ncard"):
+            title_el = card.select_one("h3")
+            time_el = card.select_one("time[datetime]")
+            if title_el is None or time_el is None:
                 continue
             try:
-                from email.utils import parsedate_to_datetime
-
-                published = parsedate_to_datetime(pub_el.text).date()
-            except ValueError, TypeError:
+                published = date.fromisoformat(str(time_el["datetime"]))
+            except ValueError:
                 continue
-            enc = item.find("content:encoded", ns)
-            link_el = item.find("link")
+            desc_el = card.select_one("p")
             posts.append(
                 {
-                    "title": clean_text(title_el.text or ""),
-                    "text": clean_text(enc.text if enc is not None else ""),
-                    "link": (link_el.text or "").strip() if link_el is not None else "",
+                    "title": clean_text(title_el.get_text()),
+                    "text": clean_text(desc_el.get_text()) if desc_el else "",
+                    "link": urljoin(NEWS_URL, str(card.get("href") or "")),
                     "published": published,
                 }
             )
-        self.logger.info(f"Fetched {len(posts)} posts via RSS")
         return posts
 
     def _resolve_year(self, month: int, day: int, published: date) -> int:
@@ -279,11 +263,11 @@ class TmbccScraper(BaseScraper):
             year += 1
         return year
 
-    def _post_to_event(self, post: dict[str, Any]) -> dict[str, Any] | None:
+    def _post_to_event(self, post: dict[str, Any], now: datetime) -> dict[str, Any] | None:
         title = post["title"]
-        # Titles carry the date for every observed post; body text (usually
-        # just a poster image) is the fallback.
-        span = parse_date_span(title) or parse_date_span(post["text"])
+        # Cards carry the day and month in their own markup; news cards carry
+        # the date in the title. The body blurb is the fallback.
+        span = parse_date_span(post.get("date_text") or title) or parse_date_span(post["text"])
         if not span:
             self.logger.info(f"Skipping (no parseable date): {title!r}")
             return None
@@ -292,7 +276,13 @@ class TmbccScraper(BaseScraper):
         year = span["year"]
         first_m, first_d = span["dates"][0]
         if year is None:
-            year = self._resolve_year(first_m, first_d, post["published"])
+            # A card's title may still name the year ("Losar 2027").
+            y = YEAR_ANY_RE.search(title) if post.get("date_text") else None
+            year = (
+                int(y.group(1))
+                if y
+                else self._resolve_year(first_m, first_d, post.get("published") or now.date())
+            )
 
         # Materialize each (month, day) with year rollover for spans that
         # cross into January (e.g. "Dec 30 - Jan 2").
@@ -310,8 +300,9 @@ class TmbccScraper(BaseScraper):
             return None
 
         start_day, end_day = min(days), max(days)
-        if span["time"]:
-            hour, minute = span["time"]
+        time = span["time"] or parse_time(f"{title} {post['text']}")
+        if time:
+            hour, minute = time
         else:
             hour, minute = 9, 0  # daytime default; date itself is parsed, not guessed
         dtstart = datetime(start_day.year, start_day.month, start_day.day, hour, minute, tzinfo=tz)
@@ -320,7 +311,6 @@ class TmbccScraper(BaseScraper):
         else:
             dtend = dtstart + timedelta(hours=2)
 
-        now = datetime.now(tz)
         if dtend < now:
             self.logger.debug(f"Skipping past event ({start_day}): {title!r}")
             return None
@@ -334,17 +324,31 @@ class TmbccScraper(BaseScraper):
             "title": title,
             "dtstart": dtstart,
             "dtend": dtend,
-            "url": post["link"] or "https://tmbcc.org/",
+            "url": post["link"] or EVENTS_URL,
             "location": DEFAULT_LOCATION,
             "description": post["text"][:500],
         }
 
-    def fetch_events(self) -> list[dict[str, Any]]:
-        posts = self._fetch_posts()
+    def fetch_events(self, now: datetime | None = None) -> list[dict[str, Any]]:
+        tz = ZoneInfo(self.timezone)
+        now = now or datetime.now(tz)
+
+        posts = []
+        events_html = self._fetch(EVENTS_URL)
+        if events_html:
+            cards = self._parse_events_page(events_html)
+            self.mark_source_reached()
+            self.logger.info(f"Found {len(cards)} cards on {EVENTS_URL}")
+            for card in cards:
+                posts.append({**card, "published": now.date()})
+        news_html = self._fetch(NEWS_URL)
+        if news_html:
+            posts.extend(self._parse_news_page(news_html))
+
         events = []
         seen = set()
         for post in posts:
-            event = self._post_to_event(post)
+            event = self._post_to_event(post, now)
             if not event:
                 continue
             key = (event["title"].lower(), event["dtstart"].date())
@@ -358,7 +362,7 @@ class TmbccScraper(BaseScraper):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Scrape Tibetan Mongolian Buddhist Cultural Center events from blog posts"
+        description="Scrape Tibetan Mongolian Buddhist Cultural Center events from its site"
     )
     parser.add_argument("--output", "-o", help="Output ICS file")
     parser.add_argument("--debug", action="store_true")

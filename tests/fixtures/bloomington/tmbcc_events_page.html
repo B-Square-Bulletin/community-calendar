@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F1730">
+<script nonce="pCMQBQJlQXMnikwfyPRuCg">window.__v={"mn": "02fe8990", "bo": "eb8691ff", "kora3d": "93ef288b"}</script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg">window.__ext='';window.__base="/"</script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg">(function(d){d.classList.add('js');var l;try{l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('tmbcc-lang')}catch(e){}if(l==='mn'||l==='bo'){d.lang=l;window.__langLoad={};window.__langLoad[l]=new Promise(function(r){var s=document.createElement('script');s.src=(window.__base||'')+'gen/lang-'+l+'.js'+((window.__v||{})[l]?'?v='+window.__v[l]:'');s.onload=s.onerror=r;document.head.appendChild(s)});d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}
+/* Tibetan fonts in full only when Tibetan is chosen (English pages carry a small subset for their mantras and names) */
+window.__tibFonts=function(){if(document.getElementById('f-bo'))return;var k=document.createElement('link');k.id='f-bo';k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Jomolhari&family=Noto+Serif+Tibetan:wght@400;600&display=swap';document.head.appendChild(k)};if(l==='bo')window.__tibFonts();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},4000)}
+/* if a script fails, never leave the page hidden */
+setTimeout(function(){if(!d.classList.contains('booted'))d.classList.remove('js','intro','i18n-wait')},3500)})(document.documentElement)</script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg">/* per-visit hero photo: never the same one twice in a row */
+window.__hv=function(i){var L=JSON.parse(i.getAttribute('data-hv')),n=L.length,x=Math.floor(Math.random()*n),k='tmbcc-hv-'+location.pathname;try{var last=+sessionStorage.getItem(k+'-l');var prev=localStorage.getItem(k);if(prev!==null&&n>1&&x===+prev)x=(x+1+Math.floor(Math.random()*(n-1)))%n;localStorage.setItem(k,x)}catch(e){}
+var v=L[x];i.src=v.s;i.style.objectPosition=v.p||'';
+if(v.c)document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('hero-credit');if(c){var s=document.createElement('span');s.setAttribute('data-i18n','ui.photoby');s.textContent='Photo:';c.replaceChildren(s,' '+String(v.c).replace(/^Photo: /,''));}})};</script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg">/* Loader on every page (as on the sister site): from the first paint until the text fonts and the top photo are
+   ready, at most 4 s, so content never shows and then jumps. Back/forward from the cache skips it. */
+(function(d){var ready=false;function done(){if(ready)return;ready=true;d.classList.add('is-ready');document.dispatchEvent(new Event('tmbcc:ready'));setTimeout(function(){d.classList.add('is-loaded')},800)}
+document.addEventListener('DOMContentLoaded',function(){var img=document.getElementById('hero-img')||document.querySelector('.phero img');
+var f=document.fonts?document.fonts.ready:Promise.resolve();
+var i=(img&&!img.complete)?new Promise(function(r){img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true})}):Promise.resolve();
+Promise.race([Promise.all([f,i]),new Promise(function(r){setTimeout(r,4000)})]).then(done)});
+addEventListener('pageshow',function(e){if(e.persisted)done()})})(document.documentElement)</script>
+<link rel="icon" href="/favicon.ico?v=b22afc31" sizes="any">
+<link rel="icon" href="/assets/img/favicon-32.png?v=6dea29e1" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/img/favicon-48.png?v=51ae54d5" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=842f55a0">
+<meta name="apple-mobile-web-app-title" content="TMBCC">
+<meta name="application-name" content="TMBCC">
+<link rel="manifest" href="/site.webmanifest?v=934bfca9">
+<meta property="og:site_name" content="Tibetan Mongolian Buddhist Cultural Center">
+<meta property="og:image" content="https://tmbcc.org/assets/img/og-image.jpg?v=b76f90bd">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The white Kalachakra Stupa on the lawn at the Tibetan Mongolian Buddhist Cultural Center, Bloomington, Indiana">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="mn_MN"><meta property="og:locale:alternate" content="bo_CN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=Marcellus&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jomolhari&display=swap&text=%E0%BC%8B%E0%BC%8D%E0%BD%80%E0%BD%81%E0%BD%82%E0%BD%84%E0%BD%86%E0%BD%87%E0%BD%89%E0%BD%8E%E0%BD%8F%E0%BD%90%E0%BD%91%E0%BD%93%E0%BD%94%E0%BD%95%E0%BD%96%E0%BD%98%E0%BD%99%E0%BD%9A%E0%BD%9B%E0%BD%9F%E0%BD%A0%E0%BD%A1%E0%BD%A2%E0%BD%A3%E0%BD%A4%E0%BD%A5%E0%BD%A6%E0%BD%A7%E0%BD%A8%E0%BD%B1%E0%BD%B2%E0%BD%B4%E0%BD%BA%E0%BD%BB%E0%BD%BC%E0%BD%BE%E0%BD%BF%E0%BE%83%E0%BE%90%E0%BE%92%E0%BE%94%E0%BE%9F%E0%BE%A1%E0%BE%A3%E0%BE%A6%E0%BE%A8%E0%BE%A9%E0%BE%AD%E0%BE%B1%E0%BE%B2%E0%BE%B3%E0%BE%B7%20TMBC">
+<link rel="stylesheet" href="/css/style.css?v=0b584081">
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/assets/vendor/gsap.min.js" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/assets/vendor/ScrollTrigger.min.js" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/assets/vendor/lenis.min.js" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/gen/lang-en.js?v=7f465565" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/i18n.js?v=10f3ddcf" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/gen/content.js?v=09170150" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/gen/site.js?v=6154d8a5" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/main.js?v=ea8ca886" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/effects.js?v=bcf1cce1" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/today.js?v=7956fb86" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/reveal.js?v=6cd48d0b" defer></script>
+<script nonce="pCMQBQJlQXMnikwfyPRuCg" src="/js/forms.js?v=92b22126" defer></script>
+
+<title>Events &amp; festivals · Tibetan Mongolian Buddhist Cultural Center</title>
+<meta name="description" content="Weekly teaching, puja and meditation at Kumbum Chamtse Ling, the Tibetan holy days and festivals of the year, retreats with Arjia Rinpoche and Minyak Rinpoche, and how to request prayers.">
+<meta property="og:description" content="Weekly teaching, puja and meditation at Kumbum Chamtse Ling, the Tibetan holy days and festivals of the year, retreats with Arjia Rinpoche and Minyak Rinpoche, and how to request prayers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Events &amp; festivals · TMBCC">
+<meta property="og:url" content="https://tmbcc.org/events">
+<link rel="canonical" href="https://tmbcc.org/events">
+</head>
+<body data-page="events">
+<a class="skip" href="#main" data-i18n="ui.skip">Skip to content</a>
+<div class="loader" aria-hidden="true">
+  <div class="loader__rosette"></div>
+  <div class="loader__inner">
+    <div class="loader__mark"><img class="lm-lotus" src="/assets/img/loader-lotus.webp?v=2a8491cc" width="379" height="401" alt=""><img class="lm-stupa" src="/assets/img/loader-stupa.webp?v=6e6face8" width="379" height="401" alt=""></div>
+    <p class="loader__mantra" lang="bo">ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ།</p>
+    <div class="loader__bar"><i></i></div>
+    <span class="loader__text" data-i18n="loader.t">Kumbum Chamtse Ling</span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="wrap header__in">
+    <a class="brand tmbcc-only" href="/" data-tmbcc><span class="brand__mark"><img src="/assets/img/logo-mark.webp?v=f832e76d" srcset="/assets/img/logo-mark.webp?v=f832e76d 1x, /assets/img/logo-mark-2x.webp?v=15eb1248 2x" width="115" height="120" alt=""></span>
+<span class="brand__text"><span class="brand__top" data-i18n="brand.top">Tibetan Mongolian Buddhist</span><span class="brand__name">TMBCC</span><span class="brand__bot" data-i18n="brand.bot">Cultural Center</span></span>
+</a>
+    <nav class="nav" aria-label="Main" data-i18n-attr="aria-label:ui.mainnav">
+      <ul class="tmbcc-only">
+        <li data-dd><button class="nav__btn" type="button" aria-expanded="false" aria-controls="dd-about"><span data-i18n="nav.about">About</span><svg class="i"><use href="#i-chev"/></svg></button>
+          <ul class="dd" id="dd-about">
+            <li><a href="/about"><span data-i18n="nav.story">Our story</span><small data-i18n="nav.story.s">From the Tibetan Cultural Center of 1979 to today</small></a></li>
+            <li><a href="/grounds"><span data-i18n="nav.grounds">The sacred grounds</span><small data-i18n="nav.grounds.s">Temple, stupas, prayer wheel and kora trail</small></a></li>
+            <li><a href="/teachers"><span data-i18n="nav.teachers">Lineage &amp; teachers</span><small data-i18n="nav.teachers.s">Taktser Rinpoche, Arjia Rinpoche and our monks</small></a></li>
+            <li><a href="/minyak-rinpoche"><span data-i18n="nav.minyak">Minyak Rinpoche</span><small data-i18n="nav.minyak.s">Director of Kumbum Chamtse Ling</small></a></li>
+          </ul></li>
+        <li data-dd><button class="nav__btn" type="button" aria-expanded="false" aria-controls="dd-practice"><span data-i18n="nav.practice">Practice</span><svg class="i"><use href="#i-chev"/></svg></button>
+          <ul class="dd" id="dd-practice">
+            <li><a href="/dharma"><span data-i18n="nav.dharma">The path</span><small data-i18n="nav.dharma.s">Mahayana Buddhism in the Gelug tradition</small></a></li>
+            <li><a href="/buddhism"><span data-i18n="nav.buddhism">Tibetan Buddhism</span><small data-i18n="nav.buddhism.s">From Nalanda to Tibet: history, schools and canon</small></a></li>
+            <li><a href="/buddha"><span data-i18n="nav.buddha">Life of the Buddha</span><small data-i18n="nav.buddha.s">The twelve deeds of Shakyamuni and the holy places</small></a></li>
+            <li><a href="/events" aria-current="page"><span data-i18n="nav.events">Events &amp; festivals</span><small data-i18n="nav.events.s">Retreats, holy days and the Tibetan calendar</small></a></li>
+            <li><a href="/events#week"><span data-i18n="nav.week">Weekly schedule</span><small data-i18n="nav.week.s">Teaching, puja and meditation every week</small></a></li>
+            <li><a href="/events#services"><span data-i18n="nav.services">Prayers &amp; services</span><small data-i18n="nav.services.s">Request a puja, blessing or sand mandala</small></a></li>
+          </ul></li>
+        <li data-dd><button class="nav__btn" type="button" aria-expanded="false" aria-controls="dd-visit"><span data-i18n="nav.visit">Visit</span><svg class="i"><use href="#i-chev"/></svg></button>
+          <ul class="dd" id="dd-visit">
+            <li><a href="/visit"><span data-i18n="nav.plan">Plan your visit</span><small data-i18n="nav.plan.s">Hours, tours, directions and etiquette</small></a></li>
+            <li><a href="/stay"><span data-i18n="nav.stay">Stay &amp; retreat</span><small data-i18n="nav.stay.s">Cottages in the woods, retreat rooms and halls</small></a></li>
+            <li><a href="/visit#contact"><span data-i18n="nav.contact">Contact</span><small data-i18n="nav.contact.s">Write or call the center</small></a></li>
+          </ul></li>
+        <li><a href="/news" data-i18n="nav.news">News</a></li>
+        <li><a href="/gallery" data-i18n="nav.gallery">Gallery</a></li>
+      </ul>
+    </nav>
+    <div class="header__tools">
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:ui.language"><button class="lang__btn" type="button" data-lang="en" aria-pressed="true">EN</button><button class="lang__btn" type="button" data-lang="mn" aria-pressed="false" lang="mn">МН</button><button class="lang__btn" type="button" data-lang="bo" aria-pressed="false" lang="bo">བོད</button></div>
+
+      <button class="sound" type="button" aria-pressed="false" aria-label="Play calm music"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <a class="btn btn--sm header__donate" href="/support" data-tmbcc><svg class="i"><use href="#i-heart"/></svg><span data-i18n="nav.give">Give</span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menu" data-i18n-attr="aria-label:ui.menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__bg"></div>
+  <div class="drawer__panel" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Menu" data-i18n-attr="aria-label:ui.menu">
+    <div class="drawer__top"><a class="brand" href="/" data-tmbcc><span class="brand__mark"><img src="/assets/img/logo-mark.webp?v=f832e76d" srcset="/assets/img/logo-mark.webp?v=f832e76d 1x, /assets/img/logo-mark-2x.webp?v=15eb1248 2x" width="115" height="120" alt=""></span>
+<span class="brand__text"><span class="brand__top" data-i18n="brand.top">Tibetan Mongolian Buddhist</span><span class="brand__name">TMBCC</span><span class="brand__bot" data-i18n="brand.bot">Cultural Center</span></span>
+</a><button class="drawer__close" type="button" aria-label="Close menu" data-i18n-attr="aria-label:ui.closemenu"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:ui.language"><button class="lang__btn" type="button" data-lang="en" aria-pressed="true">EN</button><button class="lang__btn" type="button" data-lang="mn" aria-pressed="false" lang="mn">МН</button><button class="lang__btn" type="button" data-lang="bo" aria-pressed="false" lang="bo">བོད</button></div>
+
+    <nav aria-label="Mobile" data-i18n-attr="aria-label:ui.mobilenav">
+      <ul>
+        <li><a href="/" data-tmbcc data-i18n="nav.home">Home</a></li>
+        <li><a href="/about" data-tmbcc data-i18n="nav.about">About</a>
+          <ul><li><a href="/about" data-tmbcc data-i18n="nav.story">Our story</a></li><li><a href="/grounds" data-tmbcc data-i18n="nav.grounds">The sacred grounds</a></li><li><a href="/teachers" data-tmbcc data-i18n="nav.teachers">Lineage &amp; teachers</a></li><li><a href="/minyak-rinpoche" data-i18n="nav.minyak">Minyak Rinpoche</a></li></ul></li>
+        <li><a href="/events" aria-current="page" data-tmbcc data-i18n="nav.practice">Practice</a>
+          <ul><li><a href="/dharma" data-tmbcc data-i18n="nav.dharma">The path</a></li><li><a href="/buddhism" data-tmbcc data-i18n="nav.buddhism">Tibetan Buddhism</a></li><li><a href="/buddha" data-tmbcc data-i18n="nav.buddha">Life of the Buddha</a></li><li><a href="/events" aria-current="page" data-tmbcc data-i18n="nav.events">Events &amp; festivals</a></li><li><a href="/events#week" data-tmbcc data-i18n="nav.week">Weekly schedule</a></li><li><a href="/events#services" data-tmbcc data-i18n="nav.services">Prayers &amp; services</a></li></ul></li>
+        <li><a href="/visit" data-tmbcc data-i18n="nav.visit">Visit</a>
+          <ul><li><a href="/visit" data-tmbcc data-i18n="nav.plan">Plan your visit</a></li><li><a href="/stay" data-tmbcc data-i18n="nav.stay">Stay &amp; retreat</a></li><li><a href="/visit#contact" data-tmbcc data-i18n="nav.contact">Contact</a></li></ul></li>
+        <li><a href="/news" data-tmbcc data-i18n="nav.news">News</a></li>
+        <li><a href="/gallery" data-tmbcc data-i18n="nav.gallery">Gallery</a></li>
+      </ul>
+    </nav>
+    <a class="btn" href="/support" data-tmbcc><svg class="i"><use href="#i-heart"/></svg><span data-i18n="nav.give2">Support the temple</span></a>
+  </div>
+</div>
+
+<main id="main">
+  <section class="phero" aria-labelledby="page-title">
+    <div class="phero__media" data-parallax="0.2"><img id="hero-img" width="1000" height="668" alt="" decoding="async" fetchpriority="high" data-hv='[{"s": "assets/img/fire-puja.webp?v=11293acf", "p": "50% 50%", "c": ""}, {"s": "assets/img/losar-smoke-fire.webp?v=464f1fc7", "p": "50% 45%", "c": ""}, {"s": "assets/img/losar-flags.webp?v=85d4c5fc", "p": "50% 40%", "c": ""}, {"s": "assets/img/monks-yellow-hats.webp?v=75065131", "p": "50% 45%", "c": ""}, {"s": "assets/img/hero-shrine.webp?v=03dc9bb8", "p": "50% 50%", "c": ""}]'><script nonce="pCMQBQJlQXMnikwfyPRuCg">__hv(document.currentScript.previousElementSibling)</script><noscript><img src="/assets/img/fire-puja.webp?v=11293acf" alt="" style="width:100%;height:100%;object-fit:cover"></noscript></div>
+    <span class="phero__credit" id="hero-credit"></span>
+    <div class="wrap phero__in">
+      <ol class="crumbs"><li><a href="/" data-i18n="nav.home">Home</a></li><li data-i18n="nav.practice">Practice</li></ol>
+      <h1 id="page-title" data-i18n="ev.title">Events &amp; festivals</h1>
+      <p data-i18n="ev.lede">The year at Kumbum Chamtse Ling follows the Tibetan lunar calendar: the New Year, the great days of the Buddha, retreats with our teachers and prayers for His Holiness. Everyone is welcome.</p>
+    </div>
+  </section>
+
+  <section class="today" aria-labelledby="today-title" data-today-widget>
+  <div class="wrap today__in">
+    <h2 class="today__title" id="today-title"><span class="live-dot" aria-hidden="true"></span><span data-i18n="live.title">Today at the temple</span></h2>
+    <div class="today__item"><svg class="i"><use href="#i-clock"/></svg><div><b data-live="clock">&nbsp;</b><span data-live="day">&nbsp;</span></div></div>
+    <div class="today__item"><svg class="i"><use href="#i-pin"/></svg><div><b data-live="open">&nbsp;</b><span data-live="sun">&nbsp;</span></div></div>
+    <div class="today__item"><svg class="i"><use href="#i-cal"/></svg><div><b data-live="prog">&nbsp;</b><span data-live="prog2">&nbsp;</span></div></div>
+    <div class="today__item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path data-live="moonpath" d="" fill="currentColor"/></svg><div><b data-live="moon">&nbsp;</b><span data-live="holy">&nbsp;</span></div></div>
+  </div>
+</section>
+
+
+  <section class="section grain" id="week" aria-labelledby="week-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-cal"/></svg><span data-i18n="week.kicker">Practice with us</span></div>
+        <h2 id="week-title" data-i18n="week.title">Every week at the temple</h2>
+        <p data-i18n="ev.week.lede">The Sunday teaching is also streamed on Facebook Live, and you can join by Zoom: call +1 · 812 · 336 · 6807 for the link. Teachings and prayers are free; offerings to the monks keep the temple alive.</p>
+      </div>
+      <div class="week" data-stagger>
+  <div class="day" data-dow="0" data-reveal><h3 data-i18n="d.sun">Sunday</h3><div class="day__item"><time data-i18n="wk.01-teach.time">10:00 am</time><span data-i18n="wk.01-teach.what">Dharma teaching</span></div><div class="day__item"><time data-i18n="wk.02-tour.time">2–5 pm</time><span data-i18n="wk.02-tour.what">Guided tours</span></div></div>
+  <div class="day" data-dow="1" data-reveal><h3 data-i18n="d.mon">Monday</h3><div class="day__item" data-langs="en"><time data-i18n="wk.fee2f3a8de.time">10:00 am</time><span data-i18n="wk.fee2f3a8de.what">“Grounds open for quiet visits”.</span></div><div class="day__none" data-i18n="w.quiet" data-langs="mn bo">Grounds open for quiet visits</div></div>
+  <div class="day" data-dow="2" data-reveal><h3 data-i18n="d.tue">Tuesday</h3><div class="day__none" data-i18n="w.quiet">Grounds open for quiet visits</div></div>
+  <div class="day" data-dow="3" data-reveal><h3 data-i18n="d.wed">Wednesday</h3><div class="day__item"><time data-i18n="wk.31-med.time">6–7 pm</time><span data-i18n="wk.31-med.what">Meditation</span></div></div>
+  <div class="day" data-dow="4" data-reveal><h3 data-i18n="d.thu">Thursday</h3><div class="day__none" data-i18n="w.quiet">Grounds open for quiet visits</div></div>
+  <div class="day" data-dow="5" data-reveal><h3 data-i18n="d.fri">Friday</h3><div class="day__none" data-i18n="w.quiet">Grounds open for quiet visits</div></div>
+  <div class="day" data-dow="6" data-reveal><h3 data-i18n="d.sat">Saturday</h3><div class="day__item"><time data-i18n="wk.61-puja.time">10:00 am</time><span data-i18n="wk.61-puja.what">Puja, prayers of the monks</span></div><div class="day__item"><time data-i18n="wk.62-tour.time">2–5 pm</time><span data-i18n="wk.62-tour.what">Guided tours</span></div></div>
+</div>
+
+      <p class="note" data-i18n="week.note">Times can change around festivals and retreats. Please check Facebook or call +1 · 812 · 336 · 6807 before a first visit.</p>
+    </div>
+  </section>
+
+  <section class="section section--paper2" id="upcoming" aria-labelledby="up-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-knot"/></svg><span data-i18n="up.kicker">Mark your calendar</span></div>
+        <h2 id="up-title" data-i18n="up.title">Coming up</h2>
+      </div>
+      <div class="events" data-stagger>
+  <a class="event" href="/events#ngamchoe" data-reveal><div class="event__date"><b>3</b><span data-i18n="m.dec">Dec</span></div><div><h3 data-i18n="up.ng.t">Ganden Ngamchoe: 108 butter lamps</h3><p data-i18n="up.ng.p">Lama Tsongkhapa’s parinirvana, remembered with 108 lamps in the temple, 10 am, and on Facebook Live.</p></div><span class="tag tag--red" data-i18n="cat.holy">Holy day</span></a>
+  <a class="event" href="/events#nobel" data-reveal><div class="event__date"><b>10</b><span data-i18n="m.dec">Dec</span></div><div><h3 data-i18n="up.nb.t">Smoke offering for the Nobel Peace Prize day</h3><p data-i18n="up.nb.p">Sang offering and long-life prayers for His Holiness the Dalai Lama on the anniversary of his 1989 Nobel Peace Prize.</p></div><span class="tag tag--lapis" data-i18n="cat.prayer">Prayers</span></a>
+  <a class="event" href="/events#losar" data-reveal><div class="event__date"><b>7</b><span data-i18n="m.feb">Feb</span></div><div><h3 data-i18n="up.ls.t">Losar 2027, year of the Fire Sheep</h3><p data-i18n="up.ls.p">Tibetan New Year: mandala offering for His Holiness, smoke puja before the Cultural Building, then tea and khapse.</p></div><span class="tag tag--jade" data-i18n="cat.festival">Festival</span></a>
+  <a class="event" href="/events#march10" data-reveal><div class="event__date"><b>10</b><span data-i18n="m.mar">Mar</span></div><div><h3 data-i18n="up.m10.t">Tibetan Uprising Day</h3><p data-i18n="up.m10.p">Prayers and a walk to the Jangchub Chorten in memory of all who lost their lives.</p></div><span class="tag" data-i18n="cat.memorial">Remembrance</span></a>
+</div>
+<p class="note" data-i18n="up.note">Holy days follow the Tibetan lunar calendar and are confirmed by the monastery closer to the day.</p>
+
+    </div>
+  </section>
+
+  <section class="section section--dark grain" id="festivals" aria-labelledby="fest-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-wheel"/></svg><span data-i18n="fe.kicker">The ritual year</span></div>
+        <h2 id="fest-title" data-i18n="fe.title">Holy days &amp; festivals</h2>
+        <p data-i18n="fe.lede">On the four great days of the Buddha the effect of every good action is said to be multiplied many times over. They are the best days to make offerings, recite mantras, keep the precepts and free animals.</p>
+      </div>
+      <div class="festivals" data-stagger>
+        <article class="fest" id="losar" data-reveal><div class="fest__when" data-i18n="fe.losar.w">1st month · Feb / Mar</div><h3 data-i18n="fe.losar.t">Losar, the Tibetan New Year</h3><div class="fest__tib" lang="bo">ལོ་གསར།</div><p data-i18n="fe.losar.p">A mandala offering for His Holiness in the temple, a sang smoke offering of juniper, new prayer flags, butter tea and khapse. Losar 2027 falls on February 7, the year of the Fire Sheep.</p></article>
+        <article class="fest" data-reveal><div class="fest__when" data-i18n="fe.chotrul.w">1st month, 15th day</div><h3 data-i18n="fe.chotrul.t">Chotrul Duchen, Day of Miracles</h3><div class="fest__tib" lang="bo">ཆོ་འཕྲུལ་དུས་ཆེན།</div><p data-i18n="fe.chotrul.p">The last of the fifteen days of miracles the Buddha displayed at Shravasti, and the high point of Monlam, the Great Prayer Festival of the New Year.</p></article>
+        <article class="fest" id="march10" data-reveal><div class="fest__when" data-i18n="fe.m10.w">March 10</div><h3 data-i18n="fe.m10.t">Tibetan Uprising Day</h3><p data-i18n="fe.m10.p">The anniversary of the 1959 uprising in Lhasa. Prayers in the temple and a walk to the Jangchub Chorten for all who have lost their lives.</p></article>
+        <article class="fest" id="sagadawa" data-reveal><div class="fest__when" data-i18n="fe.saga.w">4th month, 15th day · May / June</div><h3 data-i18n="fe.saga.t">Saga Dawa Duchen</h3><div class="fest__tib" lang="bo">ས་ག་ཟླ་བའི་དུས་ཆེན།</div><p data-i18n="fe.saga.p">The holiest day of the year: the Buddha’s enlightenment and passing into parinirvana, celebrated together with his birth. We bathe the infant Buddha and pray together with our teachers.</p></article>
+        <article class="fest" data-reveal><div class="fest__when" data-i18n="fe.sapta.w">Late May / June</div><h3 data-i18n="fe.sapta.t">Seven‑Limb retreat with Arjia Rinpoche</h3><p data-i18n="fe.sapta.p">Three days of the seven-limb practice: prostration, offering, confession, rejoicing, requesting teachings, requesting the teachers to stay, and dedication.</p></article>
+        <article class="fest" id="chokhor" data-reveal><div class="fest__when" data-i18n="fe.chokhor.w">6th month, 4th day</div><h3 data-i18n="fe.chokhor.t">Chokhor Duchen</h3><div class="fest__tib" lang="bo">ཆོས་འཁོར་དུས་ཆེན།</div><p data-i18n="fe.chokhor.p">The Buddha’s first teaching, the Four Noble Truths, at the Deer Park in Sarnath: the first turning of the wheel of Dharma.</p></article>
+        <article class="fest" id="july6" data-reveal><div class="fest__when" data-i18n="fe.hh.w">July 6</div><h3 data-i18n="fe.hh.t">His Holiness’s birthday</h3><div class="fest__tib" lang="bo">འཁྲུངས་སྐར་དུས་ཆེན།</div><p data-i18n="fe.hh.p">Long-life prayers for the Dalai Lama and a fresh garland of prayer flags across the grounds. Sponsor a flag in someone’s name.</p></article>
+        <article class="fest" data-reveal><div class="fest__when" data-i18n="fe.monlam.w">Summer</div><h3 data-i18n="fe.monlam.t">Summer prayer festival</h3><p data-i18n="fe.monlam.p">In 2025, six days of prayer with some fifty visiting monks, the display of a great thangka and the invitation of Maitreya, the Buddha to come, with camping on the grounds.</p></article>
+        <article class="fest" data-reveal><div class="fest__when" data-i18n="fe.sept.w">September</div><h3 data-i18n="fe.sept.t">Autumn retreat with Minyak Rinpoche</h3><p data-i18n="fe.sept.p">An empowerment followed by a retreat: in recent years Manjushri and Vajrasattva (2023), the thirteen-deity Yamantaka (2025) and Solitary Hero Vajrabhairava (2026).</p></article>
+        <article class="fest" data-reveal><div class="fest__when" data-i18n="fe.lhabab.w">9th month, 22nd day · Oct / Nov</div><h3 data-i18n="fe.lhabab.t">Lhabab Duchen</h3><div class="fest__tib" lang="bo">ལྷ་བབས་དུས་ཆེན།</div><p data-i18n="fe.lhabab.p">The Buddha’s descent from the heaven of the Thirty-Three, where he had taught his mother.</p></article>
+        <article class="fest" id="ngamchoe" data-reveal><div class="fest__when" data-i18n="fe.ng.w">10th month, 25th day · Dec</div><h3 data-i18n="fe.ng.t">Ganden Ngamchoe</h3><div class="fest__tib" lang="bo">དགའ་ལྡན་ལྔ་མཆོད།</div><p data-i18n="fe.ng.p">The parinirvana of Lama Tsongkhapa, who was born at Kumbum. We light 108 butter lamps in the temple and recite the Migtsema prayer.</p></article>
+        <article class="fest" id="nobel" data-reveal><div class="fest__when" data-i18n="fe.nb.w">December 10</div><h3 data-i18n="fe.nb.t">Nobel Peace Prize day</h3><p data-i18n="fe.nb.p">A sang offering, long-life prayers and Medicine Buddha prayers on the anniversary of His Holiness’s 1989 Nobel Peace Prize.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-knot"/></svg><span data-i18n="mo.kicker">In pictures</span></div>
+        <h2 id="moments-title" data-i18n="mo.title">Moments from the temple year</h2>
+      </div>
+      <div class="strip" data-lb-group>
+        <figure data-lb data-reveal><img src="/assets/img/losar-smoke-fire.webp?v=464f1fc7" alt="Juniper smoke rising from the sang offering at Losar, in the snow" data-i18n-attr="alt:mo.1" width="2000" height="1336" loading="lazy" decoding="async"><figcaption data-i18n="mo.1c">Losar smoke offering, 2015</figcaption></figure>
+        <figure data-lb data-reveal><img src="/assets/img/losar-tsampa.webp?v=522a61b9" alt="Friends of the temple throw tsampa into the air for good fortune at Losar" data-i18n-attr="alt:mo.2" width="2000" height="1440" loading="lazy" decoding="async"><figcaption data-i18n="mo.2c">Throwing tsampa for a good year, Losar 2015</figcaption></figure>
+        <figure data-lb data-reveal><img src="/assets/img/monks-yellow-hats.webp?v=75065131" alt="Monks in yellow ceremonial hats seated before the shrine" data-i18n-attr="alt:mo.3" width="2000" height="1336" loading="lazy" decoding="async"><figcaption data-i18n="mo.3c">Monks of the Gelug tradition in their ceremonial hats</figcaption></figure>
+        <figure data-lb data-reveal><img src="/assets/img/arjia-blessing.webp?v=25ec9811" alt="Arjia Rinpoche gives blessings to visitors at the shrine" data-i18n-attr="alt:mo.4" width="2000" height="1336" loading="lazy" decoding="async"><figcaption data-i18n="mo.4c">Arjia Rinpoche giving blessings</figcaption></figure>
+        <figure data-lb data-reveal><img src="/assets/img/teaching-students.webp?v=c6402341" alt="Students listening to a teaching in the temple" data-i18n-attr="alt:mo.5" width="2000" height="1336" loading="lazy" decoding="async"><figcaption data-i18n="mo.5c">A teaching in the temple</figcaption></figure>
+        <figure data-lb data-reveal><img src="/assets/img/losar-prayers.webp?v=02f4bfe6" alt="Monks recite prayers at an outdoor table during Losar" data-i18n-attr="alt:mo.6" width="2000" height="1336" loading="lazy" decoding="async"><figcaption data-i18n="mo.6c">New Year prayers in the snow</figcaption></figure>
+      </div>
+      <p class="note" data-i18n="mo.credit">Photographs by Allan Yates.</p>
+    </div>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="svc-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-hands"/></svg><span data-i18n="sv.kicker">Prayers &amp; services</span></div>
+        <h2 id="svc-title" data-i18n="sv.title">Ask the monks to pray for you</h2>
+        <p data-i18n="sv.lede">For an illness, a passing, a birth, a marriage, a new home or a new beginning, the monks of Kumbum Chamtse Ling perform the traditional prayers. There are no fees; an offering is customary, given as you are able.</p>
+      </div>
+      <div class="ways ways--3" data-stagger>
+        <div class="way" data-reveal><svg class="i"><use href="#i-lotus"/></svg><h3 data-i18n="sv.puja.t">Pujas</h3><p data-i18n="sv.puja.p">Prayers to Green Tara for protection and swift help, to the Medicine Buddha for healing, and long-life, purification and dedication prayers, offered in the temple.</p></div>
+        <div class="way" data-reveal><svg class="i"><use href="#i-heart"/></svg><h3 data-i18n="sv.bless.t">Blessings &amp; consecrations</h3><p data-i18n="sv.bless.p">Consecration of statues and thangkas; blessings for the sick and for those who have died, for marriages, births and new homes.</p></div>
+        <div class="way" data-reveal><svg class="i"><use href="#i-wheel"/></svg><h3 data-i18n="sv.mandala.t">Sand mandalas</h3><p data-i18n="sv.mandala.p">The monks create mandalas of colored sand grain by grain: Medicine Buddha, Chenrezig, Yamantaka, Guhyasamaja and Amitayus, and dissolve them as a teaching on impermanence.</p></div>
+        <div class="way" data-reveal><svg class="i"><use href="#i-gift"/></svg><h3 data-i18n="sv.torma.t">Butter sculpture &amp; torma</h3><p data-i18n="sv.torma.p">Ritual offering cakes and butter sculptures, an art for which Kumbum Monastery is famous.</p></div>
+        <div class="way" data-reveal><svg class="i"><use href="#i-leaf"/></svg><h3 data-i18n="sv.flags.t">Prayer flags</h3><p data-i18n="sv.flags.p">Wind-horse flags printed with mantras, blessed and hung in your name or in memory of a loved one.</p></div>
+        <div class="way" data-reveal><svg class="i"><use href="#i-book"/></svg><h3 data-i18n="sv.med.t">Tibetan medicine</h3><p data-i18n="sv.med.p">Consultations in Sowa Rigpa with a visiting physician of Tibetan medicine, held several times a year.</p></div>
+      </div>
+      <div class="hero__actions" style="margin-top:2rem" data-reveal><a class="btn" href="/visit#contact"><svg class="i"><use href="#i-mail"/></svg><span data-i18n="sv.cta">Request a puja</span></a><a class="btn btn--ghost" style="color:var(--ink)" data-obf-host><svg class="i"><use href="#i-phone"/></svg><span class="obf" data-obf="phone" data-t="NzA4NjYzMzIxODEr" data-f="NzA4Ni02MzMtMjE4IDEr" role="note" aria-label="Telephone: +1 · 812 · 336 · 6807">+1 · 812 · 336 · 6807</span></a></div>
+    </div>
+  </section>
+
+  <section class="section section--paper2 grain" aria-labelledby="past-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div class="kicker"><svg class="i"><use href="#i-knot"/></svg><span data-i18n="pa.kicker">Recently</span></div>
+        <h2 id="past-title" data-i18n="pa.title">From the past year</h2>
+      </div>
+      <div class="ngrid"><a class="ncard" href="/news-temple-roof-appeal" data-cat="appeal" data-reveal><div class="ncard__img"><img src="/assets/img/temple-front.webp?v=8c576b53" alt="" width="800" height="500" loading=lazy decoding="async"></div><div class="ncard__body"><div class="ncard__meta"><span class="tag tag--red" data-i18n="cat.appeal">Appeal</span><time datetime="2026-11-20" data-date="2026-11-20">November 20, 2026</time></div><h3 data-i18n="news.temple-roof-appeal.title">Protecting our sanctuary: urgent temple roof &amp; infrastructure repair fund</h3><p data-i18n="news.temple-roof-appeal.summary">Heavy rain broke through the roof of the main prayer hall this year. About $150,000 of emergency work is done; about $100,000 more is needed for the doors and the sewer line.</p></div></a>
+<a class="ncard" href="/news-minyak-rinpoche-vajrabhairava-retreat-2026" data-cat="retreat" data-reveal><div class="ncard__img"><img src="/assets/img/kalachakra-close.webp?v=ed114aec" alt="" width="800" height="500" loading=lazy decoding="async"></div><div class="ncard__body"><div class="ncard__meta"><span class="tag tag--lapis" data-i18n="cat.retreat">Retreat</span><time datetime="2026-05-11" data-date="2026-05-11">May 11, 2026</time></div><h3 data-i18n="news.minyak-rinpoche-vajrabhairava-retreat-2026.title">Minyak Rinpoche’s Vajrabhairava retreat, September 8–20</h3><p data-i18n="news.minyak-rinpoche-vajrabhairava-retreat-2026.summary">The Vajrabhairava (Yamantaka) empowerment followed by an intensive Solitary Hero retreat at the temple.</p></div></a>
+<a class="ncard" href="/news-arjia-rinpoche-sapta-vidhi-2026" data-cat="retreat" data-reveal><div class="ncard__img"><img src="/assets/img/arjia-reading.webp?v=053e392c" alt="" width="800" height="500" loading=lazy decoding="async"></div><div class="ncard__body"><div class="ncard__meta"><span class="tag tag--lapis" data-i18n="cat.retreat">Retreat</span><time datetime="2026-05-11" data-date="2026-05-11">May 11, 2026</time></div><h3 data-i18n="news.arjia-rinpoche-sapta-vidhi-2026.title">Arjia Rinpoche’s Seven‑Limb retreat, May 28–30</h3><p data-i18n="news.arjia-rinpoche-sapta-vidhi-2026.summary">His Eminence Arjia Rinpoche returned to Bloomington for his annual Sapta Vidhi retreat on the seven-limb practice.</p></div></a></div>
+      <p style="margin-top:2rem"><a class="link-arrow" href="/news"><span data-i18n="news.cta">All news</span><svg class="i"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <section class="section section--tight trim" aria-label="Visit and support" data-i18n-attr="aria-label:slim.aria">
+  <div class="wrap ways ways--2">
+    <a class="way way--link" href="/visit" data-reveal><svg class="i"><use href="#i-pin"/></svg><h2 class="way__t" data-i18n="slim.v.t">Come and visit</h2><p data-i18n="slim.v.p">The grounds are open every day from sunrise to sunset. Tours on weekend afternoons.</p><span class="link-arrow"><span data-i18n="nav.plan">Plan your visit</span><svg class="i"><use href="#i-arrow"/></svg></span></a>
+    <a class="way way--link" href="/support" data-reveal style="--d:.1s"><svg class="i"><use href="#i-heart"/></svg><h2 class="way__t" data-i18n="slim.g.t">Help keep the temple standing</h2><p data-i18n="slim.g.p">The roof of the prayer hall is repaired; the doors and the sewer line still wait for your help.</p><span class="link-arrow"><span data-i18n="give.cta">Give to the roof fund</span><svg class="i"><use href="#i-arrow"/></svg></span></a>
+  </div>
+</section>
+
+</main>
+<footer class="footer">
+  <div class="flags" data-flags aria-hidden="true"></div>
+  <div class="wrap footer__dedication" data-reveal>
+    <p lang="bo">ཇི་སྲིད་ནམ་མཁའ་གནས་པ་དང་། །འགྲོ་བ་ཇི་སྲིད་གནས་གྱུར་པ། །<br>དེ་སྲིད་བདག་ནི་གནས་གྱུར་ནས། །འགྲོ་བའི་སྡུག་བསྔལ་སེལ་བར་ཤོག །</p>
+    <small data-i18n="foot.verse">“As long as space endures, as long as sentient beings remain, may I too remain to dispel the misery of the world.” Shantideva, the prayer His Holiness the Dalai Lama holds most dear.</small>
+  </div>
+  <div class="wrap footer__top">
+    <div>
+      <a class="brand" href="/" data-tmbcc><span class="brand__mark"><img src="/assets/img/logo-mark.webp?v=f832e76d" srcset="/assets/img/logo-mark.webp?v=f832e76d 1x, /assets/img/logo-mark-2x.webp?v=15eb1248 2x" width="115" height="120" alt=""></span>
+<span class="brand__text"><span class="brand__top" data-i18n="brand.top">Tibetan Mongolian Buddhist</span><span class="brand__name">TMBCC</span><span class="brand__bot" data-i18n="brand.bot">Cultural Center</span></span>
+</a>
+      <p data-i18n="foot.about">Founded by Taktser Rinpoche in 1979 on 108 acres of Indiana woodland, and home to Kumbum Chamtse Ling Monastery. A place of the Gelug tradition, open to people of every faith.</p>
+      <p class="footer__names"><span lang="bo">བོད་དང་སོག་པོའི་ཆོས་རིག་བསྟི་གནས་ཁང་།</span><span lang="mn">Төвд Монголын Шашин Соёлын Төв</span><span lang="zh">藏蒙佛教文化中心</span></p>
+      <div class="social">
+        <a href="https://www.facebook.com/TMBCC/" rel="noopener" target="_blank" aria-label="Facebook"><svg class="i"><use href="#i-fb"/></svg></a>
+        <a href="https://www.instagram.com/tmbcc.kcl/" rel="noopener" target="_blank" aria-label="Instagram"><svg class="i"><use href="#i-ig"/></svg></a>
+        <a href="https://www.youtube.com/channel/UC_t9siMfyL4D_BkBTqE-jHQ" rel="noopener" target="_blank" aria-label="YouTube"><svg class="i"><use href="#i-yt"/></svg></a>
+      </div>
+    </div>
+    <div>
+      <h2 data-i18n="foot.explore">Explore</h2>
+      <ul>
+        <li><a href="/about" data-tmbcc data-i18n="nav.story">Our story</a></li>
+        <li><a href="/grounds" data-tmbcc data-i18n="nav.grounds">The sacred grounds</a></li>
+        <li><a href="/teachers" data-tmbcc data-i18n="nav.teachers">Lineage &amp; teachers</a></li>
+        <li><a href="/minyak-rinpoche" data-i18n="nav.minyak">Minyak Rinpoche</a></li>
+        <li><a href="/dharma" data-tmbcc data-i18n="nav.dharma">The path</a></li>
+        <li><a href="/buddhism" data-tmbcc data-i18n="nav.buddhism">Tibetan Buddhism</a></li>
+        <li><a href="/buddha" data-tmbcc data-i18n="nav.buddha">Life of the Buddha</a></li>
+        <li><a href="/events" aria-current="page" data-tmbcc data-i18n="nav.events">Events &amp; festivals</a></li>
+        <li><a href="/news" data-tmbcc data-i18n="nav.news">News</a></li>
+        <li><a href="/gallery" data-tmbcc data-i18n="nav.gallery">Gallery</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 data-i18n="foot.visit">Visit</h2>
+      <ul>
+        <li><a href="/visit" data-tmbcc data-i18n="nav.plan">Plan your visit</a></li>
+        <li><a href="/stay" data-tmbcc data-i18n="nav.stay">Stay &amp; retreat</a></li>
+        <li><a href="/events#services" data-tmbcc data-i18n="nav.services">Prayers &amp; services</a></li>
+        <li><a href="/support" data-tmbcc data-i18n="nav.give2">Support the temple</a></li>
+        <li><a href="/support#volunteer" data-tmbcc data-i18n="foot.volunteer">Volunteer</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 data-i18n="foot.find">Find us</h2>
+      <ul>
+        <li><a href="https://maps.app.goo.gl/wMryrW6631J5rdaE7" rel="noopener" target="_blank"><span class="obf" data-obf="address" data-a="MTA0NzQgTkkgLG5vdGduaW1vb2xCCmRSIHlkZG9uUyBTIDU1NjM=">3655 S Snoddy Rd · Bloomington, IN 47401</span></a></li>
+        <li><span class="obf" data-obf="phone" data-t="NzA4NjYzMzIxODEr" data-f="NzA4Ni02MzMtMjE4IDEr" role="note" aria-label="Telephone: +1 · 812 · 336 · 6807">+1 · 812 · 336 · 6807</span></li>
+        <li><span class="obf" data-obf="email" data-u="bGNr" data-d="Z3JvLmNjYm10" role="note" aria-label="E-mail address: kcl [at] tmbcc [dot] org">kcl [at] tmbcc [dot] org</span></li>
+      </ul>
+      <p style="margin-top:1rem;font-size:.85rem" data-i18n="foot.grounds">The grounds are open to visitors every day during daylight hours.</p>
+      <a class="link-arrow" style="color:var(--gold-hi)" href="https://www.google.com/maps/dir/?api=1&amp;destination=Tibetan+Mongolian+Buddhist+Cultural+Center%2C+3655+S+Snoddy+Rd%2C+Bloomington%2C+IN+47401" target="_blank" rel="noopener"><span data-i18n="ui.directions">Get directions</span><svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+  <div class="wrap footer__news">
+    <div><h2 data-i18n="nl.t">A letter from the monastery</h2><p data-i18n="nl.p">News of teachings, retreats and festivals, a few times a year.</p></div>
+    <form class="newsletter" method="post" action="/subscribe" data-form="subscribe" data-subject="Please add me to the TMBCC mailing list">
+      <label class="sr-only" for="nl-email" data-i18n="form.email">Email</label>
+      <input id="nl-email" name="email" type="email" autocomplete="email" required placeholder="Your email" data-i18n-attr="placeholder:nl.ph">
+      <input type="hidden" name="kind" value="subscribe"><input type="hidden" name="t" value=""><input type="hidden" name="ix" value=""><input type="hidden" name="pow" value=""><input type="hidden" name="lang" value="en"><input type="hidden" name="typo_ok" value=""><div class="hp" aria-hidden="true"><label for="nl-website">Website</label><input id="nl-website" name="website" type="text" tabindex="-1" autocomplete="off" value=""><label><input name="agree" type="checkbox" value="1" tabindex="-1" autocomplete="off"> I agree</label></div>
+      <button class="btn btn--gold" type="submit"><span data-i18n="nl.btn">Subscribe</span></button>
+      <p class="form__status" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+  <div class="wrap footer__bot">
+    <span>© <span data-year>2026</span> <span data-i18n="foot.org">Tibetan Mongolian Buddhist Cultural Center &amp; Kumbum Chamtse Ling</span> · <span data-i18n="foot.tax">a 501(c)⁠(3) nonprofit, tax ID 31-⁠097-⁠0259</span></span>
+    <span><span data-i18n="foot.photos">Photographs by Allan Yates unless credited.</span> <a href="https://www.allan-yates.com/" target="_blank" rel="noopener">allan-yates.com</a></span>
+  </div>
+</footer>
+<button class="totop" type="button" aria-label="Back to top" data-i18n-attr="aria-label:ui.top"><svg class="i"><use href="#i-arrow"/></svg></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.6 4.2-2.1 1.4a11 11 0 0 0 6.4 6.4l1.4-2.1L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/></g></symbol>
+  <symbol id="i-hands" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9.5c0-2.5-1.5-5-1.5-5S6 9 6 13.5V18l-2 3M12 21V9.5c0-2.5 1.5-5 1.5-5S18 9 18 13.5V18l2 3"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9S9.5 4 7.5 5.5 9 9 12 9zm0 0s2.5-5 4.5-3.5S15 9 12 9z"/></g></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></g></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4zM4 16v2.5M20 16v2.5M4 12h16"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/></g></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h8M5 12l3-3M5 12l3 3M19 12l-3-3M19 12l-3 3"/></g></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4A21 21 0 0 0 14.3 4c-2.4 0-4 1.4-4 4.1v2.4H7.7v3h2.6V21z" fill="currentColor"/></symbol>
+  <symbol id="i-yt" viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z" fill="currentColor"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="7" width="12.5" height="10" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3z"/></g></symbol>
+  <!-- endless knot (palbeu): one unbroken line, interlaced; one of the eight auspicious symbols -->
+  <symbol id="i-knot" viewBox="0 0 48 48"><g transform="rotate(45 24 24)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14h20v20H14z"/><path d="M20.7 14v20M27.3 14v20M14 20.7h20M14 27.3h20"/><path d="M14 20.7a5.2 5.2 0 1 1 6.7-6.7M27.3 14a5.2 5.2 0 1 1 6.7 6.7M34 27.3a5.2 5.2 0 1 1-6.7 6.7M20.7 34a5.2 5.2 0 1 1-6.7-6.7"/></g></symbol>
+  <!-- dharma wheel with eight spokes -->
+  <symbol id="i-wheel" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="4.5"/><path d="M24 8v11.5M24 28.5V40M8 24h11.5M28.5 24H40M12.7 12.7l8.1 8.1M27.2 27.2l8.1 8.1M35.3 12.7l-8.1 8.1M20.8 27.2l-8.1 8.1"/><path d="M24 3.5v2.5M24 42v2.5M3.5 24H6M42 24h2.5"/></g></symbol>
+  <symbol id="i-lotus" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M24 36c-5-4-6.5-10-0-22 6.5 12 5 18 0 22z"/><path d="M23 36c-6 0-11-4-13-11 6 0 11 3 13 8M25 36c6 0 11-4 13-11-6 0-11 3-13 8"/><path d="M21 36.5c-6 1.5-12 0-16-4M27 36.5c6 1.5 12 0 16-4M12 40h24"/></g></symbol>
+  <symbol id="i-stupa" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M24 3v3M22 6h4l-1 3h-2zM21 9h6l-1 12h-4z"/><path d="M21.5 12.5h5M21.2 15.5h5.6M21 18.5h6"/><path d="M16 29c0-5 3.5-8 8-8s8 3 8 8z"/><path d="M13 29h22v3H13zM11 32h26v5H11zM8 37h32v4H8z"/><path d="M22 41v-3.5a2 2 0 0 1 4 0V41"/></g></symbol>
+  <!-- the eight auspicious symbols (simple line drawings) -->
+  <symbol id="i-parasol" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20c2-7 8-11 16-11s14 4 16 11z"/><path d="M8 20l3 5M16 20l1.5 5M24 20v5M32 20l-1.5 5M40 20l-3 5"/><path d="M24 4v5M24 25v19M20 44h8"/><circle cx="24" cy="4" r="1.4"/></g></symbol>
+  <symbol id="i-fishes" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6c-6 6-6 22 0 32l-4 5h8l-4-5M17 6c6 6 6 22 0 32"/><path d="M31 6c-6 6-6 22 0 32l-4 5h8l-4-5M31 6c6 6 6 22 0 32"/><circle cx="17" cy="13" r="1"/><circle cx="31" cy="13" r="1"/></g></symbol>
+  <symbol id="i-vase" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3l2.5 4h-5zM19 7h10l-1.5 4h-7zM20.5 11c-1 2-1 3 0 4h7c1-1 1-2 0-4"/><path d="M20 15c-6 3-10 9-9 16 1 7 6 11 13 11s12-4 13-11c1-7-3-13-9-16"/><path d="M15 26c3 2 6 2 9 0s6-2 9 0M17 42l-1 3h16l-1-3"/></g></symbol>
+  <symbol id="i-conch" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4c-9 5-14 14-14 23 0 9 6 16 14 17 8-1 14-8 14-17 0-9-5-18-14-23z"/><path d="M24 44c-5-4-7-10-6-16s4-10 6-12c2 2 5 6 6 12s-1 12-6 16"/><path d="M19 22c3 1 7 1 10 0M18 30c4 1 8 1 12 0"/></g></symbol>
+  <symbol id="i-banner" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 2v4M20 6h8M17 10c0-2 3-4 7-4s7 2 7 4z"/><path d="M15 10h18v22H15z"/><path d="M15 17h18M15 24h18M15 32l-2 4h22l-2-4"/><path d="M24 36v10"/></g></symbol>
+</svg>
+
+
+</body>
+</html>
