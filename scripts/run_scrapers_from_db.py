@@ -245,6 +245,15 @@ def record_ran_if_success(row: dict, returncode: int) -> None:
     record_ran(ROOT / row["url"])
 
 
+def _log_output(city: str, *streams) -> None:
+    """Log captured scraper output; TimeoutExpired leaves it as bytes."""
+    for stream in streams:
+        if isinstance(stream, bytes):
+            stream = stream.decode("utf-8", "replace")
+        for line in (stream or "").splitlines():
+            print(f"[{city}][scraper] {line}")
+
+
 def run_rows(
     city: str,
     rows: list[dict],
@@ -273,13 +282,7 @@ def run_rows(
                 timeout=timeout_seconds,
             )
         except subprocess.TimeoutExpired as exc:
-            for stream in (exc.stdout, exc.stderr):
-                # CPython leaves TimeoutExpired output as bytes even with
-                # text=True, so decode it before logging.
-                if isinstance(stream, bytes):
-                    stream = stream.decode("utf-8", "replace")
-                for line in (stream or "").splitlines():
-                    print(f"[{city}][scraper] {line}")
+            _log_output(city, exc.stdout, exc.stderr)
             print(f"[{city}][scraper] EXIT 124 {label}")
             print(f"[{city}][scraper] timed out after {timeout_seconds}s {label}")
             failures += 1
@@ -287,9 +290,7 @@ def run_rows(
             # never the ran-source manifest, so the loader keeps its rows.
             record_source_id(row)
             continue
-        for stream in (result.stdout, result.stderr):
-            for line in stream.splitlines():
-                print(f"[{city}][scraper] {line}")
+        _log_output(city, result.stdout, result.stderr)
         print(f"[{city}][scraper] EXIT {result.returncode} {label}")
         if result.returncode != 0:
             failures += 1
