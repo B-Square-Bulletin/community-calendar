@@ -108,6 +108,11 @@ class TestScraperTimeoutSetting:
         monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "42.5")
         assert rs.scraper_timeout_seconds() == 42.5
 
+    def test_unusable_numbers_use_the_default(self, monkeypatch):
+        for value in ("nan", "inf", "-1", "0"):
+            monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", value)
+            assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS, value
+
 
 class TestRunRowsTimeout:
     """A Source that outlives the per-run limit is a failure, not a quiet Source.

@@ -42,12 +42,14 @@ DEFAULT_SCRAPER_TIMEOUT_SECONDS = 180
 
 
 def scraper_timeout_seconds() -> float:
-    """The per-run limit; an empty or invalid override falls back to the default."""
+    """The per-run limit; an empty, invalid, or non-positive override uses the default."""
     raw = os.environ.get("SCRAPER_TIMEOUT_SECONDS")
     try:
-        return float(raw) if raw else DEFAULT_SCRAPER_TIMEOUT_SECONDS
+        seconds = float(raw) if raw else DEFAULT_SCRAPER_TIMEOUT_SECONDS
     except ValueError:
         return DEFAULT_SCRAPER_TIMEOUT_SECONDS
+    # Reject nan, inf, zero, and negatives, which subprocess cannot honor.
+    return seconds if 0 < seconds < float("inf") else DEFAULT_SCRAPER_TIMEOUT_SECONDS
 
 
 def load_dotenv(path: Path) -> list[str]:
