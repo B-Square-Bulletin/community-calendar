@@ -31,6 +31,9 @@ concurrency:
 jobs:
   generate-calendar:
     runs-on: ubuntu-latest
+    # Backstop above the sum of per-scraper limits (SCRAPER_TIMEOUT_SECONDS in
+    # run_scrapers_from_db.py), so a runner bug cannot hold a runner all day.
+    timeout-minutes: 300
     env:
       SCRAPE_MONTHS: ${{ github.event.inputs.months || '3' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
