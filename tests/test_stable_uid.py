@@ -3,7 +3,7 @@
 
 import json
 import sys
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -88,6 +88,12 @@ class TestStableUid:
 
         assert first == second
         assert first != stable_uid("Festival", date(2026, 7, 16), "Park", "", DOMAIN)
+
+    def test_cleaned_and_raw_titles_share_a_key(self):
+        raw = stable_uid("Rock &amp; Roll <b>Night</b>", _event()["dtstart"], "", "", DOMAIN)
+        cleaned = stable_uid("Rock & Roll Night", _event()["dtstart"], "", "", DOMAIN)
+
+        assert raw == cleaned
 
 
 class TestBaseFallbackUid:
@@ -254,6 +260,46 @@ class TestBackfill:
         plan = rekey.plan_rekey([row], assume_fallback=True)
 
         assert plan.changes[0].old_uid == row["source_uid"]
+
+    @pytest.mark.parametrize("variant", ["naive", "utc", "date"])
+    def test_old_formula_start_variants_are_recognised(self, variant):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        local = datetime.fromisoformat(row["start_time"]).astimezone(TZ)
+        value = {
+            "naive": local.replace(tzinfo=None),
+            "utc": local.astimezone(UTC),
+            "date": local.date(),
+        }[variant]
+        row["source_uid"] = generate_uid("Guided Hike", value, DOMAIN)
+
+        plan = rekey.plan_rekey([row])
+
+        assert plan.changes[0].old_uid == row["source_uid"]
+
+    def test_an_html_escaped_title_is_recognised(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00", title="Rock & Roll")
+        local = datetime.fromisoformat(row["start_time"]).astimezone(TZ)
+        row["source_uid"] = generate_uid("Rock &amp; Roll", local, DOMAIN)
+
+        plan = rekey.plan_rekey([row])
+
+        assert plan.changes[0].old_uid == row["source_uid"]
+
+    def test_child_keys_after_a_partial_apply_include_the_old_uid(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        first_plan = rekey.plan_rekey([row])
+        applied = dict(row, source_uid=first_plan.changes[0].new_uid)
+
+        change = rekey.plan_rekey([applied]).changes[0]
+
+        assert row["source_uid"] in change.child_keys
+
+    def test_child_keys_for_a_normal_row_are_the_current_uid(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+
+        change = rekey.plan_rekey([row]).changes[0]
+
+        assert change.child_keys == (row["source_uid"],)
 
     def test_a_non_fallback_source_is_refused_before_writing(self, monkeypatch, capsys):
         calls = []

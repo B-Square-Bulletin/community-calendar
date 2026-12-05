@@ -12,7 +12,6 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from html import unescape as html_unescape
 from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
@@ -20,25 +19,8 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, "scrapers")
 
 from lib.ics_text import unescape_ics
+from lib.text import clean_text
 from lib.timeutil import assume_utc, parse_naive_ics
-
-
-def strip_html_tags(text):
-    """Remove HTML tags from text, preserving the text content."""
-    if not text or "<" not in text:
-        return text
-    return re.sub(r"<[^>]+>", "", text)
-
-
-def clean_text(raw):
-    """Canonical text cleaning: HTML-unescape, then strip tags.
-
-    This is the one cleaning path shared by the stored event fields and the
-    confidence route, so routing sees exactly what the reader sees. The #145
-    root cause was routing on the raw ICS ``SUMMARY`` while the stored title
-    was cleaned, so an entity-encoded copy never matched its decoded twin.
-    """
-    return strip_html_tags(html_unescape(raw or ""))
 
 
 def clean_title(raw):

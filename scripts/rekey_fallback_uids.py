@@ -22,7 +22,11 @@ cascades the Picks on those rows.
 
 A row whose uid does not match the old formula stops the run. Use
 --assume-fallback only after checking that the row is a fallback row whose title
-was cleaned at the ICS boundary or whose source timezone differs from the city's.
+was cleaned at the ICS boundary. The local date and the old-formula check use
+the city timezone; a Source whose scraper timezone differs needs a manual check.
+
+A Source that sets default_url in code rather than in its scraper command needs
+--default-url SOURCE=URL, or the shared URL looks like event identity.
 """
 
 from __future__ import annotations
@@ -37,6 +41,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from html import escape as html_escape
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -47,6 +52,7 @@ sys.path.insert(0, str(ROOT / "scrapers"))
 from lib.utils import generate_uid, stable_uid  # noqa: E402
 
 PAGE_SIZE = 1000
+CHILD_TABLES = ("event_enrichments", "category_overrides")
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,20 @@ class Change:
     old_uid: str
     new_uid: str
     legacy_uids: tuple[str, ...]
+
+    @property
+    def child_keys(self) -> tuple[str, ...]:
+        """The keys the child rows may still carry.
+
+        A normal row has one. A partially applied row has already moved the
+        event, so try every old-formula candidate. An --assume-fallback row
+        keeps its current key plus the candidates.
+        """
+        if self.old_uid in self.legacy_uids:
+            return (self.old_uid,)
+        if self.old_uid == self.new_uid:
+            return self.legacy_uids
+        return tuple(dict.fromkeys((self.old_uid, *self.legacy_uids)))
 
 
 @dataclass(frozen=True)
@@ -104,16 +124,23 @@ def _legacy_uids(title: str, start: datetime, domain: str) -> tuple[str, ...]:
     """Every key the old fallback formula can have produced for this row.
 
     A scraper may have passed an aware source-local time, a naive wall clock,
-    UTC, or a date for an all-day event. The candidate that matches the row is
-    the one whose children still need to move.
+    UTC, or a date for an all-day event. Its title may also have been stored
+    HTML-escaped before the ICS boundary cleaned it.
     """
-    candidates = (
+    titles = tuple(dict.fromkeys((title, html_escape(title, quote=False))))
+    starts = (
         start,
         start.replace(tzinfo=None),
         start.astimezone(UTC),
         start.date(),
     )
-    return tuple(dict.fromkeys(generate_uid(title, value, domain) for value in candidates))
+    return tuple(
+        dict.fromkeys(
+            generate_uid(candidate_title, start_value, domain)
+            for candidate_title in titles
+            for start_value in starts
+        )
+    )
 
 
 def _change(
@@ -179,31 +206,22 @@ def apply_plan(plan: Plan, patch) -> None:
     """Move the event key first so the child triggers copy the new value.
 
     Already-moved rows stay in the plan so a re-run after a partial apply can
-    repair the child keys that were left behind.
+    repair the child keys that were left behind. A re-run checks up to four
+    candidates per already-moved row; the extra no-op PATCHes are the cost of
+    that repair.
     """
     if plan.collisions:
         raise RuntimeError("refusing to re-key while two old events share a new key")
     for change in plan.changes:
         if change.old_uid != change.new_uid:
             patch("events", {"id": f"eq.{change.event_id}"}, {"source_uid": change.new_uid})
-        if change.old_uid in change.legacy_uids:
-            legacy_keys = (change.old_uid,)
-        elif change.old_uid == change.new_uid:
-            legacy_keys = change.legacy_uids
-        else:
-            # --assume-fallback row: the current key is the one children use.
-            legacy_keys = tuple(dict.fromkeys((change.old_uid, *change.legacy_uids)))
-        for legacy_uid in legacy_keys:
-            patch(
-                "event_enrichments",
-                {"source_uid": f"eq.{legacy_uid}"},
-                {"source_uid": change.new_uid},
-            )
-            patch(
-                "category_overrides",
-                {"source_uid": f"eq.{legacy_uid}"},
-                {"source_uid": change.new_uid},
-            )
+        for legacy_uid in change.child_keys:
+            for resource in CHILD_TABLES:
+                patch(
+                    resource,
+                    {"source_uid": f"eq.{legacy_uid}"},
+                    {"source_uid": change.new_uid},
+                )
 
 
 def _request(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:

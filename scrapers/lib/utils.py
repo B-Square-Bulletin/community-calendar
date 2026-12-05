@@ -9,6 +9,7 @@ from datetime import date, datetime
 
 import requests
 
+from .text import clean_text
 from .timeutil import wall_clock
 
 logger = logging.getLogger(__name__)
@@ -79,8 +80,8 @@ def generate_uid(title: str, dtstart: datetime | date, domain: str) -> str:
 
 
 def _identity_text(value: str | None) -> str:
-    """Collapse whitespace and case so cosmetic edits keep the identity."""
-    return " ".join((value or "").split()).casefold()
+    """Clean, collapse whitespace, and fold case so cosmetic edits keep the identity."""
+    return " ".join(clean_text(value).split()).casefold()
 
 
 def stable_uid(
