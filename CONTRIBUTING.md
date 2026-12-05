@@ -82,6 +82,12 @@ python scripts/generate_cities_json.py
 
 `tests/test_cities_json.py` fails if either tracked copy is stale.
 
+Regenerating the tracked map does not update the running edge function:
+redeploy `my-picks` (`supabase functions deploy my-picks`) after the change,
+or a newly added city's recurring Picks keep returning 500 until the next
+deploy. Redeploying resets the gateway JWT check, which the function does not
+rely on.
+
 Adding a city also means adding it to the `ENABLED_CITIES` repository variable
 when that variable is set: the nightly build fails, naming the mismatch, if
 `ENABLED_CITIES` and the `cities/` directories disagree.
