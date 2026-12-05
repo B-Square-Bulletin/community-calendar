@@ -36,3 +36,16 @@ def test_exported_metadata_line_keeps_name_and_fallback(tmp_path):
             "scraper_cmd": None,
         },
     ]
+
+
+def test_a_name_with_a_pipe_keeps_its_tail(tmp_path):
+    """The last separator is the fallback: names may contain " | ", URLs may not."""
+    feeds_file = tmp_path / "feeds.txt"
+    feeds_file.write_text(
+        "# Open Mic | Tuesdays | https://example.invalid/calendar\n"
+        "https://example.invalid/events.ics\n"
+    )
+
+    feed = seed.parse_feeds_txt(feeds_file)[0]
+    assert feed["name"] == "Open Mic | Tuesdays"
+    assert feed["fallback_url"] == "https://example.invalid/calendar"

@@ -45,8 +45,12 @@ def parse_feeds_txt(path: Path):
             if comment.startswith("cmd:"):
                 scraper_cmd = comment[4:].strip()
             elif comment and not comment.startswith("---"):
-                # "Name | fallback URL" is the exported metadata form.
-                name, _, fallback = comment.partition(" | ")
+                # "Name | fallback URL" is the exported metadata form. Split on
+                # the last separator: URLs cannot contain " | ", but names can.
+                if " | " in comment:
+                    name, _, fallback = comment.rpartition(" | ")
+                else:
+                    name, fallback = comment, ""
                 fallback_url = fallback.strip() or None
             continue
 

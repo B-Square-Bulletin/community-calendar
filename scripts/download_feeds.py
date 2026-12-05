@@ -46,7 +46,9 @@ def parse_feeds_txt(feeds_file: Path):
             if stripped.startswith("#"):
                 body = stripped[1:].strip()
                 if "|" in body:
-                    parts = body.split("|", 1)
+                    # The last separator splits name from fallback: URLs cannot
+                    # contain a bare pipe, but a feed name can.
+                    parts = body.rsplit("|", 1)
                     pending_name = parts[0].strip()
                     pending_fallback = parts[1].strip() or None
                 else:

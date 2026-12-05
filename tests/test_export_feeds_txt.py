@@ -194,6 +194,32 @@ def test_download_parser_reads_exported_fallback_line(tmp_path, monkeypatch):
     ]
 
 
+def test_a_name_with_a_pipe_survives_the_round_trip(tmp_path, monkeypatch):
+    """The last separator is the fallback: names may contain " | ", URLs may not."""
+    _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "Open Mic | Tuesdays",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": "https://example.invalid/calendar",
+            }
+        ],
+    )
+    feeds_file = tmp_path / "cities" / "bloomington" / "feeds.txt"
+
+    assert list(df.parse_feeds_txt(feeds_file)) == [
+        (
+            "https://example.invalid/events.ics",
+            "Open Mic | Tuesdays",
+            "https://example.invalid/calendar",
+        )
+    ]
+
+
 def test_failed_query_is_reported_as_failure(tmp_path, monkeypatch):
     """The build gates its archive copy on this, so it must not fail quietly."""
 
