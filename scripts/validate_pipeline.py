@@ -204,27 +204,25 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
                 )
             )
 
-    # Check events.json exists and has content
+    # Check events.json exists and has content. A legitimately empty city
+    # writes `[]` (two bytes), below the old size floor, so parse it instead of
+    # measuring it. Emptiness is only expected when the calendar is empty too:
+    # an empty JSON over a populated calendar is a broken conversion, and
+    # sweeping its rows would be destructive.
     events_json = city_dir / "events.json"
     if not events_json.exists():
         errors.append(ValidationError("error", city, "events.json not found"))
-    elif events_json.stat().st_size < 100:
-        # `[]` is two bytes: a legitimately empty city is below the size floor.
-        try:
-            small_events = json.loads(events_json.read_text())
-        except json.JSONDecodeError:
-            small_events = None
-        if isinstance(small_events, list) and not small_events:
-            errors.append(ValidationError(empty_level, city, "events.json has no events"))
-        else:
-            errors.append(ValidationError("error", city, "events.json is empty or too small"))
     else:
         try:
             events = json.loads(events_json.read_text())
+        except json.JSONDecodeError as e:
+            errors.append(ValidationError("error", city, f"events.json is invalid JSON: {e}"))
+        else:
             json_event_count = len(events)
 
             if json_event_count == 0:
-                errors.append(ValidationError(empty_level, city, "events.json has no events"))
+                level = empty_level if ics_event_count == 0 else "error"
+                errors.append(ValidationError(level, city, "events.json has no events"))
             elif json_event_count < MIN_EVENTS.get(city, 100):
                 errors.append(
                     ValidationError(
@@ -261,9 +259,6 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
                         "warning", city, f"Low source diversity: only {len(sources)} sources"
                     )
                 )
-
-        except json.JSONDecodeError as e:
-            errors.append(ValidationError("error", city, f"events.json is invalid JSON: {e}"))
 
     # Check for empty and non-ICS files (individual sources). A file that has
     # bytes but no BEGIN:VCALENDAR is not a quiet calendar — it is typically a
