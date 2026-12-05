@@ -2,7 +2,7 @@
 """Generate per-city RSS feeds for GitHub Pages.
 
 Two feeds per city, written to rss/:
-  rss/<city>-full.xml   — every upcoming event (next 90 days), sorted by start
+  rss/<city>-full.xml   — upcoming and ongoing events (next 90 days), sorted by start
   rss/<city>-latest.xml — newly discovered events (first seen this build)
 
 Grouping is a consumer concern only: items collapse one-per-stored-Group using
@@ -227,7 +227,11 @@ def generate(city, events, outdir, state_dir, now):
     upcoming = []
     for ev in events:
         start = parse_dt(ev.get("start_time"))
-        if start and now - timedelta(hours=12) <= start <= horizon:
+        end = parse_dt(ev.get("end_time"))
+        # An event with an end stays while it is still running, even if it
+        # started days ago; one without an end keeps the 12-hour grace.
+        still_running = end > now if end else start and start >= now - timedelta(hours=12)
+        if start and start <= horizon and still_running:
             upcoming.append((start, ev))
     upcoming.sort(key=lambda pair: pair[0])
 
