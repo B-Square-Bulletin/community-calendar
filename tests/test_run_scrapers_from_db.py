@@ -3,6 +3,7 @@
 
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -160,6 +161,29 @@ class TestRunRowsTimeout:
         out = capsys.readouterr().out
         assert "Fetching page 3" in out
         assert "b'Fetching" not in out
+
+    def test_a_timeout_kills_the_scraper_s_children(self, tmp_path, monkeypatch):
+        """A child fetch must not outlive the run that spawned it."""
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        monkeypatch.setattr(rs, "record_source_id", lambda row: None)
+        marker = tmp_path / "child-survived"
+        script = tmp_path / "spawn_child.py"
+        script.write_text(
+            "import subprocess, sys, time\n"
+            "subprocess.Popen(['bash', '-c', f'sleep 0.6; echo alive > {sys.argv[1]}'])\n"
+            "time.sleep(5)\n"
+        )
+        slow = _row(
+            id=1,
+            name="Spawner",
+            scraper_cmd=f"{sys.executable} {script} {marker}",
+        )
+
+        failures = rs.run_rows("bloomington", [slow], "3", timeout_seconds=0.2)
+        time.sleep(1.0)
+
+        assert failures == 1
+        assert not marker.exists(), "a child of the timed-out scraper survived"
 
 
 class TestRecordRanIfSuccess:

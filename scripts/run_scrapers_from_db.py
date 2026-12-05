@@ -20,9 +20,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shlex
+import signal
 import subprocess
 import sys
 import urllib.error
@@ -279,21 +281,27 @@ def run_rows(
         label = row["name"]
         local_cmd = localize_cmd(row["scraper_cmd"])
         print(f"[{city}][scraper] RUN {label}")
+        # bash execs a single simple command, so the shell becomes the scraper.
+        # start_new_session puts it and any children in one process group, so a
+        # timeout can kill the whole tree rather than leaving child fetches.
+        proc = subprocess.Popen(
+            local_cmd,
+            cwd=ROOT,
+            env=env,
+            shell=True,
+            executable="/bin/bash",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
         try:
-            # bash execs a single simple command, so the timeout kills the
-            # scraper itself, not just a shell wrapper.
-            result = subprocess.run(
-                local_cmd,
-                cwd=ROOT,
-                env=env,
-                shell=True,
-                executable="/bin/bash",
-                capture_output=True,
-                text=True,
-                timeout=timeout_seconds,
-            )
-        except subprocess.TimeoutExpired as exc:
-            _log_output(city, exc.stdout, exc.stderr)
+            stdout, stderr = proc.communicate(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            stdout, stderr = proc.communicate()
+            _log_output(city, stdout, stderr)
             print(f"[{city}][scraper] EXIT 124 {label}")
             print(f"[{city}][scraper] timed out after {timeout_seconds}s {label}")
             failures += 1
@@ -301,14 +309,14 @@ def run_rows(
             # never the ran-source manifest, so the loader keeps its rows.
             record_source_id(row)
             continue
-        _log_output(city, result.stdout, result.stderr)
-        print(f"[{city}][scraper] EXIT {result.returncode} {label}")
-        if result.returncode != 0:
+        _log_output(city, stdout, stderr)
+        print(f"[{city}][scraper] EXIT {proc.returncode} {label}")
+        if proc.returncode != 0:
             failures += 1
         # Record on failure too: the stem follows from the row's url, and a
         # scraper broken since deploy must still map for a later retirement.
         record_source_id(row)
-        record_ran_if_success(row, result.returncode)
+        record_ran_if_success(row, proc.returncode)
     return failures
 
 
