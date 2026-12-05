@@ -38,7 +38,7 @@ function useSupabaseEnv(): () => void {
 
 // One Pick of a weekly series at 19:00 UTC. The event row arrives as the
 // picks query's embedded `events` object, exactly as PostgREST returns it.
-function pickedEvent(city: string): any {
+function pickedEvent(city: string | null): any {
   return {
     event_id: 1,
     events: {
@@ -172,6 +172,25 @@ Deno.test("a failed enrichment query returns 500 instead of a feed without overr
 Deno.test("a recurring Pick in an unknown city returns 500 instead of UTC", async () => {
   const restoreEnv = useSupabaseEnv();
   const stub = stubSupabase(pickedEvent("atlantis"));
+
+  try {
+    const resp = await handler(feedRequest());
+    const body = await resp.text();
+
+    assert(resp.status === 500, `expected 500, got ${resp.status}: ${body}`);
+    assert(
+      !body.includes("DTSTART:20301031T190000Z"),
+      `the series rendered in UTC instead of failing: ${body}`,
+    );
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
+Deno.test("a recurring Pick with no city returns 500 instead of UTC", async () => {
+  const restoreEnv = useSupabaseEnv();
+  const stub = stubSupabase(pickedEvent(null));
 
   try {
     const resp = await handler(feedRequest());
