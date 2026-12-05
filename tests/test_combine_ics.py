@@ -15,6 +15,7 @@ the route removes one.
 
 import json
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -196,3 +197,31 @@ def test_a_pipe_in_a_source_name_is_kept(tmp_path):
         "open_mic": "Open Mic | Tuesdays",
         "plain": "Plain",
     }
+
+
+def _write_ics_with_end(tmp_path, name, summary, uid, dtstart, dtend):
+    event = make_vevent(summary, dtstart, f"DTEND:{dtend}", uid)
+    (tmp_path / f"{name}.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+
+def test_an_ongoing_multi_day_event_survives_to_events_json(tmp_path):
+    """A festival that started yesterday is still running, not a past event."""
+    now = datetime.now(UTC)
+    ongoing_start = (now - timedelta(days=1)).strftime("%Y%m%dT%H%M%SZ")
+    ongoing_end = (now + timedelta(days=1)).strftime("%Y%m%dT%H%M%SZ")
+    ended_start = (now - timedelta(days=3)).strftime("%Y%m%dT%H%M%SZ")
+    ended_end = (now - timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    _write_ics_with_end(
+        tmp_path, "alpha", "Long Festival", "uid-ongoing", f"DTSTART:{ongoing_start}", ongoing_end
+    )
+    _write_ics_with_end(
+        tmp_path, "beta", "Finished Fair", "uid-ended", f"DTSTART:{ended_start}", ended_end
+    )
+
+    combined = _combine(tmp_path)
+    assert "Long Festival" in combined
+    assert "Finished Fair" not in combined
+
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == ["Long Festival"]

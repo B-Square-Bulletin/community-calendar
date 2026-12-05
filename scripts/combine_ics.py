@@ -486,6 +486,8 @@ def extract_events(
         if dtstart_match:
             dt = parse_naive_ics_datetime(dtstart_match.group(1))
             if dt:
+                dtend_match = re.search(r"DTEND[^:]*:([^\r\n]+)", event_content)
+                dtend = parse_naive_ics_datetime(dtend_match.group(1)) if dtend_match else None
                 # Add fallback URL if no URL exists
                 if fallback_url and "URL:" not in event_content:
                     event_content = f"URL:{fallback_url}\r\n{event_content}"
@@ -505,7 +507,7 @@ def extract_events(
                             f"X-SOURCE-URLS:{json.dumps({source_name: evt_url})}\r\n{event_content}"
                         )
 
-                events.append({"dtstart": dt, "content": event_content})
+                events.append({"dtstart": dt, "dtend": dtend, "content": event_content})
 
     return events
 
@@ -558,8 +560,15 @@ def combine_ics_files(
             fallback_url = get_fallback_url(ics_file.name)
             events = extract_events(content, source_name, source_id, fallback_url)
 
-            # Filter to future events only
-            future_events = [e for e in events if e["dtstart"].replace(tzinfo=UTC) >= now]
+            # Keep an event while it is upcoming or still running: a multi-day
+            # festival that started yesterday must reach events.json so the RSS
+            # full feed can carry it.
+            future_events = [
+                e
+                for e in events
+                if e["dtstart"].replace(tzinfo=UTC) >= now
+                or (e.get("dtend") and e["dtend"].replace(tzinfo=UTC) > now)
+            ]
 
             # Filter out events whose URL contains a /YYYY/MM/ path predating the build window.
             # Scrapers that infer year from month/day can project old posts into the future;
