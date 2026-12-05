@@ -21,18 +21,24 @@ from pathlib import Path
 # the last line of defence for a token that predates it (GHSA-3pg8-w4j4-6wv8).
 CAPABILITY_PATH = "/functions/v1/my-picks"
 # Every field this exporter writes; a token in any of them is published.
-EXPORTED_FIELDS = ("url", "name", "scraper_cmd")
+EXPORTED_FIELDS = ("url", "name", "scraper_cmd", "fallback_url")
 
 
 def has_capability_url(row: dict) -> bool:
     return any(CAPABILITY_PATH in (row.get(field) or "") for field in EXPORTED_FIELDS)
 
 
+def name_line(feed: dict) -> str:
+    """The `# Name | fallback URL` metadata line download_feeds.py parses."""
+    fallback = feed.get("fallback_url")
+    return f"# {feed['name']} | {fallback}" if fallback else f"# {feed['name']}"
+
+
 def export_feeds_txt(city, supabase_url, service_key):
     """Export feeds for a city to feeds.txt."""
     query_url = (
         f"{supabase_url}/rest/v1/feeds"
-        f"?select=name,url,feed_type,scraper_cmd"
+        f"?select=name,url,feed_type,scraper_cmd,fallback_url"
         f"&city=eq.{city}"
         f"&status=in.(active,pending)"
         f"&order=feed_type.asc,name.asc"
@@ -76,14 +82,14 @@ def export_feeds_txt(city, supabase_url, service_key):
         if ics_urls:
             out.write("# --- Live feeds ---\n")
             for f in ics_urls:
-                out.write(f"# {f['name']}\n")
+                out.write(name_line(f) + "\n")
                 out.write(f"{f['url']}\n")
             out.write("\n")
 
         if scrapers:
             out.write("# --- Scrapers ---\n")
             for f in scrapers:
-                out.write(f"# {f['name']}\n")
+                out.write(name_line(f) + "\n")
                 if f.get("scraper_cmd"):
                     cmd = f["scraper_cmd"]
                     if not cmd.startswith("cmd:"):
@@ -95,7 +101,7 @@ def export_feeds_txt(city, supabase_url, service_key):
         if curators:
             out.write("# --- Curator feeds ---\n")
             for f in curators:
-                out.write(f"# {f['name']}\n")
+                out.write(name_line(f) + "\n")
                 out.write(f"{f['url']}\n")
 
     print(f"  {city}: {len(feeds)} feeds → {feeds_file}")

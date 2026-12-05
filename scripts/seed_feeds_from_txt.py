@@ -22,6 +22,7 @@ def parse_feeds_txt(path: Path):
         lines = f.readlines()
 
     name = None
+    fallback_url = None
     scraper_cmd = None
 
     for line in lines:
@@ -44,7 +45,9 @@ def parse_feeds_txt(path: Path):
             if comment.startswith("cmd:"):
                 scraper_cmd = comment[4:].strip()
             elif comment and not comment.startswith("---"):
-                name = comment
+                # "Name | fallback URL" is the exported metadata form.
+                name, _, fallback = comment.partition(" | ")
+                fallback_url = fallback.strip() or None
             continue
 
         # URL or path line
@@ -62,10 +65,12 @@ def parse_feeds_txt(path: Path):
                 "name": name or url,
                 "url": url,
                 "feed_type": feed_type,
+                "fallback_url": fallback_url,
                 "scraper_cmd": scraper_cmd,
             }
         )
         name = None
+        fallback_url = None
         scraper_cmd = None
 
     return feeds
@@ -112,6 +117,8 @@ def main():
         }
         if feed["scraper_cmd"]:
             row["scraper_cmd"] = feed["scraper_cmd"]
+        if feed["fallback_url"]:
+            row["fallback_url"] = feed["fallback_url"]
 
         data = json.dumps(row).encode()
         req = urllib.request.Request(
