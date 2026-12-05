@@ -11,6 +11,7 @@ import json
 import sys
 import urllib.parse
 import urllib.request
+from datetime import UTC, datetime
 
 SUPABASE_URL = "https://dzpdualvwspgqghrysyz.supabase.co"
 SUPABASE_KEY = "sb_publishable_NnzobdoFNU39fjs84UNq8Q_X45oiMG5"
@@ -87,12 +88,12 @@ def event_to_jsonld(event):
     return {k: v for k, v in item.items() if v is not None}
 
 
-def fetch_events(city, category=None, limit=50):
-    """Fetch events from Supabase."""
+def fetch_events(city, category=None, limit=50, today=None):
+    """Fetch events from Supabase, from `today` (a date string) onward."""
     params = {
         "select": "*",
         "city": f"eq.{city}",
-        "start_time": "gte.2026-04-21",
+        "start_time": f"gte.{today or datetime.now(UTC).strftime('%Y-%m-%d')}",
         "order": "start_time.asc",
         "limit": str(limit),
     }
