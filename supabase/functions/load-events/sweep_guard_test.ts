@@ -169,6 +169,41 @@ Deno.test("a non-empty manifest alone decides the sweep scope", async () => {
   }
 });
 
+Deno.test("an empty payload still sweeps the sources that ran", async () => {
+  const restoreEnv = useLoaderEnv();
+  const stub = stubSupabase(() => false);
+
+  try {
+    // A city whose sources all ran but produced nothing: keeping the old rows
+    // would show a season that has ended. The manifest is the authority, and
+    // the empty keep list tells the DB function to delete every scoped row.
+    const resp = await handler(loadRequest([], ["src-ran", "src-quiet"]));
+
+    assert(resp.status === 200, `expected 200, got ${resp.status}`);
+    assert(stub.upserts.length === 0, `expected no upsert, got ${stub.upserts.length}`);
+    assert(stub.rpcs.length === 1, `expected one sweep call, got ${stub.rpcs.length}`);
+    const rpc = stub.rpcs[0].body as Record<string, unknown>;
+    const keep = rpc.p_source_uids;
+    assert(
+      Array.isArray(keep) && keep.length === 0,
+      `expected an empty keep list, got ${JSON.stringify(keep)}`,
+    );
+    const scope = rpc.p_sources;
+    assert(Array.isArray(scope), `expected an array, got ${JSON.stringify(scope)}`);
+    const sorted = [...(scope as string[])].sort();
+    assert(
+      JSON.stringify(sorted) === JSON.stringify(["src-quiet", "src-ran"]),
+      `expected the manifest as scope, got ${JSON.stringify(sorted)}`,
+    );
+    const body = await resp.json();
+    assert(body.success === true, `expected success=true, got ${JSON.stringify(body)}`);
+    assert(body.deleted === 1, `expected the sweep to delete, got ${JSON.stringify(body)}`);
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
 Deno.test("a present but empty manifest sweeps nothing", async () => {
   const restoreEnv = useLoaderEnv();
   const stub = stubSupabase(() => false);
