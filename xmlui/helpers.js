@@ -1,6 +1,6 @@
 // Community Calendar Helper Functions
 // Pure functions for filtering, formatting, and deduplication
-/* global escapeICS */
+/* global escapeICS, foldICS */
 
 // --- Categories (derived from categories.json, loaded in index.html) ---
 var CATEGORY_NAMES = {};
@@ -1855,10 +1855,8 @@ function formatICSDate(isoString) {
     .replace(/\.\d{3}/, '');
 }
 
-// Generate ICS content for a single event and trigger download
-function downloadEventICS(event) {
-  if (!event) return;
-
+// Build folded ICS content for a single event (RFC 5545 75-octet lines)
+function buildEventICS(event) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -1894,7 +1892,14 @@ function downloadEventICS(event) {
   lines.push('END:VEVENT');
   lines.push('END:VCALENDAR');
 
-  const icsContent = lines.join('\r\n');
+  return lines.map(foldICS).join('\r\n');
+}
+
+// Generate ICS content for a single event and trigger download
+function downloadEventICS(event) {
+  if (!event) return;
+
+  const icsContent = buildEventICS(event);
   const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
 
@@ -2751,6 +2756,7 @@ if (typeof window !== 'undefined') {
   window.isEventPickable = isEventPickable;
   window.dedupePicks = dedupePicks;
   window.buildGoogleCalendarUrl = buildGoogleCalendarUrl;
+  window.buildEventICS = buildEventICS;
   window.downloadEventICS = downloadEventICS;
   // Enrichment helpers
   window.buildRRule = buildRRule;
