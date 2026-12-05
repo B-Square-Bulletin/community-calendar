@@ -139,7 +139,7 @@ The city timezone comes from a flat city→IANA map bundled beside the function 
 
 ### Step 9: Capture-event day-of-week computation
 
-The `capture-event` edge function (`supabase/functions/capture-event/index.ts`) pre-computes a day-of-week lookup table in the prompt from the calendar timezone's local date, using UTC only when no calendar timezone is supplied:
+The `capture-event` edge function (`supabase/functions/capture-event/index.ts`) pre-computes a day-of-week lookup table in the prompt from the calendar timezone's local date, using UTC only when no calendar timezone is supplied or the supplied zone is unusable (in that case the prompt asks the model to infer the zone rather than naming the bad one):
 
 ```
 Today is Sunday, 2026-03-22. The next 7 days are: Sunday = 2026-03-22, Monday = 2026-03-23, ...
