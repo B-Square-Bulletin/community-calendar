@@ -1,0 +1,112 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bloomington North Athletics//maxpreps.com//
+X-WR-CALNAME:Bloomington North Athletics
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Bloomington North Boys JV Basketball @ Martinsville
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T191500
+UID:63fea5ade344fe8c2aef0f0bbe1b345a@maxpreps.com
+DESCRIPTION:Boys JV Basketball\nNo result has been reported for the Bloomi
+ ngton North JV basketball away non-conference game @ Martinsville (IN).
+URL:https://www.maxpreps.com/in/basketball/game/bloomington-north-vs-marti
+ nsville/jv/12-4-2026/?c=bdd96e68-4e68-4888-91a0-bf2a98b6b418
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington North Girls Varsity Basketball @ Martinsville
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T191500
+UID:8870345886277710111ce76df8cd50a1@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nOn 12/4\, the Bloomington North vars
+ ity basketball team lost their away conference game against Martinsville (
+ IN) by a score of 47-40.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-north-vs
+ -martinsville/12-4-2026/?c=f290dbf3-a15d-41b9-8d60-f0e438af0c5f
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington North Boys Varsity Basketball @ Martinsville
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T204500
+UID:f15ee5fa7674676ff0663908de1820b7@maxpreps.com
+DESCRIPTION:Boys Varsity Basketball\nNo result has been reported for the B
+ loomington North varsity basketball away conference game @ Martinsville (I
+ N).
+URL:https://www.maxpreps.com/in/basketball/game/bloomington-north-vs-marti
+ nsville/12-4-2026/?c=8b739cd5-a3c8-4abe-809b-e4d959e61752
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington North Girls JV Basketball @ Martinsville
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T204500
+UID:8d1875646e1188fa06c35bcf00c72974@maxpreps.com
+DESCRIPTION:Girls JV Basketball\nNo result has been reported for the Bloom
+ ington North JV basketball away non-conference game @ Martinsville (IN).
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-north-vs
+ -martinsville/jv/12-4-2026/?c=d233ffb0-d070-4aac-a9cb-91e139120108
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Westfield Girls JV Basketball @ Bloomington North
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T120000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T131500
+UID:9ff108416e16441093c086d01938cb41@maxpreps.com
+DESCRIPTION:Girls JV Basketball\nThe Westfield JV basketball team has an a
+ way non-conference game @  Bloomington North (Bloomington\, IN) today @ 12
+ p.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-north-vs
+ -westfield/jv/12-5-2026/?c=c4354000-6f52-48eb-a1c2-0dd17115af53
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Westfield Girls Varsity Basketball @ Bloomington North
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T173000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T184500
+UID:b4d6a557db8c5b726d3880ac2408abc8@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nThe Westfield varsity basketball tea
+ m has an away non-conference game @  Bloomington North (Bloomington\, IN) 
+ today @ 5:30p.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-north-vs
+ -westfield/12-5-2026/?c=5a9fc94f-2da7-4764-8fc4-2ad23cd0b062
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Columbus East Boys JV Basketball @ Bloomington North
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T191500
+UID:b06d63828681dd778b1728825382e144@maxpreps.com
+DESCRIPTION:Boys JV Basketball\nThe Columbus East JV basketball team has a
+ n away non-conference game @  Bloomington North (Bloomington\, IN) today @
+  6p.
+URL:https://www.maxpreps.com/in/basketball/game/bloomington-north-vs-colum
+ bus-east/jv/12-5-2026/?c=bfba1c67-9611-4fdf-97ab-6c7be4e001ce
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Columbus East Boys Freshman Basketball @ Bloomington North
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T191500
+UID:6ec03db9264203c2b326ccf1b07b9d5f@maxpreps.com
+DESCRIPTION:Boys Freshman Basketball\nThe Columbus East freshman basketbal
+ l team has an away non-conference game @  Bloomington North (Bloomington\,
+  IN) today @ 6p.
+URL:https://www.maxpreps.com/in/basketball/game/bloomington-north-vs-colum
+ bus-east/freshman/12-5-2026/?c=99e68b1e-9903-4255-94cd-6cc27b2cf163
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Columbus East Boys Varsity Basketball @ Bloomington North
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T204500
+UID:b87e908ec588de365d1d21988999b6cf@maxpreps.com
+DESCRIPTION:Boys Varsity Basketball\nThe Columbus East varsity basketball 
+ team has an away non-conference game @  Bloomington North (Bloomington\, I
+ N) today @ 7:30p.
+URL:https://www.maxpreps.com/in/basketball/game/bloomington-north-vs-colum
+ bus-east/12-5-2026/?c=78f8f2bb-1a00-48b3-b976-7fb53b497cfe
+X-SOURCE:Bloomington North Athletics
+END:VEVENT
+END:VCALENDAR

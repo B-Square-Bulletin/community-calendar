@@ -1,0 +1,50 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Bluebird//songkick.com//
+X-WR-CALNAME:The Bluebird
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+SUMMARY:Easy Honey
+DTSTART:20261208T200000
+DTEND:20261208T200000
+UID:75149a48cab6705eb36d888a439871a4@songkick.com
+DESCRIPTION:Easy Honey at Bluebird at 2026-12-08T20:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43444119-easy-honey-at-bluebird?utm_m
+ edium=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hank Ruff
+DTSTART:20261209T220000
+DTEND:20261209T220000
+UID:607f74a755e2db1affe1a4617a764e08@songkick.com
+DESCRIPTION:Hank Ruff at Bluebird at 2026-12-09T22:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43553454-hank-ruff-at-bluebird?utm_me
+ dium=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:KinAhau
+DTSTART:20261210T210000
+DTEND:20261210T210000
+UID:178e4ac9aff5433a4c61c27f17b3313f@songkick.com
+DESCRIPTION:KinAhau at Bluebird at 2026-12-10T21:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43553455-kinahau-at-bluebird?utm_medi
+ um=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hairbangers Ball
+DTSTART:20261219T210000
+DTEND:20261219T210000
+UID:56c6f8603152ac52df58e7db2f894e33@songkick.com
+DESCRIPTION:Hairbangers Ball at Bluebird at 2026-12-19T21:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43548232-hairbangers-ball-at-bluebird
+ ?utm_medium=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+END:VCALENDAR

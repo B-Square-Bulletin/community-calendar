@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Keplinger Institute for Wellness and Art//eventbrite.com//
+X-WR-CALNAME:Keplinger Institute for Wellness and Art
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+SUMMARY:Ki Results: Practical Approaches with Lymphatic Drainage
+DTSTART;TZID=America/New_York:20270306T000000
+DTEND;TZID=America/New_York:20270307T000000
+UID:d6348e857dce7be268463506123e6270@eventbrite.com
+DESCRIPTION:Learn lymphatic drainage techniques you can use immediately to
+  support client wellness and integrate seamlessly into your everyday massa
+ ge.
+LOCATION:Palpation Prep School of Massage\, 1512 Main Street\, #Suite 2\, 
+ Benton\, KY 42025\, Benton\, KY
+URL:https://www.eventbrite.com/e/ki-results-practical-approaches-with-lymp
+ hatic-drainage-tickets-2001781946689
+X-SOURCE:Keplinger Institute for Wellness and Art
+END:VEVENT
+END:VCALENDAR

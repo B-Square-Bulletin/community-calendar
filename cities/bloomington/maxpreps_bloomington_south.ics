@@ -1,0 +1,69 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bloomington South Athletics//maxpreps.com//
+X-WR-CALNAME:Bloomington South Athletics
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:BNLHS Boys JV Basketball @ Bloomington South
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T191500
+UID:66239812ee02f333df370e6d04b60769@maxpreps.com
+DESCRIPTION:Boys JV Basketball\nNo result has been reported for the Bedfor
+ d North Lawrence JV basketball away non-conference game @ Bloomington Sout
+ h (Bloomington\, IN).
+URL:https://www.maxpreps.com/in/basketball/game/bedford-north-lawrence-vs-
+ bloomington-south/jv/12-4-2026/?c=238fdc89-24ed-4c5b-9d5f-9601ee0940fb
+X-SOURCE:Bloomington South Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:BNLHS Boys Varsity Basketball @ Bloomington South
+DTSTART;TZID=America/Indiana/Indianapolis:20261204T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261204T204500
+UID:f564aff949bff4e2de3217ea6c417883@maxpreps.com
+DESCRIPTION:Boys Varsity Basketball\nNo result has been reported for the B
+ edford North Lawrence varsity basketball away non-conference game @ Bloomi
+ ngton South (Bloomington\, IN).
+URL:https://www.maxpreps.com/in/basketball/game/bedford-north-lawrence-vs-
+ bloomington-south/12-4-2026/?c=9b0af408-cba4-4995-9ceb-c2443a511ab6
+X-SOURCE:Bloomington South Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Jennings County Girls Varsity Basketball @ Bloomington South
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T133000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T144500
+UID:a7853cd6ad67a3bc7643292dd9798a67@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nThe Jennings County varsity basketba
+ ll team has an away non-conference game @  Bloomington South (Bloomington
+ \, IN) today @ 1:30p.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-south-vs
+ -jennings-county-north-vernon/12-5-2026/?c=0b9edf17-33a5-4245-9943-eec7fcd
+ ce376
+X-SOURCE:Bloomington South Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Jennings County Girls JV Basketball @ Bloomington South
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T191500
+UID:8cb6bd0b6826ee303dd1c8c4f2448e7e@maxpreps.com
+DESCRIPTION:Girls JV Basketball\nThe Jennings County JV basketball team ha
+ s an away non-conference game @  Bloomington South (Bloomington\, IN) toda
+ y @ 6p.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-south-vs
+ -jennings-county-north-vernon/jv/12-5-2026/?c=973e06e5-2dad-4572-a05a-a0c2
+ 8f3cabf5
+X-SOURCE:Bloomington South Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Jennings County Girls Varsity Basketball @ Bloomington South
+DTSTART;TZID=America/Indiana/Indianapolis:20261205T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261205T204500
+UID:3c1723b8c9f87a862b6abb5e44b69b92@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nThe Jennings County varsity basketba
+ ll team has an away non-conference game @  Bloomington South (Bloomington
+ \, IN) today @ 7:30p.
+URL:https://www.maxpreps.com/in/basketball/girls/game/bloomington-south-vs
+ -jennings-county-north-vernon/12-5-2026/?c=d82be190-02c8-4130-9238-aaf5ada
+ c7567
+X-SOURCE:Bloomington South Athletics
+END:VEVENT
+END:VCALENDAR

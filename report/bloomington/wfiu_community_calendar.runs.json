@@ -1,0 +1,274 @@
+{
+  "runs": [
+    {
+      "date": "2026-10-29",
+      "pages": 40,
+      "cards_fetched": 392,
+      "unique_detail_urls": 232,
+      "details_fetched": 232,
+      "postal_less": 1,
+      "emitted": 386
+    },
+    {
+      "date": "2026-10-30",
+      "pages": 39,
+      "cards_fetched": 387,
+      "unique_detail_urls": 230,
+      "details_fetched": 230,
+      "postal_less": 1,
+      "emitted": 382
+    },
+    {
+      "date": "2026-10-31",
+      "pages": 38,
+      "cards_fetched": 376,
+      "unique_detail_urls": 226,
+      "details_fetched": 226,
+      "postal_less": 1,
+      "emitted": 372
+    },
+    {
+      "date": "2026-11-01",
+      "pages": 37,
+      "cards_fetched": 363,
+      "unique_detail_urls": 218,
+      "details_fetched": 218,
+      "postal_less": 1,
+      "emitted": 358
+    },
+    {
+      "date": "2026-11-11",
+      "pages": 33,
+      "cards_fetched": 328,
+      "unique_detail_urls": 176,
+      "details_fetched": 176,
+      "postal_less": 1,
+      "emitted": 323
+    },
+    {
+      "date": "2026-11-11",
+      "pages": 33,
+      "cards_fetched": 329,
+      "unique_detail_urls": 179,
+      "details_fetched": 179,
+      "postal_less": 1,
+      "emitted": 322
+    },
+    {
+      "date": "2026-11-12",
+      "pages": 33,
+      "cards_fetched": 323,
+      "unique_detail_urls": 178,
+      "details_fetched": 178,
+      "postal_less": 1,
+      "emitted": 319
+    },
+    {
+      "date": "2026-11-13",
+      "pages": 32,
+      "cards_fetched": 318,
+      "unique_detail_urls": 175,
+      "details_fetched": 175,
+      "postal_less": 1,
+      "emitted": 312
+    },
+    {
+      "date": "2026-11-14",
+      "pages": 31,
+      "cards_fetched": 302,
+      "unique_detail_urls": 164,
+      "details_fetched": 164,
+      "postal_less": 1,
+      "emitted": 298
+    },
+    {
+      "date": "2026-11-17",
+      "pages": 32,
+      "cards_fetched": 319,
+      "unique_detail_urls": 185,
+      "details_fetched": 185,
+      "postal_less": 1,
+      "emitted": 317
+    },
+    {
+      "date": "2026-11-18",
+      "pages": 32,
+      "cards_fetched": 311,
+      "unique_detail_urls": 180,
+      "details_fetched": 180,
+      "postal_less": 1,
+      "emitted": 307
+    },
+    {
+      "date": "2026-11-18",
+      "pages": 32,
+      "cards_fetched": 316,
+      "unique_detail_urls": 186,
+      "details_fetched": 186,
+      "postal_less": 1,
+      "emitted": 314
+    },
+    {
+      "date": "2026-11-19",
+      "pages": 32,
+      "cards_fetched": 312,
+      "unique_detail_urls": 185,
+      "details_fetched": 185,
+      "postal_less": 1,
+      "emitted": 306
+    },
+    {
+      "date": "2026-11-20",
+      "pages": 30,
+      "cards_fetched": 299,
+      "unique_detail_urls": 174,
+      "details_fetched": 174,
+      "postal_less": 1,
+      "emitted": 296
+    },
+    {
+      "date": "2026-11-21",
+      "pages": 29,
+      "cards_fetched": 290,
+      "unique_detail_urls": 169,
+      "details_fetched": 169,
+      "postal_less": 1,
+      "emitted": 288
+    },
+    {
+      "date": "2026-11-22",
+      "pages": 29,
+      "cards_fetched": 290,
+      "unique_detail_urls": 170,
+      "details_fetched": 170,
+      "postal_less": 1,
+      "emitted": 288
+    },
+    {
+      "date": "2026-11-23",
+      "pages": 29,
+      "cards_fetched": 290,
+      "unique_detail_urls": 171,
+      "details_fetched": 171,
+      "postal_less": 1,
+      "emitted": 289
+    },
+    {
+      "date": "2026-11-24",
+      "pages": 29,
+      "cards_fetched": 289,
+      "unique_detail_urls": 170,
+      "details_fetched": 170,
+      "postal_less": 1,
+      "emitted": 288
+    },
+    {
+      "date": "2026-11-25",
+      "pages": 29,
+      "cards_fetched": 287,
+      "unique_detail_urls": 170,
+      "details_fetched": 170,
+      "postal_less": 1,
+      "emitted": 285
+    },
+    {
+      "date": "2026-11-26",
+      "pages": 29,
+      "cards_fetched": 285,
+      "unique_detail_urls": 170,
+      "details_fetched": 170,
+      "postal_less": 1,
+      "emitted": 285
+    },
+    {
+      "date": "2026-11-27",
+      "pages": 29,
+      "cards_fetched": 283,
+      "unique_detail_urls": 171,
+      "details_fetched": 171,
+      "postal_less": 1,
+      "emitted": 282
+    },
+    {
+      "date": "2026-11-28",
+      "pages": 28,
+      "cards_fetched": 279,
+      "unique_detail_urls": 169,
+      "details_fetched": 169,
+      "postal_less": 1,
+      "emitted": 279
+    },
+    {
+      "date": "2026-11-28",
+      "pages": 28,
+      "cards_fetched": 276,
+      "unique_detail_urls": 169,
+      "details_fetched": 169,
+      "postal_less": 1,
+      "emitted": 275
+    },
+    {
+      "date": "2026-11-29",
+      "pages": 28,
+      "cards_fetched": 276,
+      "unique_detail_urls": 170,
+      "details_fetched": 170,
+      "postal_less": 1,
+      "emitted": 275
+    },
+    {
+      "date": "2026-11-30",
+      "pages": 31,
+      "cards_fetched": 302,
+      "unique_detail_urls": 195,
+      "details_fetched": 195,
+      "postal_less": 2,
+      "emitted": 300
+    },
+    {
+      "date": "2026-12-01",
+      "pages": 31,
+      "cards_fetched": 301,
+      "unique_detail_urls": 195,
+      "details_fetched": 195,
+      "postal_less": 2,
+      "emitted": 300
+    },
+    {
+      "date": "2026-12-02",
+      "pages": 30,
+      "cards_fetched": 294,
+      "unique_detail_urls": 191,
+      "details_fetched": 191,
+      "postal_less": 2,
+      "emitted": 293
+    },
+    {
+      "date": "2026-12-03",
+      "pages": 30,
+      "cards_fetched": 292,
+      "unique_detail_urls": 192,
+      "details_fetched": 192,
+      "postal_less": 2,
+      "emitted": 287
+    },
+    {
+      "date": "2026-12-04",
+      "pages": 29,
+      "cards_fetched": 282,
+      "unique_detail_urls": 186,
+      "details_fetched": 186,
+      "postal_less": 1,
+      "emitted": 279
+    },
+    {
+      "date": "2026-12-05",
+      "pages": 28,
+      "cards_fetched": 272,
+      "unique_detail_urls": 181,
+      "details_fetched": 181,
+      "postal_less": 1,
+      "emitted": 272
+    }
+  ]
+}

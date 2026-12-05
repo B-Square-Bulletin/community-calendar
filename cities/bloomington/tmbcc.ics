@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tibetan Mongolian Buddhist Cultural Center//tmbcc.org//
+X-WR-CALNAME:Tibetan Mongolian Buddhist Cultural Center
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Smoke offering for the Nobel Peace Prize day
+DTSTART;TZID=America/Indiana/Indianapolis:20261210T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261210T110000
+UID:ca215f48b921c56620da5d1bbe8547b2@tmbcc.org
+DESCRIPTION:Sang offering and long-life prayers for His Holiness the Dalai
+  Lama on the anniversary of his 1989 Nobel Peace Prize.
+LOCATION:Tibetan Mongolian Buddhist Cultural Center\, 3655 Snoddy Rd\, Blo
+ omington\, IN 47401
+URL:https://tmbcc.org/events#nobel
+X-SOURCE:Tibetan Mongolian Buddhist Cultural Center
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Losar 2027\, year of the Fire Sheep
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T090000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T110000
+UID:872cc9d91d9662f7c48ea5e3de22b821@tmbcc.org
+DESCRIPTION:Tibetan New Year: mandala offering for His Holiness\, smoke pu
+ ja before the Cultural Building\, then tea and khapse.
+LOCATION:Tibetan Mongolian Buddhist Cultural Center\, 3655 Snoddy Rd\, Blo
+ omington\, IN 47401
+URL:https://tmbcc.org/events#losar
+X-SOURCE:Tibetan Mongolian Buddhist Cultural Center
+END:VEVENT
+END:VCALENDAR
