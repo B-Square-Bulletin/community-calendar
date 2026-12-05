@@ -3,33 +3,16 @@ import { dedupePickedEvents, withGroupMembership } from "./dedupe.ts";
 import { respondWithICS, CACHE_CONTROL } from "./cache.ts";
 import { compareEvents, generateICS, laterTimestamp } from "./ics.ts";
 import { captureVisibleToUser } from "./capture_visibility.ts";
+// Generated from cities.json by scripts/generate_cities_json.py. It ships with
+// the function so a request never depends on fetching the repo.
+import cityTimezones from "./city_timezones.json" with { type: "json" };
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Fetch city→timezone mapping from repo (single source of truth: cities.json)
-let _cityTimezones: Record<string, string> | null = null;
-async function getCityTimezones(): Promise<Record<string, string>> {
-  if (_cityTimezones) return _cityTimezones;
-  try {
-    const ghRepo = Deno.env.get("GITHUB_REPO") || "judell/community-calendar";
-    const resp = await fetch(`https://raw.githubusercontent.com/${ghRepo}/main/cities.json`);
-    const cities = await resp.json();
-    _cityTimezones = {};
-    for (const [city, config] of Object.entries(cities as Record<string, any>)) {
-      if (config.timezone) _cityTimezones[city] = config.timezone;
-    }
-  } catch {
-    // Do not cache the failure: a cached {} makes this isolate render other
-    // bytes than its peers, and the feed's ETag never settles.
-    return {};
-  }
-  return _cityTimezones;
-}
-
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -94,13 +77,17 @@ Deno.serve(async (req) => {
       `)
       .eq("user_id", userId);
 
-    // Get user's enrichments for these events
+    // Get user's enrichments for these events. With no Picks there are no
+    // overrides to look up, and an empty IN list is a needless filter
+    // (matching the group-membership guard below).
     const eventIds = (picks || []).map((p: any) => p.event_id).filter(Boolean);
-    const { data: enrichments } = await supabase
-      .from("event_enrichments")
-      .select("*")
-      .eq("curator_id", userId)
-      .in("event_id", eventIds);
+    const { data: enrichments, error: enrichmentsError } = eventIds.length
+      ? await supabase
+        .from("event_enrichments")
+        .select("*")
+        .eq("curator_id", userId)
+        .in("event_id", eventIds)
+      : { data: [], error: null };
 
     // Create a map of enrichments by event_id
     const enrichmentMap = new Map(
@@ -110,6 +97,16 @@ Deno.serve(async (req) => {
     if (picksError) {
       console.error("Error fetching picks:", picksError);
       return new Response(JSON.stringify({ error: "Failed to fetch picks" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // A failed enrichment read must not render a feed that silently drops the
+    // curator's overrides; fail like the picks and duplicate-group reads.
+    if (enrichmentsError) {
+      console.error("Error fetching enrichments:", enrichmentsError);
+      return new Response(JSON.stringify({ error: "Failed to fetch enrichments" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -180,7 +177,6 @@ Deno.serve(async (req) => {
     }
 
     // Generate ICS
-    const cityTimezones = await getCityTimezones();
     const ics = generateICS(events, "My Picks - Community Calendar", cityTimezones);
 
     return await respondWithICS(req, ics, {
@@ -195,4 +191,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}
+
+if (import.meta.main) Deno.serve(handler);

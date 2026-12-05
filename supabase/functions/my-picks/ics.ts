@@ -7,6 +7,7 @@
 import "../_shared/ics_text.js";
 
 const escapeICS: (text: string | null) => string = (globalThis as any).escapeICS;
+const foldICS: (line: string) => string = (globalThis as any).foldICS;
 
 // Format date for ICS as UTC (YYYYMMDDTHHMMSSZ)
 function formatICSDateUTC(isoString: string): string {
@@ -60,7 +61,13 @@ export function generateICS(events: any[], calendarName: string, cityTimezones: 
 
   for (const event of events) {
     // For recurring events, use TZID so BYDAY expands in the correct timezone
-    const tz = event.rrule && event.city ? cityTimezones[event.city] : null;
+    const tz = event.rrule ? cityTimezones[event.city] : null;
+    // A series without its zone expands BYDAY in UTC, moving instances to a
+    // different day — whether the city is unknown or absent. Fail closed so the
+    // client keeps its last good feed.
+    if (event.rrule && !tz) {
+      throw new Error(`No timezone for recurring event city: ${event.city ?? "(absent)"}`);
+    }
 
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:pick-${event.id}@community-calendar`);
@@ -120,5 +127,5 @@ export function generateICS(events: any[], calendarName: string, cityTimezones: 
   }
 
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return lines.map(foldICS).join("\r\n");
 }

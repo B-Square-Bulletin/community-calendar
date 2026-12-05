@@ -1168,13 +1168,18 @@ def ics_to_json(ics_file, output_file=None, future_only=True, city=None, diagnos
         if not title or not start_time:
             continue
 
-        # Filter to future events if requested
+        # Filter to upcoming or still-running events if requested. A multi-day
+        # event that started yesterday is still running and must survive.
         if future_only and start_time:
             try:
-                event_dt = datetime.fromisoformat(start_time)
-                event_dt = assume_utc(event_dt)
+                event_dt = assume_utc(datetime.fromisoformat(start_time))
                 if event_dt < now:
-                    continue
+                    end_dt = None
+                    if end_time:
+                        with contextlib.suppress(ValueError):
+                            end_dt = assume_utc(datetime.fromisoformat(end_time))
+                    if not (end_dt and end_dt > now):
+                        continue
             except ValueError:
                 pass
 

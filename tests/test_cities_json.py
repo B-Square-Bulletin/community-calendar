@@ -16,10 +16,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GENERATOR = "scripts/generate_cities_json.py"
 CITIES_JSON = ROOT / "cities.json"
+MY_PICKS_TIMEZONES = ROOT / "supabase/functions/my-picks/city_timezones.json"
 
 
 def test_cities_json_matches_the_generator():
-    before = CITIES_JSON.read_bytes()
+    artifacts = [
+        (CITIES_JSON, "the cities/*/city.conf files"),
+        (MY_PICKS_TIMEZONES, "cities.json"),
+    ]
+    before = {path: path.read_bytes() for path, _ in artifacts}
     try:
         result = subprocess.run(
             [sys.executable, GENERATOR],
@@ -28,14 +33,31 @@ def test_cities_json_matches_the_generator():
             text=True,
         )
         assert result.returncode == 0, result.stderr
-        generated = CITIES_JSON.read_bytes()
+        generated = {path: path.read_bytes() for path, _ in artifacts}
     finally:
         # A drift failure must not leave the worktree dirty.
-        CITIES_JSON.write_bytes(before)
+        for path, bytes_before in before.items():
+            path.write_bytes(bytes_before)
 
-    assert generated == before, (
-        f"cities.json does not match the cities/*/city.conf files: "
-        f"run `python {GENERATOR}` and commit the result"
+    for path, source in artifacts:
+        assert generated[path] == before[path], (
+            f"{path.relative_to(ROOT)} does not match {source}: "
+            f"run `python {GENERATOR}` and commit the result"
+        )
+
+
+def test_my_picks_timezone_map_agrees_with_cities_json():
+    """The edge function cannot fetch cities.json, so it ships a copy."""
+    cities = json.loads(CITIES_JSON.read_text())
+    bundled = json.loads(MY_PICKS_TIMEZONES.read_text())
+    expected = {
+        city: config["timezone"] for city, config in cities.items() if config.get("timezone")
+    }
+    assert bundled == expected, (
+        "the bundled my-picks timezone map drifted from cities.json: "
+        f"run `python {GENERATOR}` and commit the result. "
+        f"Missing: {sorted(expected.keys() - bundled.keys())}, "
+        f"extra: {sorted(bundled.keys() - expected.keys())}"
     )
 
 

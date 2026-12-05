@@ -110,21 +110,27 @@ export async function handler(req: Request): Promise<Response> {
           `Cleanup ${city}: payload has source_uids but no source_id and no ran_sources; stale sweep skipped`
         );
       }
-      if (ranSources && ranSources.length > 0 && newSourceUids.length === 0) {
-        console.warn(
-          `Cleanup ${city}: ran_sources is non-empty but the payload has no events; nothing swept`
-        );
-      }
       let deleted = 0;
       if (errors > 0) {
         console.warn(
           `Cleanup ${city} skipped: ${errors} events failed to upsert, so their replacements may be missing`
         );
       }
-      // An empty scope means nothing ran (#233), so skip the call outright:
-      // an empty manifest must issue zero sweep RPCs (issue #245).
+      // The scope alone decides whether to sweep: a non-empty manifest sweeps
+      // even when the payload is empty, so an all-empty build clears the
+      // stale rows instead of looking like "nothing ran". An empty scope means
+      // nothing ran (#233), so skip the call outright: an empty manifest must
+      // issue zero sweep RPCs (issue #245). A non-empty payload with no keep
+      // uid has nothing to replace the rows it would delete, so it also skips.
       const sweepScope = resolveSweepScope(ranSources, presentSources);
-      if (errors === 0 && newSourceUids.length > 0 && sweepScope.length > 0) {
+      const shouldSweep = errors === 0 && sweepScope.length > 0 &&
+        (events.length === 0 || newSourceUids.length > 0);
+      if (errors === 0 && sweepScope.length > 0 && !shouldSweep) {
+        console.warn(
+          `Cleanup ${city} skipped: ${events.length} events but no source_uids to keep`
+        );
+      }
+      if (shouldSweep) {
         const { data: delCount, error: delError } = await supabase
           .rpc("delete_stale_events", {
             p_city: city,

@@ -31,6 +31,9 @@ concurrency:
 jobs:
   generate-calendar:
     runs-on: ubuntu-latest
+    # Backstop above the sum of per-scraper limits (SCRAPER_TIMEOUT_SECONDS in
+    # run_scrapers_from_db.py), so a runner bug cannot hold a runner all day.
+    timeout-minutes: 300
     env:
       SCRAPE_MONTHS: ${{ github.event.inputs.months || '3' }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -82,10 +85,11 @@ jobs:
           MANIFEST="${MANIFEST:+$MANIFEST,}${city%/}"
         done
         ALL="$MANIFEST"
-        # cities.json and the PRODID inventory describe what the build serves,
-        # so ENABLED_CITIES must name every directory under cities/. This is
-        # what makes a sync that quietly re-adds an upstream city visible; red
-        # here rather than later on an unexplained dirty worktree.
+        # cities.json, the bundled my-picks timezone map and the PRODID
+        # inventory describe what the build serves, so ENABLED_CITIES must name
+        # every directory under cities/. This is what makes a sync that quietly
+        # re-adds an upstream city visible; red here rather than later on an
+        # unexplained dirty worktree.
         normalize() {
           printf '%s\n' "${1:-}" | tr ',' '\n' |
             sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | sed '/^$/d' | sort -u

@@ -20,9 +20,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shlex
+import signal
 import subprocess
 import sys
 import urllib.error
@@ -34,6 +36,22 @@ from feed_slug import source_id_for
 from ran_sources import record_ran
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# One hung Source must not stall the whole Build (ADR 0018). The workflow job's
+# timeout-minutes is the backstop above every city's sum of these; raise both
+# together. Override per run with SCRAPER_TIMEOUT_SECONDS.
+DEFAULT_SCRAPER_TIMEOUT_SECONDS = 180
+
+
+def scraper_timeout_seconds() -> float:
+    """The per-run limit; an empty, invalid, or non-positive override uses the default."""
+    raw = os.environ.get("SCRAPER_TIMEOUT_SECONDS")
+    try:
+        seconds = float(raw) if raw else DEFAULT_SCRAPER_TIMEOUT_SECONDS
+    except ValueError:
+        return DEFAULT_SCRAPER_TIMEOUT_SECONDS
+    # Reject nan, inf, zero, and negatives, which subprocess cannot honor.
+    return seconds if 0 < seconds < float("inf") else DEFAULT_SCRAPER_TIMEOUT_SECONDS
 
 
 def load_dotenv(path: Path) -> list[str]:
@@ -240,7 +258,21 @@ def record_ran_if_success(row: dict, returncode: int) -> None:
     record_ran(ROOT / row["url"])
 
 
-def run_rows(city: str, rows: list[dict], months: str) -> int:
+def _log_output(city: str, *streams) -> None:
+    """Log captured scraper output; TimeoutExpired leaves it as bytes."""
+    for stream in streams:
+        if isinstance(stream, bytes):
+            stream = stream.decode("utf-8", "replace")
+        for line in (stream or "").splitlines():
+            print(f"[{city}][scraper] {line}")
+
+
+def run_rows(
+    city: str,
+    rows: list[dict],
+    months: str,
+    timeout_seconds: float = DEFAULT_SCRAPER_TIMEOUT_SECONDS,
+) -> int:
     """Execute rows with RUN/EXIT log bracketing; return count of failures."""
     env = os.environ.copy()
     env["SCRAPE_MONTHS"] = months
@@ -249,25 +281,46 @@ def run_rows(city: str, rows: list[dict], months: str) -> int:
         label = row["name"]
         local_cmd = localize_cmd(row["scraper_cmd"])
         print(f"[{city}][scraper] RUN {label}")
-        result = subprocess.run(
+        # bash execs a single simple command, so the shell becomes the scraper.
+        # start_new_session puts it and any children in one process group, so a
+        # timeout can kill the whole tree rather than leaving child fetches.
+        proc = subprocess.Popen(
             local_cmd,
             cwd=ROOT,
             env=env,
             shell=True,
             executable="/bin/bash",
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            # A scraper's output encoding is the source's, not ours. Replace
+            # bad bytes instead of raising out of run_rows and stopping the city.
+            errors="replace",
+            start_new_session=True,
         )
-        for stream in (result.stdout, result.stderr):
-            for line in stream.splitlines():
-                print(f"[{city}][scraper] {line}")
-        print(f"[{city}][scraper] EXIT {result.returncode} {label}")
-        if result.returncode != 0:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            stdout, stderr = proc.communicate()
+            _log_output(city, stdout, stderr)
+            print(f"[{city}][scraper] EXIT 124 {label}")
+            print(f"[{city}][scraper] timed out after {timeout_seconds}s {label}")
+            failures += 1
+            # A killed run is a failed Source: record the stem as usual but
+            # never the ran-source manifest, so the loader keeps its rows.
+            record_source_id(row)
+            continue
+        _log_output(city, stdout, stderr)
+        print(f"[{city}][scraper] EXIT {proc.returncode} {label}")
+        if proc.returncode != 0:
             failures += 1
         # Record on failure too: the stem follows from the row's url, and a
         # scraper broken since deploy must still map for a later retirement.
         record_source_id(row)
-        record_ran_if_success(row, result.returncode)
+        record_ran_if_success(row, proc.returncode)
     return failures
 
 
@@ -297,7 +350,12 @@ def main() -> int:
         print(f"[db-first] no scraper rows for {args.city}")
         return 0
 
-    failures = run_rows(args.city, rows, args.months)
+    failures = run_rows(
+        args.city,
+        rows,
+        args.months,
+        scraper_timeout_seconds(),
+    )
     print(
         f"[db-first] city={args.city} ran={len(rows)} failures={failures} "
         f"fallback_used={execution['fallback_used']}"

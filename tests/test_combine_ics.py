@@ -15,6 +15,7 @@ the route removes one.
 
 import json
 import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -180,3 +181,75 @@ class TestNoTitleDeletionBeforeRoute:
 def _route_diagnostics(events_json):
     sidecar = Path(events_json).with_name(Path(events_json).stem + ".route.json")
     return json.loads(sidecar.read_text())
+
+
+def test_a_pipe_in_a_source_name_is_kept(tmp_path):
+    """The metadata line splits on the last pipe: names may contain one."""
+    feeds_file = tmp_path / "feeds.txt"
+    feeds_file.write_text(
+        "# Open Mic | Tuesdays | https://example.invalid/calendar\n"
+        "cities/bloomington/open_mic.ics\n"
+        "# Plain |\n"
+        "cities/bloomington/plain.ics\n"
+    )
+
+    assert combine_ics.parse_feeds_txt(feeds_file) == {
+        "open_mic": "Open Mic | Tuesdays",
+        "plain": "Plain",
+    }
+
+
+def _write_ics_with_end(tmp_path, name, summary, uid, dtstart, dtend):
+    event = make_vevent(summary, dtstart, f"DTEND:{dtend}", uid)
+    (tmp_path / f"{name}.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+
+def test_an_ongoing_multi_day_event_survives_to_events_json(tmp_path):
+    """A festival that started yesterday is still running, not a past event."""
+    now = datetime.now(UTC)
+    ongoing_start = (now - timedelta(days=1)).strftime("%Y%m%dT%H%M%SZ")
+    ongoing_end = (now + timedelta(days=1)).strftime("%Y%m%dT%H%M%SZ")
+    ended_start = (now - timedelta(days=3)).strftime("%Y%m%dT%H%M%SZ")
+    ended_end = (now - timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    _write_ics_with_end(
+        tmp_path, "alpha", "Long Festival", "uid-ongoing", f"DTSTART:{ongoing_start}", ongoing_end
+    )
+    _write_ics_with_end(
+        tmp_path, "beta", "Finished Fair", "uid-ended", f"DTSTART:{ended_start}", ended_end
+    )
+
+    combined = _combine(tmp_path)
+    assert "Long Festival" in combined
+    assert "Finished Fair" not in combined
+
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == ["Long Festival"]
+
+
+def test_an_ongoing_cross_month_event_survives_the_stale_url_filter(tmp_path):
+    """An already-running event is not a stale future listing, whatever its URL."""
+    now = datetime.now(UTC)
+    started = (now - timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    ends = (now + timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    running = make_vevent("Cross Month Fest", f"DTSTART:{started}", f"DTEND:{ends}", "uid-cross")
+    running = running.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/festival\r\nEND:VEVENT"
+    )
+    future_start = (now + timedelta(days=3)).strftime("%Y%m%dT%H%M%SZ")
+    future_end = (now + timedelta(days=4)).strftime("%Y%m%dT%H%M%SZ")
+    stale = make_vevent(
+        "Stale Future", f"DTSTART:{future_start}", f"DTEND:{future_end}", "uid-stale"
+    )
+    stale = stale.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/other\r\nEND:VEVENT"
+    )
+    (tmp_path / "alpha.ics").write_text(
+        make_ics(running + stale, vtimezone=VTIMEZONE_LA), encoding="utf-8"
+    )
+
+    combined = _combine(tmp_path)
+
+    assert "Cross Month Fest" in combined
+    assert "Stale Future" not in combined
