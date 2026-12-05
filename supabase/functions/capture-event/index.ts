@@ -23,15 +23,19 @@ const EVENT_JSON_FORMAT = `{
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-// A bad zone from the client must not fail the capture; treat it as UTC.
-function usableTimeZone(timezone?: string): string {
-  if (!timezone) return "UTC";
+function validTimeZone(timezone?: string): string | null {
+  if (!timezone) return null;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: timezone });
     return timezone;
   } catch {
-    return "UTC";
+    return null;
   }
+}
+
+// A bad zone from the client must not fail the capture; treat it as UTC.
+function usableTimeZone(timezone?: string): string {
+  return validTimeZone(timezone) ?? "UTC";
 }
 
 // The calendar date `now` falls on in `timezone`, as UTC midnight of that date
@@ -93,16 +97,24 @@ ${buildSharedRules(now, defaultTimezone)}
 - If no website or platform is mentioned, leave url as null. Don't force it — the user can add it manually.`;
 }
 
-// Append UTC offset to a naive datetime using the IANA timezone from extraction
-function applyTimezoneOffset(naiveDatetime: string, timezone: string): string {
-  if (!timezone || !naiveDatetime) return naiveDatetime;
+// Append UTC offset to a naive datetime. A model zone the runtime rejects
+// falls back to the calendar zone; with neither, the wall-clock value is left
+// as-is rather than failing the capture.
+function applyTimezoneOffset(
+  naiveDatetime: string,
+  timezone?: string,
+  calendarTimezone?: string,
+): string {
+  if (!naiveDatetime) return naiveDatetime;
   // Already has an offset or Z suffix — leave it alone
   if (/[+-]\d{2}(:\d{2})?$/.test(naiveDatetime) || naiveDatetime.endsWith("Z")) {
     return naiveDatetime;
   }
+  const zone = validTimeZone(timezone) ?? validTimeZone(calendarTimezone);
+  if (!zone) return naiveDatetime;
   // Compute the UTC offset for this timezone at the given wall-clock time
   const fakeUtc = new Date(naiveDatetime + "Z");
-  const inTz = new Date(fakeUtc.toLocaleString("en-US", { timeZone: timezone }));
+  const inTz = new Date(fakeUtc.toLocaleString("en-US", { timeZone: zone }));
   const inUtc = new Date(fakeUtc.toLocaleString("en-US", { timeZone: "UTC" }));
   const offsetMin = (inTz.getTime() - inUtc.getTime()) / 60000;
   const sign = offsetMin >= 0 ? "+" : "-";
@@ -157,11 +169,20 @@ function normalizeExtractedEvent(event: any): any {
 }
 
 // Apply timezone offset to start_time and end_time on an extracted event object
-function applyEventTimezone(event: any): void {
-  const tz = event.timezone;
-  if (tz) {
-    if (event.start_time) event.start_time = applyTimezoneOffset(event.start_time, tz);
-    if (event.end_time) event.end_time = applyTimezoneOffset(event.end_time, tz);
+function applyEventTimezone(event: any, calendarTimezone?: string): void {
+  if (event.start_time) {
+    event.start_time = applyTimezoneOffset(
+      event.start_time,
+      event.timezone,
+      calendarTimezone,
+    );
+  }
+  if (event.end_time) {
+    event.end_time = applyTimezoneOffset(
+      event.end_time,
+      event.timezone,
+      calendarTimezone,
+    );
   }
 }
 
@@ -309,13 +330,7 @@ async function commitEvent(
   }
 
   // Apply timezone offset so Postgres interprets the time correctly
-  const tz = event.timezone;
-  if (tz) {
-    event.start_time = applyTimezoneOffset(event.start_time, tz);
-    if (event.end_time) {
-      event.end_time = applyTimezoneOffset(event.end_time, tz);
-    }
-  }
+  applyEventTimezone(event);
 
   // Generate unique source_uid
   const sourceUid = `poster_capture:${userId}:${crypto.randomUUID()}`;
@@ -490,14 +505,14 @@ export async function handler(req: Request): Promise<Response> {
         if (isAudio) {
           const { event: extractedEvent, transcript } = await extractEventFromAudio(fileBytes, mediaType, defaultTimezone || undefined);
           normalizeExtractedEvent(extractedEvent);
-          applyEventTimezone(extractedEvent);
+          applyEventTimezone(extractedEvent, defaultTimezone || undefined);
           return new Response(JSON.stringify({ event: extractedEvent, transcript }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         } else {
           const extractedEvent = await extractEventFromImage(fileBytes, mediaType, defaultTimezone || undefined);
           normalizeExtractedEvent(extractedEvent);
-          applyEventTimezone(extractedEvent);
+          applyEventTimezone(extractedEvent, defaultTimezone || undefined);
           return new Response(JSON.stringify({ event: extractedEvent }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
