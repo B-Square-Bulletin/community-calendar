@@ -293,6 +293,10 @@ def run_rows(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            # A scraper's output encoding is the source's, not ours. Replace
+            # bad bytes instead of raising out of run_rows and stopping the city.
+            errors="replace",
             start_new_session=True,
         )
         try:

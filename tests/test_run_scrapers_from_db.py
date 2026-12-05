@@ -162,6 +162,36 @@ class TestRunRowsTimeout:
         assert "Fetching page 3" in out
         assert "b'Fetching" not in out
 
+    def test_invalid_output_bytes_do_not_abort_the_run(self, tmp_path, monkeypatch):
+        """A scraper's bad encoding must not stop the remaining rows."""
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        monkeypatch.setattr(rs, "record_source_id", lambda row: None)
+        child = tmp_path / "bad_output.py"
+        child.write_text(
+            "import sys, time\n"
+            "sys.stdout.buffer.write(b'\\xff\\xfe hello')\n"
+            "sys.stdout.flush()\n"
+            "time.sleep(5)\n"
+        )
+        bad = _row(id=1, name="BadBytes", scraper_cmd=f"{sys.executable} {child}")
+        ok_path = tmp_path / "cities" / "bloomington" / "ok.ics"
+        ok_path.parent.mkdir(parents=True)
+        ok = _row(
+            id=2,
+            name="OK",
+            url="cities/bloomington/ok.ics",
+            scraper_cmd=(
+                'python -c "from pathlib import Path; '
+                "Path('cities/bloomington/ok.ics').write_text("
+                "'BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n')\""
+            ),
+        )
+
+        failures = rs.run_rows("bloomington", [bad, ok], "3", timeout_seconds=0.2)
+
+        assert failures == 1
+        assert ok_path.exists(), "the row after the bad-encoding scraper did not run"
+
     def test_a_timeout_kills_the_scraper_s_children(self, tmp_path, monkeypatch):
         """A child fetch must not outlive the run that spawned it."""
         monkeypatch.setattr(rs, "ROOT", tmp_path)
