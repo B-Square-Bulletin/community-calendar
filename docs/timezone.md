@@ -116,7 +116,7 @@ When a user captures an event from a photo or audio (`supabase/functions/capture
 
 1. Frontend passes `?timezone=America/Los_Angeles` (from `cities.json`)
 2. Claude extracts a naive datetime like `2025-03-23T19:00:00`
-3. `applyTimezoneOffset()` computes the UTC offset for that wall-clock time in that timezone and appends it: `2025-03-23T19:00:00-07:00`
+3. `applyTimezoneOffset()` validates the model's zone and falls back to the calendar timezone (`?timezone=`) if it is invalid or missing, then computes the UTC offset for that wall-clock time and appends it: `2025-03-23T19:00:00-07:00`. When there is no calendar zone either, the wall-clock value is left unchanged.
 4. PostgreSQL stores it correctly
 
 ### Step 7: Enrichment (curator recurrence) → PostgreSQL
@@ -135,11 +135,11 @@ For **non-recurring events**: outputs UTC times with Z suffix (`DTSTART:20250327
 
 For **recurring events** (those with an RRULE): outputs local times with TZID (`DTSTART;TZID=America/Los_Angeles:20250326T180000`). This is critical because RRULE `BYDAY` expansion happens relative to the DTSTART timezone. A Wednesday 6pm Pacific event stored as Thursday 1am UTC would expand `BYDAY=WE` on the wrong day if the calendar app uses UTC for expansion.
 
-The city timezone comes from a flat city→IANA map bundled beside the function (`supabase/functions/my-picks/city_timezones.json`), generated from `cities.json`. Nothing is fetched at request time. The event's `city` column in the database maps to the timezone. A recurring event whose city is missing from the map fails the request rather than rendering the series in UTC.
+The city timezone comes from a flat city→IANA map bundled beside the function (`supabase/functions/my-picks/city_timezones.json`), generated from `cities.json`. Nothing is fetched at request time. The event's `city` column in the database maps to the timezone. A recurring event whose city is missing from the map or absent fails the request rather than rendering the series in UTC.
 
 ### Step 9: Capture-event day-of-week computation
 
-The `capture-event` edge function (`supabase/functions/capture-event/index.ts`) pre-computes a day-of-week lookup table in the prompt:
+The `capture-event` edge function (`supabase/functions/capture-event/index.ts`) pre-computes a day-of-week lookup table in the prompt from the calendar timezone's local date, using UTC only when no calendar timezone is supplied:
 
 ```
 Today is Sunday, 2026-03-22. The next 7 days are: Sunday = 2026-03-22, Monday = 2026-03-23, ...

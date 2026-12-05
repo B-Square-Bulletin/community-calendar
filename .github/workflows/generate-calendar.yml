@@ -85,10 +85,11 @@ jobs:
           MANIFEST="${MANIFEST:+$MANIFEST,}${city%/}"
         done
         ALL="$MANIFEST"
-        # cities.json and the PRODID inventory describe what the build serves,
-        # so ENABLED_CITIES must name every directory under cities/. This is
-        # what makes a sync that quietly re-adds an upstream city visible; red
-        # here rather than later on an unexplained dirty worktree.
+        # cities.json, the bundled my-picks timezone map and the PRODID
+        # inventory describe what the build serves, so ENABLED_CITIES must name
+        # every directory under cities/. This is what makes a sync that quietly
+        # re-adds an upstream city visible; red here rather than later on an
+        # unexplained dirty worktree.
         normalize() {
           printf '%s\n' "${1:-}" | tr ',' '\n' |
             sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | sed '/^$/d' | sort -u

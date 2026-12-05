@@ -73,10 +73,14 @@ def test_build_job_timeout_exceeds_the_sum_of_scraper_limits():
         f"{path.name} must declare a job timeout-minutes backstop, got {cap_minutes!r}"
     )
 
-    rows = 0
-    for manifest in (ROOT / "cities").glob("*/feeds.txt"):
-        text = manifest.read_text(encoding="utf-8")
-        rows = max(rows, sum(1 for line in text.splitlines() if line.startswith("# cmd:")))
+    # The job loops `for city in "${CITIES[@]}"`, so its worst case is every
+    # scraper row across every city, not the largest city's row count.
+    rows = sum(
+        1
+        for manifest in (ROOT / "cities").glob("*/feeds.txt")
+        for line in manifest.read_text(encoding="utf-8").splitlines()
+        if line.startswith("# cmd:")
+    )
     if rows == 0:
         pytest.skip("no tracked scraper manifest to size the job cap against")
     assert cap_minutes * 60 > rows * DEFAULT_SCRAPER_TIMEOUT_SECONDS, (
