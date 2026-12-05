@@ -28,11 +28,12 @@ NEXT_DAY = datetime(2026, 9, 23, 12, 0, tzinfo=UTC)
 START = "2026-10-01T19:00:00+00:00"
 
 
-def ev(uid, title, group=None, representative=None, start=START):
+def ev(uid, title, group=None, representative=None, start=START, end=None):
     return {
         "source_uid": uid,
         "title": title,
         "start_time": start,
+        "end_time": end,
         "location": "Venue, 1 Main St",
         "source": "Source A",
         "url": f"https://example.com/{uid}",
@@ -196,6 +197,77 @@ def test_representative_change_without_membership_change_is_not_reannounced(tmp_
     # rendered GUID without re-announcing the Group.
     latest = read_items(build2 / "bloomington-latest.xml")
     assert latest == []
+
+
+def test_full_feed_keeps_an_ongoing_multi_day_event(tmp_path):
+    """A festival that started yesterday and runs through tomorrow stays."""
+    events = [
+        ev(
+            "uid-festival",
+            "Fall Festival",
+            start="2026-09-21T18:00:00+00:00",
+            end="2026-09-23T22:00:00+00:00",
+        )
+    ]
+
+    generate("bloomington", events, tmp_path, tmp_path, NOW)
+
+    items = read_items(tmp_path / "bloomington-full.xml")
+    assert [item["guid"] for item in items] == ["uid-festival"]
+
+
+def test_full_feed_excludes_an_event_whose_end_has_passed(tmp_path):
+    events = [
+        ev(
+            "uid-past-festival",
+            "Wrapped Festival",
+            start="2026-09-18T18:00:00+00:00",
+            end="2026-09-21T22:00:00+00:00",
+        )
+    ]
+
+    generate("bloomington", events, tmp_path, tmp_path, NOW)
+
+    assert read_items(tmp_path / "bloomington-full.xml") == []
+
+
+def test_full_feed_keeps_the_short_grace_for_an_event_without_an_end(tmp_path):
+    events = [
+        ev("uid-recent", "Just Started", start="2026-09-22T01:00:00+00:00"),
+        ev("uid-old", "Long Over", start="2026-09-21T23:00:00+00:00"),
+    ]
+
+    generate("bloomington", events, tmp_path, tmp_path, NOW)
+
+    assert [item["guid"] for item in read_items(tmp_path / "bloomington-full.xml")] == [
+        "uid-recent"
+    ]
+
+
+def test_latest_feed_does_not_reannounce_an_ongoing_event(tmp_path):
+    build1 = tmp_path / "build1"
+    build2 = tmp_path / "build2"
+    events = [
+        ev(
+            "uid-festival",
+            "Fall Festival",
+            start="2026-09-21T18:00:00+00:00",
+            end="2026-09-23T22:00:00+00:00",
+        )
+    ]
+
+    generate("bloomington", events, build1, build1, NOW)
+    assert [item["guid"] for item in read_items(build1 / "bloomington-latest.xml")] == [
+        "uid-festival"
+    ]
+
+    generate("bloomington", events, build2, build1, NEXT_DAY)
+
+    assert [item["guid"] for item in read_items(build2 / "bloomington-full.xml")] == [
+        "uid-festival"
+    ]
+    latest = read_items(build2 / "bloomington-latest.xml")
+    assert [item["pubDate"] for item in latest] == [format_datetime(NOW)]
 
 
 def test_feeds_advertise_the_archive_url_they_are_published_at(tmp_path):
