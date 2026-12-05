@@ -175,6 +175,13 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
         errors.append(ValidationError("error", city, f"City directory not found: {city_dir}"))
         return errors
 
+    # A non-empty ran-source manifest is the loader's sweep authority. When
+    # every source that ran produced nothing, the empty output is expected and
+    # the loader clears the scoped rows; without a manifest it is an error.
+    ran_manifest = city_dir / "ran_sources.txt"
+    sweepable = ran_manifest.exists() and bool(ran_manifest.read_text().strip())
+    empty_level = "warning" if sweepable else "error"
+
     # Check combined.ics exists and has content
     combined_ics = city_dir / "combined.ics"
     ics_event_count: int | None = None
@@ -187,7 +194,7 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
         content = combined_ics.read_text()
         ics_event_count = content.count("BEGIN:VEVENT")
         if ics_event_count == 0:
-            errors.append(ValidationError("error", city, "combined.ics has no events"))
+            errors.append(ValidationError(empty_level, city, "combined.ics has no events"))
         elif ics_event_count < MIN_EVENTS.get(city, 100):
             errors.append(
                 ValidationError(
@@ -202,14 +209,22 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
     if not events_json.exists():
         errors.append(ValidationError("error", city, "events.json not found"))
     elif events_json.stat().st_size < 100:
-        errors.append(ValidationError("error", city, "events.json is empty or too small"))
+        # `[]` is two bytes: a legitimately empty city is below the size floor.
+        try:
+            small_events = json.loads(events_json.read_text())
+        except json.JSONDecodeError:
+            small_events = None
+        if isinstance(small_events, list) and not small_events:
+            errors.append(ValidationError(empty_level, city, "events.json has no events"))
+        else:
+            errors.append(ValidationError("error", city, "events.json is empty or too small"))
     else:
         try:
             events = json.loads(events_json.read_text())
             json_event_count = len(events)
 
             if json_event_count == 0:
-                errors.append(ValidationError("error", city, "events.json has no events"))
+                errors.append(ValidationError(empty_level, city, "events.json has no events"))
             elif json_event_count < MIN_EVENTS.get(city, 100):
                 errors.append(
                     ValidationError(
