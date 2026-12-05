@@ -27,7 +27,30 @@ function unescapeICS(text) {
   );
 }
 
+// RFC 5545 §3.1: a content line is at most 75 octets and is folded with CRLF
+// plus one space. Iterate code points so a multi-byte character is never split.
+function foldICS(line) {
+  const parts = [];
+  let current = '';
+  let octets = 0;
+  for (const character of line) {
+    const codePoint = character.codePointAt(0);
+    const size = codePoint < 0x80 ? 1 : codePoint < 0x800 ? 2 : codePoint < 0x10000 ? 3 : 4;
+    if (octets + size > 75) {
+      parts.push(current);
+      current = ' ' + character;
+      octets = 1 + size;
+    } else {
+      current += character;
+      octets += size;
+    }
+  }
+  parts.push(current);
+  return parts.join('\r\n');
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.escapeICS = escapeICS;
   globalThis.unescapeICS = unescapeICS;
+  globalThis.foldICS = foldICS;
 }
