@@ -33,11 +33,6 @@ function timeZoneOrNull(timezone?: string): string | null {
   }
 }
 
-// A bad zone from the client must not fail the capture; treat it as UTC.
-function usableTimeZone(timezone?: string): string {
-  return timeZoneOrNull(timezone) ?? "UTC";
-}
-
 // The calendar date `now` falls on in `timezone`, as UTC midnight of that date
 // so day arithmetic stays calendar arithmetic.
 function calendarDate(now: Date, timezone: string): Date {
@@ -53,7 +48,9 @@ function calendarDate(now: Date, timezone: string): Date {
 }
 
 function buildSharedRules(now: Date, defaultTimezone?: string): string {
-  const todayDate = calendarDate(now, usableTimeZone(defaultTimezone));
+  // A zone the date math rejects must never be echoed back as an instruction.
+  const calendarZone = timeZoneOrNull(defaultTimezone);
+  const todayDate = calendarDate(now, calendarZone ?? "UTC");
   const today = todayDate.toISOString().substring(0, 10);
   const todayDay = DAY_NAMES[todayDate.getUTCDay()];
   // Pre-compute next 7 days so the model doesn't have to do day-of-week arithmetic
@@ -62,8 +59,8 @@ function buildSharedRules(now: Date, defaultTimezone?: string): string {
     d.setUTCDate(d.getUTCDate() + i);
     return `${DAY_NAMES[d.getUTCDay()]} = ${d.toISOString().substring(0, 10)}`;
   }).join(', ');
-  const tzRule = defaultTimezone
-    ? `- This event is for a calendar in the "${defaultTimezone}" timezone. If the source material explicitly mentions a different timezone, use that. Otherwise, set the "timezone" field to "${defaultTimezone}".`
+  const tzRule = calendarZone
+    ? `- This event is for a calendar in the "${calendarZone}" timezone. If the source material explicitly mentions a different timezone, use that. Otherwise, set the "timezone" field to "${calendarZone}".`
     : `- If the source material mentions a timezone or a location that implies one, include a "timezone" field with the IANA timezone identifier (e.g., "America/New_York"). If no timezone is mentioned or inferable, omit the field.`;
   return `Rules:
 - Today is ${todayDay}, ${today}. The next 7 days are: ${upcoming}. Use these dates when a day of the week is mentioned — do NOT compute day-of-week yourself, use the mapping above.

@@ -66,4 +66,8 @@ Deno.test("an unusable calendar timezone falls back to UTC", () => {
     prompt.includes("Friday, 2026-12-04"),
     `expected UTC fallback for an invalid zone, got:\n${prompt}`,
   );
+  assert(
+    !prompt.includes("Not/AZone"),
+    `the prompt must not name a zone the date math rejected, got:\n${prompt}`,
+  );
 });
