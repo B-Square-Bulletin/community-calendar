@@ -79,7 +79,7 @@ export async function handler(req: Request): Promise<Response> {
 
     // Get user's enrichments for these events
     const eventIds = (picks || []).map((p: any) => p.event_id).filter(Boolean);
-    const { data: enrichments } = await supabase
+    const { data: enrichments, error: enrichmentsError } = await supabase
       .from("event_enrichments")
       .select("*")
       .eq("curator_id", userId)
@@ -93,6 +93,16 @@ export async function handler(req: Request): Promise<Response> {
     if (picksError) {
       console.error("Error fetching picks:", picksError);
       return new Response(JSON.stringify({ error: "Failed to fetch picks" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // A failed enrichment read must not render a feed that silently drops the
+    // curator's overrides; fail like the picks and duplicate-group reads.
+    if (enrichmentsError) {
+      console.error("Error fetching enrichments:", enrichmentsError);
+      return new Response(JSON.stringify({ error: "Failed to fetch enrichments" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

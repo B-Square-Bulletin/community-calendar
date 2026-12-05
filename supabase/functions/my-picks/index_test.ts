@@ -66,26 +66,33 @@ interface StubResult {
   restore: () => void;
 }
 
-function stubSupabase(pick: any): StubResult {
+function stubSupabase(
+  pick: any,
+  { enrichmentFails = false } = {},
+): StubResult {
   const originalFetch = globalThis.fetch;
   const urls: string[] = [];
   globalThis.fetch = ((input: RequestInfo | URL) => {
     const url = requestUrl(input);
     urls.push(url);
-    const json = (body: unknown) =>
+    const json = (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), {
-        status: 200,
+        status,
         headers: { "Content-Type": "application/json" },
       });
     if (url.includes("/rest/v1/feed_tokens")) return Promise.resolve(json({ user_id: "user-1" }));
     if (url.includes("/rest/v1/picks")) return Promise.resolve(json([pick]));
     if (url.includes("/rest/v1/event_enrichments")) {
+      if (enrichmentFails) {
+        return Promise.resolve(json({ message: "transient failure" }, 500));
+      }
       return Promise.resolve(json([
         {
           event_id: 1,
           rrule: "FREQ=WEEKLY;BYDAY=TH",
           categories: null,
-          notes: null,
+          notes: "Bring a friend",
+          location: "The Back Room",
           updated_at: null,
         },
       ]));
@@ -122,6 +129,40 @@ Deno.test("a recurring Pick renders with the city's TZID and wall clock", async 
       !stub.urls.some((url) => url.includes("raw.githubusercontent.com")),
       `the feed fetched its timezone map over the network: ${stub.urls.join(", ")}`,
     );
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
+Deno.test("a successful enrichment query keeps recurrence, notes and location overrides", async () => {
+  const restoreEnv = useSupabaseEnv();
+  const stub = stubSupabase(pickedEvent("bloomington"));
+
+  try {
+    const resp = await handler(feedRequest());
+    const body = await resp.text();
+
+    assert(resp.status === 200, `expected 200, got ${resp.status}: ${body}`);
+    assert(body.includes("RRULE:FREQ=WEEKLY;BYDAY=TH"), `recurrence override missing: ${body}`);
+    assert(body.includes("LOCATION:The Back Room"), `location override missing: ${body}`);
+    assert(body.includes("DESCRIPTION:Bring a friend"), `notes override missing: ${body}`);
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
+Deno.test("a failed enrichment query returns 500 instead of a feed without overrides", async () => {
+  const restoreEnv = useSupabaseEnv();
+  const stub = stubSupabase(pickedEvent("bloomington"), { enrichmentFails: true });
+
+  try {
+    const resp = await handler(feedRequest());
+    const body = await resp.text();
+
+    assert(resp.status === 500, `expected 500, got ${resp.status}: ${body}`);
+    assert(!body.includes("BEGIN:VCALENDAR"), `returned a feed without overrides: ${body}`);
   } finally {
     stub.restore();
     restoreEnv();
