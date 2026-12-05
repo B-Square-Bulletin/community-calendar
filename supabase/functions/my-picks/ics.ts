@@ -7,6 +7,7 @@
 import "../_shared/ics_text.js";
 
 const escapeICS: (text: string | null) => string = (globalThis as any).escapeICS;
+const foldICS: (line: string) => string = (globalThis as any).foldICS;
 
 // Format date for ICS as UTC (YYYYMMDDTHHMMSSZ)
 function formatICSDateUTC(isoString: string): string {
@@ -125,5 +126,5 @@ export function generateICS(events: any[], calendarName: string, cityTimezones: 
   }
 
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return lines.map(foldICS).join("\r\n");
 }
