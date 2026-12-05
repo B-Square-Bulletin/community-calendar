@@ -89,6 +89,45 @@ class TestRunRowsRecordsOnFailure:
         assert recorded == [row]
 
 
+class TestRunRowsTimeout:
+    """A Source that outlives the per-run limit is a failure, not a quiet Source.
+
+    ADR 0018: the run is killed and reported failed, its source id is recorded,
+    and it stays out of the ran-source manifest so the loader keeps its rows.
+    """
+
+    def test_timed_out_scraper_fails_and_the_next_row_still_runs(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        recorded: list[dict] = []
+        monkeypatch.setattr(rs, "record_source_id", recorded.append)
+
+        ok_path = tmp_path / "cities" / "bloomington" / "ok.ics"
+        ok_path.parent.mkdir(parents=True)
+        slow = _row(
+            id=1,
+            name="Slow",
+            scraper_cmd="python -c 'import time; time.sleep(2)'",
+        )
+        ok = _row(
+            id=2,
+            name="OK",
+            url="cities/bloomington/ok.ics",
+            scraper_cmd=(
+                'python -c "from pathlib import Path; '
+                "Path('cities/bloomington/ok.ics').write_text("
+                "'BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n')\""
+            ),
+        )
+
+        failures = rs.run_rows("bloomington", [slow, ok], "3", timeout_seconds=0.2)
+
+        assert failures == 1
+        assert [row["name"] for row in recorded] == ["Slow", "OK"]
+        # The timed-out row keeps its old rows; only the successful run counts.
+        assert (ok_path.parent / "ran_sources.txt").read_text() == "ok\n"
+        assert ok_path.exists()
+
+
 class TestRecordRanIfSuccess:
     """Only a clean exit with a real calendar marks a source as ran (#233)."""
 

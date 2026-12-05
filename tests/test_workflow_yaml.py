@@ -27,6 +27,9 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.build_summary import STEP_LABELS  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from run_scrapers_from_db import DEFAULT_SCRAPER_TIMEOUT_SECONDS  # noqa: E402
+
 WORKFLOW_DIR = ROOT / ".github" / "workflows"
 WORKFLOWS = sorted(WORKFLOW_DIR.glob("*.yml")) + sorted(WORKFLOW_DIR.glob("*.yaml"))
 
@@ -57,6 +60,29 @@ REQUIRED_CHECKS = {
     "Lint",
     "actionlint",
 }
+
+
+# A runner bug must not hold a runner for the platform's six-hour default, so
+# the job cap is a backstop above every scraper's per-run limit.
+def test_build_job_timeout_exceeds_the_sum_of_scraper_limits():
+    path = WORKFLOW_DIR / "generate-calendar.yml"
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    job = doc["jobs"]["generate-calendar"]
+    cap_minutes = job.get("timeout-minutes")
+    assert isinstance(cap_minutes, int) and cap_minutes > 0, (
+        f"{path.name} must declare a job timeout-minutes backstop, got {cap_minutes!r}"
+    )
+
+    rows = 0
+    for manifest in (ROOT / "cities").glob("*/feeds.txt"):
+        text = manifest.read_text(encoding="utf-8")
+        rows = max(rows, sum(1 for line in text.splitlines() if line.startswith("# cmd:")))
+    if rows == 0:
+        pytest.skip("no tracked scraper manifest to size the job cap against")
+    assert cap_minutes * 60 > rows * DEFAULT_SCRAPER_TIMEOUT_SECONDS, (
+        f"The job cap ({cap_minutes} min) must exceed the worst-case sum of "
+        f"per-scraper limits ({rows} rows x {DEFAULT_SCRAPER_TIMEOUT_SECONDS}s)."
+    )
 
 
 def test_pr_check_names_match_ruleset():
