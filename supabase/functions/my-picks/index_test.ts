@@ -81,7 +81,7 @@ function stubSupabase(
         headers: { "Content-Type": "application/json" },
       });
     if (url.includes("/rest/v1/feed_tokens")) return Promise.resolve(json({ user_id: "user-1" }));
-    if (url.includes("/rest/v1/picks")) return Promise.resolve(json([pick]));
+    if (url.includes("/rest/v1/picks")) return Promise.resolve(json(pick ? [pick] : []));
     if (url.includes("/rest/v1/event_enrichments")) {
       if (enrichmentFails) {
         return Promise.resolve(json({ message: "transient failure" }, 500));
@@ -128,6 +128,27 @@ Deno.test("a recurring Pick renders with the city's TZID and wall clock", async 
     assert(
       !stub.urls.some((url) => url.includes("raw.githubusercontent.com")),
       `the feed fetched its timezone map over the network: ${stub.urls.join(", ")}`,
+    );
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
+Deno.test("a user with no Picks gets an empty feed without an enrichment query", async () => {
+  const restoreEnv = useSupabaseEnv();
+  const stub = stubSupabase(null);
+
+  try {
+    const resp = await handler(feedRequest());
+    const body = await resp.text();
+
+    assert(resp.status === 200, `expected 200, got ${resp.status}: ${body}`);
+    assert(body.includes("BEGIN:VCALENDAR"), `expected an empty calendar: ${body}`);
+    assert(!body.includes("BEGIN:VEVENT"), `expected no events: ${body}`);
+    assert(
+      !stub.urls.some((url) => url.includes("/rest/v1/event_enrichments")),
+      `queried enrichments with no Picks: ${stub.urls.join(", ")}`,
     );
   } finally {
     stub.restore();

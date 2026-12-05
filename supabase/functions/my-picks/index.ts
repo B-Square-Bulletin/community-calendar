@@ -77,13 +77,17 @@ export async function handler(req: Request): Promise<Response> {
       `)
       .eq("user_id", userId);
 
-    // Get user's enrichments for these events
+    // Get user's enrichments for these events. With no Picks there are no
+    // overrides to look up, and an empty IN list is a needless filter
+    // (matching the group-membership guard below).
     const eventIds = (picks || []).map((p: any) => p.event_id).filter(Boolean);
-    const { data: enrichments, error: enrichmentsError } = await supabase
-      .from("event_enrichments")
-      .select("*")
-      .eq("curator_id", userId)
-      .in("event_id", eventIds);
+    const { data: enrichments, error: enrichmentsError } = eventIds.length
+      ? await supabase
+        .from("event_enrichments")
+        .select("*")
+        .eq("curator_id", userId)
+        .in("event_id", eventIds)
+      : { data: [], error: null };
 
     // Create a map of enrichments by event_id
     const enrichmentMap = new Map(
