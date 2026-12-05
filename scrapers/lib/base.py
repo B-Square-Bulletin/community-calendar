@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from icalendar import Calendar, Event
 
 from .horizon import horizon_end, within
-from .utils import generate_uid
+from .utils import generate_uid, stable_uid
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -110,6 +110,17 @@ class BaseScraper(ABC):
         Returns list of event dicts with keys:
         - title, dtstart, dtend, url, location, description
         """
+
+    def fallback_uid(self, data: dict[str, Any]) -> str:
+        """Stable uid for an event that carries no source-supplied uid."""
+        return stable_uid(
+            data.get("title") or "",
+            data["dtstart"],
+            data.get("location"),
+            data.get("url"),
+            self.domain,
+            default_url=self.default_url,
+        )
 
     def create_calendar(self, events: list[dict[str, Any]]) -> Calendar:
         """Create an iCalendar from parsed events."""

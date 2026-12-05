@@ -11,6 +11,7 @@ from .utils import (
     generate_uid,
     parse_date_flexible,
     parse_time_flexible,
+    stable_uid,
 )
 from .wild_apricot_rss import WildApricotRssScraper
 
@@ -37,4 +38,5 @@ __all__ = [
     "parse_date_flexible",
     "parse_location",
     "parse_time_flexible",
+    "stable_uid",
 ]

@@ -81,6 +81,43 @@ def generate_uid(title: str, dtstart: datetime, domain: str) -> str:
     return f"{uid_hash}@{domain}"
 
 
+def _identity_text(value: str | None) -> str:
+    """Collapse whitespace and case so cosmetic edits keep the identity."""
+    return " ".join((value or "").split()).casefold()
+
+
+def stable_uid(
+    title: str,
+    dtstart: datetime,
+    location: str | None,
+    url: str | None,
+    domain: str,
+    default_url: str | None = None,
+) -> str:
+    """Fallback identity for a scraper event that supplies no uid.
+
+    A per-event URL is the strongest identity; the source's default URL is
+    shared by every event and is never used. Otherwise the key is the cleaned
+    title, the local calendar date, and the location, so a reschedule keeps the
+    row. A title change is still a new identity.
+    """
+    own_url = (url or "").strip()
+    if own_url == (default_url or "").strip():
+        own_url = ""
+    if own_url:
+        identity = own_url
+    else:
+        identity = "|".join(
+            (
+                _identity_text(title),
+                dtstart.date().isoformat(),
+                _identity_text(location),
+            )
+        )
+    uid_hash = hashlib.md5(identity.encode()).hexdigest()
+    return f"{uid_hash}@{domain}"
+
+
 def append_source(description: str, source: str) -> str:
     """Append source attribution to description."""
     desc = (description or "").rstrip()
