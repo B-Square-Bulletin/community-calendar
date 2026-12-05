@@ -225,3 +225,31 @@ def test_an_ongoing_multi_day_event_survives_to_events_json(tmp_path):
     events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
 
     assert [event["title"] for event in events] == ["Long Festival"]
+
+
+def test_an_ongoing_cross_month_event_survives_the_stale_url_filter(tmp_path):
+    """An already-running event is not a stale future listing, whatever its URL."""
+    now = datetime.now(UTC)
+    started = (now - timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    ends = (now + timedelta(days=2)).strftime("%Y%m%dT%H%M%SZ")
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    running = make_vevent("Cross Month Fest", f"DTSTART:{started}", f"DTEND:{ends}", "uid-cross")
+    running = running.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/festival\r\nEND:VEVENT"
+    )
+    future_start = (now + timedelta(days=3)).strftime("%Y%m%dT%H%M%SZ")
+    future_end = (now + timedelta(days=4)).strftime("%Y%m%dT%H%M%SZ")
+    stale = make_vevent(
+        "Stale Future", f"DTSTART:{future_start}", f"DTEND:{future_end}", "uid-stale"
+    )
+    stale = stale.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/other\r\nEND:VEVENT"
+    )
+    (tmp_path / "alpha.ics").write_text(
+        make_ics(running + stale, vtimezone=VTIMEZONE_LA), encoding="utf-8"
+    )
+
+    combined = _combine(tmp_path)
+
+    assert "Cross Month Fest" in combined
+    assert "Stale Future" not in combined

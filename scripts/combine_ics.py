@@ -421,6 +421,14 @@ def extract_field(event_content, field_name):
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
 
+def _is_running(event, now):
+    """True while the event has already started and its end is still ahead."""
+    end = event.get("dtend")
+    return event["dtstart"].replace(tzinfo=UTC) < now and bool(
+        end and end.replace(tzinfo=UTC) > now
+    )
+
+
 def _url_predates_window(event_content, now):
     """Return True if the event URL contains a /YYYY/MM/ path before the current month.
 
@@ -572,10 +580,14 @@ def combine_ics_files(
 
             # Filter out events whose URL contains a /YYYY/MM/ path predating the build window.
             # Scrapers that infer year from month/day can project old posts into the future;
-            # the URL's embedded date is a reliable signal that the event is stale.
+            # the URL's embedded date is a reliable signal that the event is stale. An
+            # event that is already running is not a projected future listing, so it
+            # keeps its place even when its URL dates to before the current month.
             before_filter = len(future_events)
             future_events = [
-                e for e in future_events if not _url_predates_window(e["content"], now)
+                e
+                for e in future_events
+                if _is_running(e, now) or not _url_predates_window(e["content"], now)
             ]
             url_date_filtered = before_filter - len(future_events)
             if url_date_filtered:
