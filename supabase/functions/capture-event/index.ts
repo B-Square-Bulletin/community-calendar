@@ -21,16 +21,42 @@ const EVENT_JSON_FORMAT = `{
   "recurrence_until": "ISO8601 date (YYYY-MM-DD) when a recurring series ends, or null"
 }`;
 
-function getSharedRules(defaultTimezone?: string): string {
-  const now = new Date();
-  const today = now.toISOString().substring(0, 10);
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const todayDay = dayNames[now.getUTCDay()];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// A bad zone from the client must not fail the capture; treat it as UTC.
+function usableTimeZone(timezone?: string): string {
+  if (!timezone) return "UTC";
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    return timezone;
+  } catch {
+    return "UTC";
+  }
+}
+
+// The calendar date `now` falls on in `timezone`, as UTC midnight of that date
+// so day arithmetic stays calendar arithmetic.
+function calendarDate(now: Date, timezone: string): Date {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) =>
+    Number(parts.find((p) => p.type === type)!.value);
+  return new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
+}
+
+function buildSharedRules(now: Date, defaultTimezone?: string): string {
+  const todayDate = calendarDate(now, usableTimeZone(defaultTimezone));
+  const today = todayDate.toISOString().substring(0, 10);
+  const todayDay = DAY_NAMES[todayDate.getUTCDay()];
   // Pre-compute next 7 days so the model doesn't have to do day-of-week arithmetic
   const upcoming = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now);
+    const d = new Date(todayDate);
     d.setUTCDate(d.getUTCDate() + i);
-    return `${dayNames[d.getUTCDay()]} = ${d.toISOString().substring(0, 10)}`;
+    return `${DAY_NAMES[d.getUTCDay()]} = ${d.toISOString().substring(0, 10)}`;
   }).join(', ');
   const tzRule = defaultTimezone
     ? `- This event is for a calendar in the "${defaultTimezone}" timezone. If the source material explicitly mentions a different timezone, use that. Otherwise, set the "timezone" field to "${defaultTimezone}".`
@@ -47,18 +73,18 @@ ${tzRule}
 - Return ONLY the JSON object, no markdown or explanation.`;
 }
 
-function getImageExtractionPrompt(defaultTimezone?: string): string {
+export function buildImageExtractionPrompt(now: Date, defaultTimezone?: string): string {
   return `Extract event details from this poster image. Return ONLY valid JSON, no other text:
 ${EVENT_JSON_FORMAT}
 
-${getSharedRules(defaultTimezone)}`;
+${buildSharedRules(now, defaultTimezone)}`;
 }
 
-function getAudioExtractionPrompt(defaultTimezone?: string): string {
+export function buildAudioExtractionPrompt(now: Date, defaultTimezone?: string): string {
   return `Extract event details from this transcript of an audio recording (e.g., a voice memo, radio ad, or voicemail about an event). Return ONLY valid JSON, no other text:
 ${EVENT_JSON_FORMAT}
 
-${getSharedRules(defaultTimezone)}
+${buildSharedRules(now, defaultTimezone)}
 - The transcript may contain filler words, false starts, or informal speech — extract the key event details.
 - For the url field: if the speaker says a website URL (e.g., "newworldballet.com", "check out srnow.org"), capture it as a full URL (add https:// if needed). If they mention a platform without a specific URL (e.g., "it's on meetup", "check eventbrite"), construct a search URL:
   - Facebook: https://www.facebook.com/search/top/?q={event+name+city}
@@ -208,7 +234,7 @@ async function extractEventFromImage(imageBytes: Uint8Array, mediaType: string, 
       type: "image",
       source: { type: "base64", media_type: mediaType, data: base64 },
     },
-    { type: "text", text: getImageExtractionPrompt(defaultTimezone) },
+    { type: "text", text: buildImageExtractionPrompt(new Date(), defaultTimezone) },
   ]);
 }
 
@@ -264,7 +290,7 @@ async function extractEventFromAudio(audioBytes: Uint8Array<ArrayBuffer>, mediaT
   const event = await callClaude([
     {
       type: "text",
-      text: `${getAudioExtractionPrompt(defaultTimezone)}\n\nTranscript:\n${transcript}`,
+      text: `${buildAudioExtractionPrompt(new Date(), defaultTimezone)}\n\nTranscript:\n${transcript}`,
     },
   ]);
 
