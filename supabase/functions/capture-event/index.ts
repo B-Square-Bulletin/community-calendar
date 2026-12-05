@@ -23,7 +23,7 @@ const EVENT_JSON_FORMAT = `{
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function validTimeZone(timezone?: string): string | null {
+function timeZoneOrNull(timezone?: string): string | null {
   if (!timezone) return null;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: timezone });
@@ -35,7 +35,7 @@ function validTimeZone(timezone?: string): string | null {
 
 // A bad zone from the client must not fail the capture; treat it as UTC.
 function usableTimeZone(timezone?: string): string {
-  return validTimeZone(timezone) ?? "UTC";
+  return timeZoneOrNull(timezone) ?? "UTC";
 }
 
 // The calendar date `now` falls on in `timezone`, as UTC midnight of that date
@@ -110,7 +110,7 @@ function applyTimezoneOffset(
   if (/[+-]\d{2}(:\d{2})?$/.test(naiveDatetime) || naiveDatetime.endsWith("Z")) {
     return naiveDatetime;
   }
-  const zone = validTimeZone(timezone) ?? validTimeZone(calendarTimezone);
+  const zone = timeZoneOrNull(timezone) ?? timeZoneOrNull(calendarTimezone);
   if (!zone) return naiveDatetime;
   // Compute the UTC offset for this timezone at the given wall-clock time
   const fakeUtc = new Date(naiveDatetime + "Z");

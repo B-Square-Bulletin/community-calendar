@@ -230,7 +230,10 @@ def generate(city, events, outdir, state_dir, now):
         end = parse_dt(ev.get("end_time"))
         # An event with an end stays while it is still running, even if it
         # started days ago; one without an end keeps the 12-hour grace.
-        still_running = end > now if end else start and start >= now - timedelta(hours=12)
+        if end:
+            still_running = end > now
+        else:
+            still_running = start is not None and start >= now - timedelta(hours=12)
         if start and start <= horizon and still_running:
             upcoming.append((start, ev))
     upcoming.sort(key=lambda pair: pair[0])

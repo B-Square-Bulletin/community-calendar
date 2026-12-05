@@ -204,6 +204,34 @@ Deno.test("an empty payload still sweeps the sources that ran", async () => {
   }
 });
 
+Deno.test("a payload whose events all lack source_uid sweeps nothing", async () => {
+  const restoreEnv = useLoaderEnv();
+  const stub = stubSupabase(() => false);
+
+  try {
+    // The upsert drops every event without a source_uid, so the keep list is
+    // empty. Sweeping here would delete every row for the manifest's sources
+    // with nothing to replace them.
+    const resp = await handler(
+      loadRequest([
+        {
+          source_id: "src-a",
+          title: "No stable uid",
+          start_time: "2030-04-05T04:00:00+00:00",
+        },
+      ], ["src-a", "src-quiet"]),
+    );
+
+    assert(resp.status === 200, `expected 200, got ${resp.status}`);
+    assert(stub.rpcs.length === 0, `expected no sweep call, got ${stub.rpcs.length}`);
+    const body = await resp.json();
+    assert(body.deleted === 0, `expected nothing swept, got ${JSON.stringify(body)}`);
+  } finally {
+    stub.restore();
+    restoreEnv();
+  }
+});
+
 Deno.test("a present but empty manifest sweeps nothing", async () => {
   const restoreEnv = useLoaderEnv();
   const stub = stubSupabase(() => false);
