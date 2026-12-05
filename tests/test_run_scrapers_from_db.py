@@ -96,7 +96,9 @@ class TestRunRowsTimeout:
     and it stays out of the ran-source manifest so the loader keeps its rows.
     """
 
-    def test_timed_out_scraper_fails_and_the_next_row_still_runs(self, tmp_path, monkeypatch):
+    def test_timed_out_scraper_fails_and_the_next_row_still_runs(
+        self, tmp_path, monkeypatch, capsys
+    ):
         monkeypatch.setattr(rs, "ROOT", tmp_path)
         recorded: list[dict] = []
         monkeypatch.setattr(rs, "record_source_id", recorded.append)
@@ -106,7 +108,9 @@ class TestRunRowsTimeout:
         slow = _row(
             id=1,
             name="Slow",
-            scraper_cmd="python -c 'import time; time.sleep(2)'",
+            scraper_cmd=(
+                "python -c 'import time; print(\"Fetching page 3\", flush=True); time.sleep(2)'"
+            ),
         )
         ok = _row(
             id=2,
@@ -126,6 +130,11 @@ class TestRunRowsTimeout:
         # The timed-out row keeps its old rows; only the successful run counts.
         assert (ok_path.parent / "ran_sources.txt").read_text() == "ok\n"
         assert ok_path.exists()
+        # TimeoutExpired.stdout is bytes even with text=True; the log must not
+        # print a b'...' literal in the place a human reads to diagnose it.
+        out = capsys.readouterr().out
+        assert "Fetching page 3" in out
+        assert "b'Fetching" not in out
 
 
 class TestRecordRanIfSuccess:

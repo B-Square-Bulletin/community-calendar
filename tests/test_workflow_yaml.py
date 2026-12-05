@@ -74,7 +74,9 @@ def test_build_job_timeout_exceeds_the_sum_of_scraper_limits():
     )
 
     # The job loops `for city in "${CITIES[@]}"`, so its worst case is every
-    # scraper row across every city, not the largest city's row count.
+    # scraper row across every city, not the largest city's row count. Tracked
+    # manifests are a lower bound: the feeds table is the execution authority,
+    # so a live DB with more rows is not visible here.
     rows = sum(
         1
         for manifest in (ROOT / "cities").glob("*/feeds.txt")

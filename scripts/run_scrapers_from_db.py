@@ -274,6 +274,10 @@ def run_rows(
             )
         except subprocess.TimeoutExpired as exc:
             for stream in (exc.stdout, exc.stderr):
+                # CPython leaves TimeoutExpired output as bytes even with
+                # text=True, so decode it before logging.
+                if isinstance(stream, bytes):
+                    stream = stream.decode("utf-8", "replace")
                 for line in (stream or "").splitlines():
                     print(f"[{city}][scraper] {line}")
             print(f"[{city}][scraper] EXIT 124 {label}")
