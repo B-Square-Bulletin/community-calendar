@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for export_feeds_txt.py's capability-URL guard.
+"""Tests for export_feeds_txt.py's feeds.txt output and capability-URL guard.
 
 The export copies feeds.url into cities/<city>/feeds.txt, which is committed to
 a public repo. A my-picks token is the only credential for that curator's saved
@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
+import download_feeds as df
 import export_feeds_txt as ex
 
 
@@ -104,6 +105,93 @@ def test_token_in_name_or_cmd_is_not_written(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "skipped" in out
     assert "token=" not in out
+
+
+def test_fallback_url_is_exported_on_the_metadata_line(tmp_path, monkeypatch):
+    """A credential-less fork reads feeds.txt, so a source's human-facing page
+    must travel with the feed URL (events with no URL of their own link there)."""
+    text = _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "No own URLs",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": "https://example.invalid/calendar",
+            }
+        ],
+    )
+
+    assert "# No own URLs | https://example.invalid/calendar\n" in text
+
+
+def test_row_without_fallback_url_keeps_plain_name_line(tmp_path, monkeypatch):
+    text = _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "Plain",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": None,
+            }
+        ],
+    )
+
+    assert "# Plain\n" in text
+    assert "# Plain |" not in text
+
+
+def test_tokenized_fallback_url_is_not_written(tmp_path, monkeypatch, capsys):
+    text = _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "Leaked fallback",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": ("https://ref.supabase.co/functions/v1/my-picks?token=abc"),
+            }
+        ],
+    )
+
+    assert "example.invalid" not in text
+    assert "Leaked fallback" not in text
+    assert "token=abc" not in text
+    assert "skipped" in capsys.readouterr().out
+
+
+def test_download_parser_reads_exported_fallback_line(tmp_path, monkeypatch):
+    """Round trip: the line the exporter writes is the line the fork's
+    download_feeds parser consumes."""
+    _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "No own URLs",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": "https://example.invalid/calendar",
+            }
+        ],
+    )
+    feeds_file = tmp_path / "cities" / "bloomington" / "feeds.txt"
+
+    assert list(df.parse_feeds_txt(feeds_file)) == [
+        (
+            "https://example.invalid/events.ics",
+            "No own URLs",
+            "https://example.invalid/calendar",
+        )
+    ]
 
 
 def test_failed_query_is_reported_as_failure(tmp_path, monkeypatch):
