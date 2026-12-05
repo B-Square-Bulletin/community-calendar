@@ -89,6 +89,26 @@ class TestRunRowsRecordsOnFailure:
         assert recorded == [row]
 
 
+class TestScraperTimeoutSetting:
+    """A bad override must not abort the run before any scraper starts."""
+
+    def test_unset_uses_the_default(self, monkeypatch):
+        monkeypatch.delenv("SCRAPER_TIMEOUT_SECONDS", raising=False)
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_blank_uses_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "")
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_invalid_uses_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "soon")
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_a_number_overrides_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "42.5")
+        assert rs.scraper_timeout_seconds() == 42.5
+
+
 class TestRunRowsTimeout:
     """A Source that outlives the per-run limit is a failure, not a quiet Source.
 

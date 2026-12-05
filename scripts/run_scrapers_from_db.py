@@ -41,6 +41,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SCRAPER_TIMEOUT_SECONDS = 180
 
 
+def scraper_timeout_seconds() -> float:
+    """The per-run limit; an empty or invalid override falls back to the default."""
+    raw = os.environ.get("SCRAPER_TIMEOUT_SECONDS")
+    try:
+        return float(raw) if raw else DEFAULT_SCRAPER_TIMEOUT_SECONDS
+    except ValueError:
+        return DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+
 def load_dotenv(path: Path) -> list[str]:
     """Load simple KEY=VALUE lines from .env without overriding existing env."""
     loaded: list[str] = []
@@ -331,7 +340,7 @@ def main() -> int:
         args.city,
         rows,
         args.months,
-        float(os.environ.get("SCRAPER_TIMEOUT_SECONDS", DEFAULT_SCRAPER_TIMEOUT_SECONDS)),
+        scraper_timeout_seconds(),
     )
     print(
         f"[db-first] city={args.city} ran={len(rows)} failures={failures} "
