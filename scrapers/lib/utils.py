@@ -5,14 +5,11 @@ import logging
 import random
 import re
 import time
-from typing import TYPE_CHECKING
+from datetime import date, datetime
 
 import requests
 
 from .timeutil import wall_clock
-
-if TYPE_CHECKING:
-    from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +71,7 @@ def fetch_with_retry(
     raise RuntimeError(f"Failed to fetch {url} after {max_retries} attempts")
 
 
-def generate_uid(title: str, dtstart: datetime, domain: str) -> str:
+def generate_uid(title: str, dtstart: datetime | date, domain: str) -> str:
     """Generate a unique ID for an event."""
     uid_str = f"{title}-{dtstart.isoformat()}"
     uid_hash = hashlib.md5(uid_str.encode()).hexdigest()
@@ -88,7 +85,7 @@ def _identity_text(value: str | None) -> str:
 
 def stable_uid(
     title: str,
-    dtstart: datetime,
+    dtstart: datetime | date,
     location: str | None,
     url: str | None,
     domain: str,
@@ -107,10 +104,11 @@ def stable_uid(
     if own_url:
         identity = own_url
     else:
+        local_date = dtstart.date() if isinstance(dtstart, datetime) else dtstart
         identity = "|".join(
             (
                 _identity_text(title),
-                dtstart.date().isoformat(),
+                local_date.isoformat(),
                 _identity_text(location),
             )
         )

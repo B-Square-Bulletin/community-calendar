@@ -15,6 +15,14 @@ Usage:
     # Re-key after a clean dry run.
     SUPABASE_URL=... SUPABASE_SERVICE_KEY=... \
         python scripts/rekey_fallback_uids.py --source "Sycamore Land Trust" --apply
+
+Warning: run --apply only when ticket 03 ships before the next Build. A Build
+between the two emits the old keys, sweeps the re-keyed rows as stale, and
+cascades the Picks on those rows.
+
+A row whose uid does not match the old formula stops the run. Use
+--assume-fallback only after checking that the row is a fallback row whose title
+was cleaned at the ICS boundary or whose source timezone differs from the city's.
 """
 
 from __future__ import annotations
@@ -28,7 +36,7 @@ import sys
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -36,7 +44,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scrapers"))
 
-from lib.utils import stable_uid  # noqa: E402
+from lib.utils import generate_uid, stable_uid  # noqa: E402
 
 PAGE_SIZE = 1000
 
@@ -46,6 +54,7 @@ class Change:
     event_id: int
     old_uid: str
     new_uid: str
+    legacy_uids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -59,6 +68,10 @@ class Collision:
 class Plan:
     changes: tuple[Change, ...]
     collisions: tuple[Collision, ...]
+
+    @property
+    def rekeyed(self) -> int:
+        return sum(change.old_uid != change.new_uid for change in self.changes)
 
 
 def load_city_timezones() -> dict[str, str]:
@@ -80,40 +93,73 @@ def _row_start(row: dict[str, Any], city_timezones: dict[str, str]) -> datetime:
     dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
     tz_name = city_timezones.get(row.get("city") or "")
     if not tz_name:
-        return dt
+        raise ValueError(
+            f"event {row.get('id')} has no known timezone for city {row.get('city')!r}"
+        )
     tz = ZoneInfo(tz_name)
     return dt.replace(tzinfo=tz) if dt.tzinfo is None else dt.astimezone(tz)
+
+
+def _legacy_uids(title: str, start: datetime, domain: str) -> tuple[str, ...]:
+    """Every key the old fallback formula can have produced for this row.
+
+    A scraper may have passed an aware source-local time, a naive wall clock,
+    UTC, or a date for an all-day event. The candidate that matches the row is
+    the one whose children still need to move.
+    """
+    candidates = (
+        start,
+        start.replace(tzinfo=None),
+        start.astimezone(UTC),
+        start.date(),
+    )
+    return tuple(dict.fromkeys(generate_uid(title, value, domain) for value in candidates))
 
 
 def _change(
     row: dict[str, Any],
     city_timezones: dict[str, str],
     default_urls: dict[str, str],
+    assume_fallback: bool = False,
 ) -> Change | None:
     old_uid = (row.get("source_uid") or "").strip()
     if not old_uid:
         return None
     domain = old_uid.rsplit("@", 1)[1] if "@" in old_uid else ""
+    title = row.get("title") or ""
+    start = _row_start(row, city_timezones)
     new_uid = stable_uid(
-        row.get("title") or "",
-        _row_start(row, city_timezones),
+        title,
+        start,
         row.get("location"),
         row.get("url"),
         domain,
         default_url=default_urls.get(row.get("source") or ""),
     )
-    return Change(int(row["id"]), old_uid, new_uid)
+    legacy_uids = _legacy_uids(title, start, domain)
+    if old_uid not in legacy_uids and old_uid != new_uid and not assume_fallback:
+        raise ValueError(
+            f"event {row.get('id')} has source_uid {old_uid!r}, which is not an old "
+            f"fallback uid; is {row.get('source')!r} a fallback-uid source? "
+            "If the title was cleaned at the ICS boundary, re-run with --assume-fallback."
+        )
+    return Change(int(row["id"]), old_uid, new_uid, legacy_uids)
 
 
 def plan_rekey(
     rows: list[dict[str, Any]],
     city_timezones: dict[str, str] | None = None,
     default_urls: dict[str, str] | None = None,
+    assume_fallback: bool = False,
 ) -> Plan:
     """Map every row to its stable key and name every pair that would collide."""
     timezones = load_city_timezones() if city_timezones is None else city_timezones
     defaults = default_urls or {}
-    changes = [change for row in rows if (change := _change(row, timezones, defaults)) is not None]
+    changes = [
+        change
+        for row in rows
+        if (change := _change(row, timezones, defaults, assume_fallback)) is not None
+    ]
 
     by_new_uid: dict[str, list[Change]] = {}
     for change in changes:
@@ -126,28 +172,38 @@ def plan_rekey(
             sorted(group, key=lambda change: change.event_id), 2
         )
     ]
-    return Plan(
-        tuple(change for change in changes if change.old_uid != change.new_uid),
-        tuple(collisions),
-    )
+    return Plan(tuple(changes), tuple(collisions))
 
 
 def apply_plan(plan: Plan, patch) -> None:
-    """Move the event key first so the child triggers copy the new value."""
+    """Move the event key first so the child triggers copy the new value.
+
+    Already-moved rows stay in the plan so a re-run after a partial apply can
+    repair the child keys that were left behind.
+    """
     if plan.collisions:
         raise RuntimeError("refusing to re-key while two old events share a new key")
     for change in plan.changes:
-        patch("events", {"id": f"eq.{change.event_id}"}, {"source_uid": change.new_uid})
-        patch(
-            "event_enrichments",
-            {"source_uid": f"eq.{change.old_uid}"},
-            {"source_uid": change.new_uid},
-        )
-        patch(
-            "category_overrides",
-            {"source_uid": f"eq.{change.old_uid}"},
-            {"source_uid": change.new_uid},
-        )
+        if change.old_uid != change.new_uid:
+            patch("events", {"id": f"eq.{change.event_id}"}, {"source_uid": change.new_uid})
+        if change.old_uid in change.legacy_uids:
+            legacy_keys = (change.old_uid,)
+        elif change.old_uid == change.new_uid:
+            legacy_keys = change.legacy_uids
+        else:
+            # --assume-fallback row: the current key is the one children use.
+            legacy_keys = tuple(dict.fromkeys((change.old_uid, *change.legacy_uids)))
+        for legacy_uid in legacy_keys:
+            patch(
+                "event_enrichments",
+                {"source_uid": f"eq.{legacy_uid}"},
+                {"source_uid": change.new_uid},
+            )
+            patch(
+                "category_overrides",
+                {"source_uid": f"eq.{legacy_uid}"},
+                {"source_uid": change.new_uid},
+            )
 
 
 def _request(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
@@ -240,6 +296,15 @@ def main(argv: list[str] | None = None) -> int:
         metavar="SOURCE=URL",
         help="Override the Source's fallback URL (repeatable); a row URL equal to it is not identity",
     )
+    parser.add_argument(
+        "--assume-fallback",
+        action="store_true",
+        help=(
+            "Re-key rows whose uid does not match the old formula. Use only after "
+            "checking that the row is a fallback row with a cleaned title or a "
+            "source timezone different from the city's."
+        ),
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Report only (default)")
     mode.add_argument("--apply", action="store_true", help="Write the new keys")
@@ -260,7 +325,15 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--default-url must be SOURCE=URL")
         default_urls[source.strip()] = url.strip()
 
-    plan = plan_rekey(fetch_events(sources, args.city), default_urls=default_urls)
+    try:
+        plan = plan_rekey(
+            fetch_events(sources, args.city),
+            default_urls=default_urls,
+            assume_fallback=args.assume_fallback,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     for collision in plan.collisions:
         print(
             f"COLLISION {collision.new_uid}: "
@@ -277,11 +350,11 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
         apply_plan(plan, _patch)
-        print(f"Re-keyed {len(plan.changes)} event(s).")
+        print(f"Re-keyed {plan.rekeyed} event(s).")
         return 0
 
     print(
-        f"Dry run: {len(plan.changes)} event(s) would be re-keyed, "
+        f"Dry run: {plan.rekeyed} event(s) would be re-keyed, "
         f"{len(plan.collisions)} collision(s); nothing written."
     )
     return 0

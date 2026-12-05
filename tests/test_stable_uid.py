@@ -3,9 +3,11 @@
 
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -13,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import rekey_fallback_uids as rekey
 
 from scrapers.lib.base import BaseScraper
-from scrapers.lib.utils import stable_uid
+from scrapers.lib.utils import generate_uid, stable_uid
 
 TZ = ZoneInfo("America/Indiana/Indianapolis")
 DOMAIN = "sycamorelandtrust.org"
@@ -80,6 +82,13 @@ class TestStableUid:
         assert first == rescheduled
         assert first != stable_uid("Guided Hike", _event()["dtstart"], "Trail", "", DOMAIN)
 
+    def test_an_all_day_date_is_accepted(self):
+        first = stable_uid("Festival", date(2026, 7, 15), "Park", "", DOMAIN)
+        second = stable_uid("Festival", date(2026, 7, 15), "Park", "", DOMAIN)
+
+        assert first == second
+        assert first != stable_uid("Festival", date(2026, 7, 16), "Park", "", DOMAIN)
+
 
 class TestBaseFallbackUid:
     def test_the_source_default_url_is_not_identity(self):
@@ -97,11 +106,16 @@ class TestBaseFallbackUid:
         )
 
 
+def _legacy_uid(start_time: str, title: str = "Guided Hike") -> str:
+    start = datetime.fromisoformat(start_time).astimezone(TZ)
+    return generate_uid(title, start, DOMAIN)
+
+
 def _row(event_id, start_time, **overrides):
     row = {
         "id": event_id,
         "source": "Sycamore Land Trust",
-        "source_uid": f"old-{event_id}@{DOMAIN}",
+        "source_uid": _legacy_uid(start_time),
         "title": "Guided Hike",
         "start_time": start_time,
         "location": "Beanblossom Bottoms",
@@ -189,14 +203,11 @@ class TestBackfill:
 
     def test_apply_rekeys_the_event_and_both_durable_child_keys(self, monkeypatch):
         calls = []
+        row = _row(1, "2026-07-15T23:00:00+00:00")
         monkeypatch.setenv("SUPABASE_URL", "https://fake.supabase.co")
         monkeypatch.setenv("SUPABASE_SERVICE_KEY", "service-key")
         monkeypatch.setattr(rekey, "fetch_default_urls", lambda *args: {})
-        monkeypatch.setattr(
-            rekey,
-            "fetch_events",
-            lambda sources, city=None: [_row(1, "2026-07-15T23:00:00+00:00")],
-        )
+        monkeypatch.setattr(rekey, "fetch_events", lambda sources, city=None: [row])
         monkeypatch.setattr(rekey, "_patch", lambda *args: calls.append(args))
 
         assert rekey.main(["--source", "Sycamore Land Trust", "--apply"]) == 0
@@ -206,15 +217,62 @@ class TestBackfill:
             ("events", {"id": "eq.1"}, {"source_uid": new_uid}),
             (
                 "event_enrichments",
-                {"source_uid": f"eq.old-1@{DOMAIN}"},
+                {"source_uid": f"eq.{row['source_uid']}"},
                 {"source_uid": new_uid},
             ),
             (
                 "category_overrides",
-                {"source_uid": f"eq.old-1@{DOMAIN}"},
+                {"source_uid": f"eq.{row['source_uid']}"},
                 {"source_uid": new_uid},
             ),
         ]
+
+    def test_a_partial_apply_is_repaired_by_a_rerun(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        first_plan = rekey.plan_rekey([row])
+        applied = dict(row, source_uid=first_plan.changes[0].new_uid)
+        calls = []
+
+        rekey.apply_plan(rekey.plan_rekey([applied]), lambda *args: calls.append(args))
+
+        assert all(resource != "events" for resource, _, _ in calls)
+        patched = {(resource, filters["source_uid"]) for resource, filters, _ in calls}
+        assert ("event_enrichments", f"eq.{row['source_uid']}") in patched
+        assert ("category_overrides", f"eq.{row['source_uid']}") in patched
+
+    def test_a_non_fallback_uid_is_refused(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        row["source_uid"] = "de6306025af4c421e207e07a3069777e@visitbloomington.com"
+
+        with pytest.raises(ValueError, match="not an old fallback uid"):
+            rekey.plan_rekey([row])
+
+    def test_assume_fallback_allows_a_cleaned_title(self):
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        row["source_uid"] = "de6306025af4c421e207e07a3069777e@visitbloomington.com"
+
+        plan = rekey.plan_rekey([row], assume_fallback=True)
+
+        assert plan.changes[0].old_uid == row["source_uid"]
+
+    def test_a_non_fallback_source_is_refused_before_writing(self, monkeypatch, capsys):
+        calls = []
+        row = _row(1, "2026-07-15T23:00:00+00:00")
+        row["source_uid"] = "de6306025af4c421e207e07a3069777e@visitbloomington.com"
+        monkeypatch.setenv("SUPABASE_URL", "https://fake.supabase.co")
+        monkeypatch.setenv("SUPABASE_SERVICE_KEY", "service-key")
+        monkeypatch.setattr(rekey, "fetch_default_urls", lambda *args: {})
+        monkeypatch.setattr(rekey, "fetch_events", lambda sources, city=None: [row])
+        monkeypatch.setattr(rekey, "_patch", lambda *args: calls.append(args))
+
+        assert rekey.main(["--source", "Visit Bloomington", "--apply"]) == 1
+
+        assert calls == []
+        assert "not an old fallback uid" in capsys.readouterr().err
+
+    def test_an_unknown_city_timezone_fails(self):
+        with pytest.raises(ValueError, match="no known timezone"):
+            rekey.plan_rekey([_row(1, "2026-07-15T23:00:00+00:00", city="unknown")])
 
     def test_apply_refuses_to_run_while_keys_collide(self, monkeypatch, capsys):
         calls = []
