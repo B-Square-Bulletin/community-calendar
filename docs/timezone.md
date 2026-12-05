@@ -135,7 +135,7 @@ For **non-recurring events**: outputs UTC times with Z suffix (`DTSTART:20250327
 
 For **recurring events** (those with an RRULE): outputs local times with TZID (`DTSTART;TZID=America/Los_Angeles:20250326T180000`). This is critical because RRULE `BYDAY` expansion happens relative to the DTSTART timezone. A Wednesday 6pm Pacific event stored as Thursday 1am UTC would expand `BYDAY=WE` on the wrong day if the calendar app uses UTC for expansion.
 
-The city timezone comes from `cities.json` fetched at runtime from the repo (via the `GITHUB_REPO` env var), not hardcoded. The event's `city` column in the database maps to the timezone.
+The city timezone comes from a flat city→IANA map bundled beside the function (`supabase/functions/my-picks/city_timezones.json`), generated from `cities.json`. Nothing is fetched at request time. The event's `city` column in the database maps to the timezone. A recurring event whose city is missing from the map fails the request rather than rendering the series in UTC.
 
 ### Step 9: Capture-event day-of-week computation
 
@@ -149,12 +149,13 @@ This prevents Claude from doing day-of-week arithmetic (which it gets wrong — 
 
 ## City timezone configuration
 
-Each city's IANA timezone is stored in two places:
+Each city's IANA timezone is stored in three places, the last two generated:
 
 - `cities/<city>/city.conf` — used by Python scripts: `# timezone: America/Los_Angeles`
 - `cities.json` — used by the frontend: `{ "santarosa": { "timezone": "America/Los_Angeles" } }`
+- `supabase/functions/my-picks/city_timezones.json` — used by the personal feed: `{ "santarosa": "America/Los_Angeles" }`
 
-`scripts/generate_cities_json.py` generates `cities.json` from the `city.conf` files.
+`scripts/generate_cities_json.py` generates both JSON files from the `city.conf` files.
 
 ## TZID inventory in report.json
 
