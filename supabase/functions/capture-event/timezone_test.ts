@@ -123,7 +123,7 @@ function stubFetch(extracted: string): StubResult {
   };
 }
 
-function extractRequest(calendarTimezone?: string): Request {
+async function extractRequest(calendarTimezone?: string): Promise<Request> {
   const form = new FormData();
   form.append("mode", "extract");
   if (calendarTimezone) form.append("timezone", calendarTimezone);
@@ -131,10 +131,16 @@ function extractRequest(calendarTimezone?: string): Request {
     "file",
     new File(["image"], "poster.jpg", { type: "image/jpeg" }),
   );
+  const encoded = new Response(form);
+  const bytes = await encoded.arrayBuffer();
   return new Request("http://localhost/functions/v1/capture-event", {
     method: "POST",
-    headers: { Authorization: "Bearer token" },
-    body: form,
+    headers: {
+      Authorization: "Bearer token",
+      "Content-Type": encoded.headers.get("content-type")!,
+      "Content-Length": String(bytes.byteLength),
+    },
+    body: bytes,
   });
 }
 
@@ -145,7 +151,7 @@ async function extractStartTime(
   const restoreEnv = useCaptureEnv();
   const stub = stubFetch(extractedJson(modelTimezone));
   try {
-    const resp = await handler(extractRequest(calendarTimezone));
+    const resp = await handler(await extractRequest(calendarTimezone));
     const body = await resp.json();
     assert(
       resp.status === 200,
@@ -197,7 +203,7 @@ Deno.test("a datetime that already carries an offset is unchanged", async () => 
     }),
   );
   try {
-    const resp = await handler(extractRequest(NEW_YORK));
+    const resp = await handler(await extractRequest(NEW_YORK));
     const body = await resp.json();
     assert(
       body.event.start_time === "2026-12-15T19:00:00-04:00",

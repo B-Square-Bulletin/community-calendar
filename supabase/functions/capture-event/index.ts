@@ -7,7 +7,7 @@ const corsHeaders = {
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 // Multipart framing adds a little to Content-Length; the file.size check is
-// exact. A chunked request has no Content-Length and reaches that check.
+// exact.
 const MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024;
 
 const EVENT_JSON_FORMAT = `{
@@ -432,8 +432,11 @@ export async function handler(req: Request): Promise<Response> {
     const user = await authenticatedUser(req);
     if (user instanceof Response) return user;
 
-    const contentLength = Number(req.headers.get("content-length"));
-    if (contentLength > MAX_REQUEST_BYTES) {
+    const contentLengthHeader = req.headers.get("content-length");
+    const contentLength = contentLengthHeader === null
+      ? null
+      : Number(contentLengthHeader);
+    if (contentLength !== null && contentLength > MAX_REQUEST_BYTES) {
       return jsonResponse({ error: "Upload too large (max 10 MiB)" }, 413);
     }
 
@@ -442,6 +445,11 @@ export async function handler(req: Request): Promise<Response> {
 
     // Handle multipart/form-data (from Actions.upload)
     if (contentType.includes("multipart/form-data")) {
+      // formData() buffers the body, so refuse a chunked upload that declares
+      // no length before parsing it.
+      if (contentLength === null || !Number.isFinite(contentLength)) {
+        return jsonResponse({ error: "Content-Length header required" }, 411);
+      }
       const formData = await req.formData();
       const mode = formData.get("mode") as string;
       const defaultTimezone = formData.get("timezone") as string | null;
