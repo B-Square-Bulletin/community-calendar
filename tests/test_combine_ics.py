@@ -180,3 +180,19 @@ class TestNoTitleDeletionBeforeRoute:
 def _route_diagnostics(events_json):
     sidecar = Path(events_json).with_name(Path(events_json).stem + ".route.json")
     return json.loads(sidecar.read_text())
+
+
+def test_a_pipe_in_a_source_name_is_kept(tmp_path):
+    """The metadata line splits on the last pipe: names may contain one."""
+    feeds_file = tmp_path / "feeds.txt"
+    feeds_file.write_text(
+        "# Open Mic | Tuesdays | https://example.invalid/calendar\n"
+        "cities/bloomington/open_mic.ics\n"
+        "# Plain |\n"
+        "cities/bloomington/plain.ics\n"
+    )
+
+    assert combine_ics.parse_feeds_txt(feeds_file) == {
+        "open_mic": "Open Mic | Tuesdays",
+        "plain": "Plain",
+    }

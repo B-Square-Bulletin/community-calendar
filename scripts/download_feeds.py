@@ -32,6 +32,8 @@ def parse_feeds_txt(feeds_file: Path):
         curator://<user_id>
 
     A comment line immediately before a URL line is the metadata for that URL.
+    The last `|` is the separator: a URL never contains one, but a name may. A
+    trailing `|` marks a name with no fallback.
     Category headers (comments before blank lines or other comments) are ignored.
     A curator entry is listed as its non-secret reference; the real URL is
     minted from feed_tokens at download time.

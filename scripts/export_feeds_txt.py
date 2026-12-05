@@ -29,9 +29,13 @@ def has_capability_url(row: dict) -> bool:
 
 
 def name_line(feed: dict) -> str:
-    """The `# Name | fallback URL` metadata line download_feeds.py parses."""
+    """The `# Name | fallback URL` metadata line the readers parse."""
     fallback = feed.get("fallback_url")
-    return f"# {feed['name']} | {fallback}" if fallback else f"# {feed['name']}"
+    if fallback:
+        return f"# {feed['name']} | {fallback}"
+    # A pipe in a name would otherwise be read as the fallback separator, so a
+    # trailing pipe marks a name that has no fallback.
+    return f"# {feed['name']} |" if "|" in feed["name"] else f"# {feed['name']}"
 
 
 def export_feeds_txt(city, supabase_url, service_key):

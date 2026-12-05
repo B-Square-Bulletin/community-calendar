@@ -49,3 +49,13 @@ def test_a_name_with_a_pipe_keeps_its_tail(tmp_path):
     feed = seed.parse_feeds_txt(feeds_file)[0]
     assert feed["name"] == "Open Mic | Tuesdays"
     assert feed["fallback_url"] == "https://example.invalid/calendar"
+
+
+def test_a_piped_name_without_a_fallback_keeps_its_tail(tmp_path):
+    """The exporter's trailing pipe marks a name that has no fallback."""
+    feeds_file = tmp_path / "feeds.txt"
+    feeds_file.write_text("# Open Mic | Tuesdays |\nhttps://example.invalid/events.ics\n")
+
+    feed = seed.parse_feeds_txt(feeds_file)[0]
+    assert feed["name"] == "Open Mic | Tuesdays"
+    assert feed["fallback_url"] is None

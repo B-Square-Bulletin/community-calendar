@@ -243,7 +243,7 @@ def parse_feeds_txt(feeds_file):
             and stripped
             not in ("# Scraper", "# Squarespace", "# Songkick", "# Chamber of Commerce")
         ):
-            name = stripped.lstrip("# ").split(" | ")[0].strip()
+            name = stripped.lstrip("# ").rsplit("|", 1)[0].strip()
             if name:
                 pending_name = name
             continue

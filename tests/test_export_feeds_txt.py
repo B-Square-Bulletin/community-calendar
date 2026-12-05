@@ -220,6 +220,28 @@ def test_a_name_with_a_pipe_survives_the_round_trip(tmp_path, monkeypatch):
     ]
 
 
+def test_a_name_with_a_pipe_and_no_fallback_round_trips(tmp_path, monkeypatch):
+    """A trailing pipe keeps a piped name from being read as name + fallback."""
+    _export(
+        tmp_path,
+        monkeypatch,
+        [
+            {
+                "name": "Open Mic | Tuesdays",
+                "url": "https://example.invalid/events.ics",
+                "feed_type": "ics_url",
+                "scraper_cmd": None,
+                "fallback_url": None,
+            }
+        ],
+    )
+    feeds_file = tmp_path / "cities" / "bloomington" / "feeds.txt"
+
+    assert list(df.parse_feeds_txt(feeds_file)) == [
+        ("https://example.invalid/events.ics", "Open Mic | Tuesdays", None)
+    ]
+
+
 def test_failed_query_is_reported_as_failure(tmp_path, monkeypatch):
     """The build gates its archive copy on this, so it must not fail quietly."""
 
