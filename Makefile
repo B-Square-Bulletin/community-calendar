@@ -67,7 +67,7 @@ test-deno:
 	# capture-event, validate-feed and load-events also import supabase-js,
 	# whose node types want node_modules; their handler tests stub fetch
 	# instead of reaching the real service, so run them unchecked.
-	@deno test --no-check --allow-env supabase/functions/capture-event/auth_test.ts supabase/functions/capture-event/quota_test.ts supabase/functions/capture-event/prompt_test.ts supabase/functions/validate-feed/auth_test.ts supabase/functions/load-events/sweep_guard_test.ts
+	@deno test --no-check --allow-env supabase/functions/capture-event/auth_test.ts supabase/functions/capture-event/quota_test.ts supabase/functions/capture-event/prompt_test.ts supabase/functions/capture-event/timezone_test.ts supabase/functions/validate-feed/auth_test.ts supabase/functions/load-events/sweep_guard_test.ts
 
 # Run browser groups (requires playwright browsers: pnpm exec playwright install chromium)
 test-browser:
