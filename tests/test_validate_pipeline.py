@@ -68,3 +68,9 @@ def test_empty_json_over_a_populated_calendar_is_an_error(tmp_path):
     findings = validate_city("bloomington", _city(tmp_path, POPULATED_ICS, "[]", "feed-a\n"))
 
     assert "error" in _levels(findings), [str(f) for f in findings]
+
+
+def test_events_json_that_is_not_an_array_is_an_error(tmp_path):
+    findings = validate_city("bloomington", _city(tmp_path, EMPTY_ICS, "{}", "feed-a\n"))
+
+    assert "error" in _levels(findings), [str(f) for f in findings]

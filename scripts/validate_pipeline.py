@@ -218,47 +218,50 @@ def validate_city(city: str, cities_dir: Path) -> list[ValidationError]:
         except json.JSONDecodeError as e:
             errors.append(ValidationError("error", city, f"events.json is invalid JSON: {e}"))
         else:
-            json_event_count = len(events)
+            if not isinstance(events, list):
+                errors.append(ValidationError("error", city, "events.json is not a JSON array"))
+            else:
+                json_event_count = len(events)
 
-            if json_event_count == 0:
-                level = empty_level if ics_event_count == 0 else "error"
-                errors.append(ValidationError(level, city, "events.json has no events"))
-            elif json_event_count < MIN_EVENTS.get(city, 100):
-                errors.append(
-                    ValidationError(
-                        "warning",
-                        city,
-                        f"events.json has only {json_event_count} events (expected >= {MIN_EVENTS.get(city, 100)})",
-                    )
-                )
-
-            # Check that events.json roughly matches combined.ics
-            if ics_event_count is not None:
-                diff = abs(ics_event_count - json_event_count)
-                if diff > 100:
+                if json_event_count == 0:
+                    level = empty_level if ics_event_count == 0 else "error"
+                    errors.append(ValidationError(level, city, "events.json has no events"))
+                elif json_event_count < MIN_EVENTS.get(city, 100):
                     errors.append(
                         ValidationError(
                             "warning",
                             city,
-                            f"Event count mismatch: combined.ics has {ics_event_count}, events.json has {json_event_count}",
+                            f"events.json has only {json_event_count} events (expected >= {MIN_EVENTS.get(city, 100)})",
                         )
                     )
 
-            # Check critical sources are present
-            sources = {e.get("source", "") for e in events}
-            for critical in CRITICAL_SOURCES.get(city, []):
-                if critical not in sources:
-                    errors.append(
-                        ValidationError("warning", city, f"Critical source missing: {critical}")
-                    )
+                # Check that events.json roughly matches combined.ics
+                if ics_event_count is not None:
+                    diff = abs(ics_event_count - json_event_count)
+                    if diff > 100:
+                        errors.append(
+                            ValidationError(
+                                "warning",
+                                city,
+                                f"Event count mismatch: combined.ics has {ics_event_count}, events.json has {json_event_count}",
+                            )
+                        )
 
-            # Check for source diversity (not all from one source)
-            if len(sources) < 3:
-                errors.append(
-                    ValidationError(
-                        "warning", city, f"Low source diversity: only {len(sources)} sources"
+                # Check critical sources are present
+                sources = {e.get("source", "") for e in events}
+                for critical in CRITICAL_SOURCES.get(city, []):
+                    if critical not in sources:
+                        errors.append(
+                            ValidationError("warning", city, f"Critical source missing: {critical}")
+                        )
+
+                # Check for source diversity (not all from one source)
+                if len(sources) < 3:
+                    errors.append(
+                        ValidationError(
+                            "warning", city, f"Low source diversity: only {len(sources)} sources"
+                        )
                     )
-                )
 
     # Check for empty and non-ICS files (individual sources). A file that has
     # bytes but no BEGIN:VCALENDAR is not a quiet calendar — it is typically a
