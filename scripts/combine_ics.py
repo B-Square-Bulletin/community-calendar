@@ -421,6 +421,10 @@ def extract_field(event_content, field_name):
 
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
+# A URL dated one or two months before its Listing is normal publish-to-event
+# lag. A URL roughly a year before is the year-inference projection to drop.
+_STALE_URL_LAG_MONTHS = 6
+
 
 def _event_instant(event, value):
     """Resolve a parsed event datetime against its TZID, else the calendar zone, else UTC."""
@@ -439,23 +443,24 @@ def _has_started(event, now):
     return _event_instant(event, event["dtstart"]) < now
 
 
-def _url_predates_window(event_content, now):
-    """Return True if the event URL contains a /YYYY/MM/ path before the current month.
+def _url_date_predates_start(event):
+    """Return True if the event URL's /YYYY/MM/ date is long before the event starts.
 
-    Scrapers that infer year from month+day can project old WordPress posts
-    into the future. The URL's embedded date catches these false futures.
+    Scrapers that infer year from month+day can project an old WordPress post
+    into the future, leaving a URL about a year before the listing. A URL a
+    month or two before its listing is normal publish-to-event lag.
     """
-    url_match = re.search(r"^URL:([^\r\n]+)", event_content, re.MULTILINE)
+    url_match = re.search(r"^URL:([^\r\n]+)", event["content"], re.MULTILINE)
     if not url_match:
         return False
-    url = url_match.group(1)
-    m = _URL_DATE_RE.search(url)
+    m = _URL_DATE_RE.search(url_match.group(1))
     if not m:
         return False
-    url_year = int(m.group(1))
-    url_month = int(m.group(2))
-    # Stale if the URL's year-month is before the start of the current month
-    return (url_year, url_month) < (now.year, now.month)
+    start = _event_instant(event, event["dtstart"])
+    if start is None:
+        return False
+    months_before = (start.year - int(m.group(1))) * 12 + (start.month - int(m.group(2)))
+    return months_before > _STALE_URL_LAG_MONTHS
 
 
 def dedupe_by_uid(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -543,12 +548,18 @@ def extract_events(
 
 
 def combine_ics_files(
-    input_dir, output_file, calendar_name="Combined Calendar", exclude_sources=None, geo_report=None
+    input_dir,
+    output_file,
+    calendar_name="Combined Calendar",
+    exclude_sources=None,
+    geo_report=None,
+    now=None,
 ):
     """Combine all ICS files in a directory into one.
 
     Args:
         exclude_sources: Set of source filenames (without .ics) to skip
+        now: Clock override for tests; defaults to the current UTC time
     """
     all_events: list[dict[str, Any]] = []
     geo_filtered_count = 0
@@ -558,7 +569,7 @@ def combine_ics_files(
     exclude_sources = exclude_sources or set()
     load_feeds_txt_names(input_dir)
     # Use 24 hours ago to avoid filtering out same-day events due to timezone differences
-    now = datetime.now(UTC)
+    now = now or datetime.now(UTC)
     window_start = now - timedelta(hours=24)
 
     # Load allowed cities for geo filtering
@@ -599,16 +610,15 @@ def combine_ics_files(
                 or (e.get("dtend") is not None and _event_instant(e, e["dtend"]) > window_start)
             ]
 
-            # Filter out events whose URL contains a /YYYY/MM/ path predating the current month.
-            # Scrapers that infer year from month/day can project old posts into the future;
-            # the URL's embedded date is a reliable signal that the event is stale. The URL
-            # date only judges events that have not started yet: a listing that has started
-            # is not a projection, whatever its URL says.
+            # Filter out events whose URL carries a /YYYY/MM/ date long before the event
+            # starts. Scrapers that infer year from month/day can project old posts into
+            # the future, leaving a URL about a year before the listing; a URL a month or
+            # two before is normal publish-to-event lag. The URL date only judges events
+            # that have not started yet: a listing that has started is not a projection,
+            # whatever its URL says.
             before_filter = len(future_events)
             future_events = [
-                e
-                for e in future_events
-                if _has_started(e, now) or not _url_predates_window(e["content"], now)
+                e for e in future_events if _has_started(e, now) or not _url_date_predates_start(e)
             ]
             url_date_filtered = before_filter - len(future_events)
             if url_date_filtered:

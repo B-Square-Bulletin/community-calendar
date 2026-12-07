@@ -71,10 +71,10 @@ def _write_source_ics(tmp_path, name, summary, location, uid, dtstart):
     (tmp_path / f"{name}.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
 
 
-def _combine(tmp_path):
+def _combine(tmp_path, now=None):
     """Combine the ICS files in ``tmp_path``; return the combined ICS text."""
     combined = tmp_path / "combined.ics"
-    combine_ics_files(tmp_path, combined, "Test Calendar")
+    combine_ics_files(tmp_path, combined, "Test Calendar", now=now)
     return combined.read_text(encoding="utf-8")
 
 
@@ -240,11 +240,12 @@ def test_an_ongoing_cross_month_event_survives_the_stale_url_filter(tmp_path):
     )
     future_start = (now + timedelta(days=3)).strftime("%Y%m%dT%H%M%SZ")
     future_end = (now + timedelta(days=4)).strftime("%Y%m%dT%H%M%SZ")
+    projected_url_date = (now + timedelta(days=3) - timedelta(days=400)).strftime("%Y/%m/%d")
     stale = make_vevent(
         "Stale Future", f"DTSTART:{future_start}", f"DTEND:{future_end}", "uid-stale"
     )
     stale = stale.replace(
-        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/other\r\nEND:VEVENT"
+        "END:VEVENT", f"URL:https://example.invalid/{projected_url_date}/other\r\nEND:VEVENT"
     )
     (tmp_path / "alpha.ics").write_text(
         make_ics(running + stale, vtimezone=VTIMEZONE_LA), encoding="utf-8"
@@ -293,7 +294,7 @@ def test_a_started_listing_without_a_url_survives_the_stale_url_filter(tmp_path)
 def test_a_future_tzid_listing_with_a_stale_url_is_dropped(tmp_path):
     """A TZID listing that has not started is still the projection the URL date catches."""
     now = datetime.now(UTC)
-    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    stale_url_date = (now - timedelta(days=400)).strftime("%Y/%m/%d")
     start = (now + timedelta(days=3)).strftime("%Y%m%dT%H%M%S")
     end = (now + timedelta(days=4)).strftime("%Y%m%dT%H%M%S")
     projected = make_vevent(
@@ -321,7 +322,7 @@ def test_a_tzid_listing_starting_in_two_hours_with_a_stale_url_is_dropped(tmp_pa
     tz = ZoneInfo("America/Indiana/Indianapolis")
     local_start = now + timedelta(hours=2)
     local_end = local_start + timedelta(hours=2)
-    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    stale_url_date = (now - timedelta(days=400)).strftime("%Y/%m/%d")
     soon = make_vevent(
         "Two Hours Out",
         f"DTSTART;TZID=America/Indiana/Indianapolis:{local_start.astimezone(tz).strftime('%Y%m%dT%H%M%S')}",
@@ -358,3 +359,78 @@ def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_
     events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
 
     assert [event["title"] for event in events] == ["All Day Today"]
+
+
+def _write_occurrence(tmp_path, name, summary, uid, start, url):
+    """Write one series occurrence whose permalink is ``url``."""
+    end = start + timedelta(hours=2)
+    event = make_vevent(
+        summary,
+        f"DTSTART:{start.strftime('%Y%m%dT%H%M%SZ')}",
+        f"DTEND:{end.strftime('%Y%m%dT%H%M%SZ')}",
+        uid,
+    )
+    event = event.replace("END:VEVENT", f"URL:{url}\r\nEND:VEVENT")
+    (tmp_path / f"{name}.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+
+def _published_titles(tmp_path):
+    events = ics_to_json(
+        tmp_path / "combined.ics",
+        tmp_path / "events.json",
+        future_only=False,
+        city="bloomington",
+    )
+    return [event["title"] for event in events]
+
+
+def test_a_january_occurrence_keeps_a_december_permalink(tmp_path):
+    """A series reuses one permalink; last month's URL is lag, not a projection."""
+    _write_occurrence(
+        tmp_path,
+        "far",
+        "FAR Photo Review",
+        "uid-far-jan",
+        datetime(2026, 1, 20, 19, 0, tzinfo=UTC),
+        "https://thefar.org/2025/12/16/far-photo-review/",
+    )
+
+    _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
+
+    assert _published_titles(tmp_path) == ["FAR Photo Review"]
+
+
+def test_the_same_permalink_survives_a_february_build(tmp_path):
+    """The series' next occurrence keeps the December permalink into February."""
+    _write_occurrence(
+        tmp_path,
+        "far",
+        "FAR Photo Review",
+        "uid-far-feb",
+        datetime(2026, 2, 17, 19, 0, tzinfo=UTC),
+        "https://thefar.org/2025/12/16/far-photo-review/",
+    )
+
+    _combine(tmp_path, now=datetime(2026, 2, 10, 12, 0, tzinfo=UTC))
+
+    assert _published_titles(tmp_path) == ["FAR Photo Review"]
+
+
+def test_a_listing_whose_url_is_a_year_before_its_start_is_dropped(tmp_path):
+    """A URL a year older than the listing is the year-inference projection.
+
+    Its URL month is the build month, so the coarse prior-month rule would have
+    kept it. The lag against the listing's own start is what marks it stale.
+    """
+    _write_occurrence(
+        tmp_path,
+        "projected",
+        "Projected Review",
+        "uid-projected",
+        datetime(2027, 1, 20, 19, 0, tzinfo=UTC),
+        "https://thefar.org/2026/01/16/projected-review/",
+    )
+
+    _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
+
+    assert _published_titles(tmp_path) == []
