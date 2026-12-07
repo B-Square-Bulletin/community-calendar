@@ -533,8 +533,6 @@ def combine_ics_files(
     exclude_sources = exclude_sources or set()
     load_feeds_txt_names(input_dir)
     # Use 24 hours ago to avoid filtering out same-day events due to timezone differences
-    from datetime import timedelta
-
     now = datetime.now(UTC)
     window_start = now - timedelta(hours=24)
 
