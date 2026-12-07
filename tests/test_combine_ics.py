@@ -430,7 +430,40 @@ def test_a_listing_whose_url_is_a_year_before_its_start_is_dropped(tmp_path):
         datetime(2027, 1, 20, 19, 0, tzinfo=UTC),
         "https://thefar.org/2026/01/16/projected-review/",
     )
+    _write_occurrence(
+        tmp_path,
+        "control",
+        "Undated Listing",
+        "uid-control",
+        datetime(2027, 1, 20, 19, 0, tzinfo=UTC),
+        "https://thefar.org/photo-review/",
+    )
 
     _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
 
-    assert _published_titles(tmp_path) == []
+    assert _published_titles(tmp_path) == ["Undated Listing"]
+
+
+def test_the_url_lag_limit_separates_advance_notices_from_projections(tmp_path):
+    """Ten months of lag is an advance notice; eleven is the year-inference projection."""
+    start = datetime(2026, 12, 20, 19, 0, tzinfo=UTC)
+    _write_occurrence(
+        tmp_path,
+        "inside",
+        "Advance Notice",
+        "uid-inside",
+        start,
+        "https://thefar.org/2026/02/16/advance-notice/",
+    )
+    _write_occurrence(
+        tmp_path,
+        "beyond",
+        "Projected Year",
+        "uid-beyond",
+        start,
+        "https://thefar.org/2026/01/16/projected-year/",
+    )
+
+    _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
+
+    assert _published_titles(tmp_path) == ["Advance Notice"]

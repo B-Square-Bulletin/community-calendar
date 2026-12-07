@@ -421,9 +421,9 @@ def extract_field(event_content, field_name):
 
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
-# A URL dated one or two months before its Listing is normal publish-to-event
-# lag. A URL roughly a year before is the year-inference projection to drop.
-_STALE_URL_LAG_MONTHS = 6
+# A URL one or two months before its Listing is normal publish-to-event lag.
+# More than this many months is the year-inference projection the filter drops.
+_MAX_URL_LAG_MONTHS = 10
 
 
 def _event_instant(event, value):
@@ -457,10 +457,8 @@ def _url_date_predates_start(event):
     if not m:
         return False
     start = _event_instant(event, event["dtstart"])
-    if start is None:
-        return False
     months_before = (start.year - int(m.group(1))) * 12 + (start.month - int(m.group(2)))
-    return months_before > _STALE_URL_LAG_MONTHS
+    return months_before > _MAX_URL_LAG_MONTHS
 
 
 def dedupe_by_uid(events: list[dict[str, Any]]) -> list[dict[str, Any]]:

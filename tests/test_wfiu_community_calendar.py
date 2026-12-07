@@ -654,8 +654,8 @@ class TestStaleUrlGuard:
         ics = WFIUCommunityCalendarScraper().create_calendar(events).to_ical().decode()
         pipeline_events = extract_events(ics, source_name="WFIU Community Calendar")
 
-        # The Heist slug embeds 24-08-2026, a month before the frozen clock, so a
-        # /YYYY/MM/ read would call it stale. The guard must keep it anyway.
+        # The Heist slug embeds 24-08-2026 and has no /YYYY/MM/ path, so the
+        # pipeline's stale-URL guard must keep it.
         kept = [e for e in pipeline_events if not _url_date_predates_start(e)]
 
         assert len(kept) == len(pipeline_events) == 3
