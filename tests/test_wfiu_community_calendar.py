@@ -26,7 +26,7 @@ from scrapers.wfiu_community_calendar import (
     WFIUCommunityCalendarScraper,
 )
 from scripts.combine_ics import (
-    _url_predates_window,
+    _url_date_predates_start,
     extract_events,
 )
 from scripts.ics_to_json import AGGREGATORS
@@ -654,9 +654,9 @@ class TestStaleUrlGuard:
         ics = WFIUCommunityCalendarScraper().create_calendar(events).to_ical().decode()
         pipeline_events = extract_events(ics, source_name="WFIU Community Calendar")
 
-        # The Heist slug embeds 24-08-2026, a month before the frozen clock, so a
-        # /YYYY/MM/ read would call it stale. The guard must keep it anyway.
-        kept = [e for e in pipeline_events if not _url_predates_window(e["content"], FROZEN_NOW)]
+        # The Heist slug embeds 24-08-2026 and has no /YYYY/MM/ path, so the
+        # pipeline's stale-URL guard must keep it.
+        kept = [e for e in pipeline_events if not _url_date_predates_start(e)]
 
         assert len(kept) == len(pipeline_events) == 3
         assert any("heist-24-08-2026-10-32-57" in e["content"] for e in kept)
