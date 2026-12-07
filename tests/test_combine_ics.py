@@ -17,6 +17,7 @@ import json
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
@@ -314,13 +315,38 @@ def test_a_future_tzid_listing_with_a_stale_url_is_dropped(tmp_path):
     assert [event["title"] for event in events] == []
 
 
+def test_a_tzid_listing_starting_in_two_hours_with_a_stale_url_is_dropped(tmp_path):
+    """A TZID listing two hours out has not started, so the URL date still judges it."""
+    now = datetime.now(UTC)
+    tz = ZoneInfo("America/Indiana/Indianapolis")
+    local_start = now + timedelta(hours=2)
+    local_end = local_start + timedelta(hours=2)
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    soon = make_vevent(
+        "Two Hours Out",
+        f"DTSTART;TZID=America/Indiana/Indianapolis:{local_start.astimezone(tz).strftime('%Y%m%dT%H%M%S')}",
+        f"DTEND;TZID=America/Indiana/Indianapolis:{local_end.astimezone(tz).strftime('%Y%m%dT%H%M%S')}",
+        "uid-soon",
+    )
+    soon = soon.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/soon\r\nEND:VEVENT"
+    )
+    (tmp_path / "alpha.ics").write_text(make_ics(soon, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+    _combine(tmp_path)
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == []
+
+
 def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_path):
     """An all-day listing today keeps its place: started, and no end to judge it by."""
     now = datetime.now(UTC)
     stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    local_today = now.astimezone(ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d")
     event = (
         "BEGIN:VEVENT\r\n"
-        f"DTSTART;VALUE=DATE:{now.strftime('%Y%m%d')}\r\n"
+        f"DTSTART;VALUE=DATE:{local_today}\r\n"
         "SUMMARY:All Day Today\r\n"
         "UID:uid-allday\r\n"
         f"URL:https://example.invalid/{stale_url_date}/all-day\r\n"

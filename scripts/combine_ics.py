@@ -11,6 +11,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, "scrapers")
 
@@ -421,11 +422,21 @@ def extract_field(event_content, field_name):
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
 
+def _event_instant(event, value):
+    """Resolve a parsed event datetime against its TZID, else the calendar zone, else UTC."""
+    if value is None or value.tzinfo is not None:
+        return value
+    tz_name = event.get("tzid") or event.get("calendar_tz")
+    try:
+        tz = ZoneInfo(tz_name) if tz_name else None
+    except KeyError, ValueError:
+        tz = None
+    return value.replace(tzinfo=tz) if tz else value.replace(tzinfo=UTC)
+
+
 def _has_started(event, now):
     """True once the event's start is behind the clock, whether or not it has an end."""
-    # shortcut: naive wall-clock DTSTARTs are read as UTC, so a TZID listing reads as
-    # started up to its offset early; upgrade when this filter needs exact instants.
-    return event["dtstart"].replace(tzinfo=UTC) < now
+    return _event_instant(event, event["dtstart"]) < now
 
 
 def _url_predates_window(event_content, now):
@@ -474,6 +485,9 @@ def extract_events(
     """Extract VEVENT blocks from ICS content, expanding recurring events."""
     events: list[dict[str, Any]] = []
 
+    calendar_tz_match = re.search(r"^X-WR-TIMEZONE:([^\r\n]+)", ics_content, re.MULTILINE)
+    calendar_tz = calendar_tz_match.group(1).strip() if calendar_tz_match else None
+
     # Try RRULE expansion first; returns None if no RRULEs or parsing fails
     expanded_blocks = None
     try:
@@ -489,10 +503,11 @@ def extract_events(
         matches = re.findall(pattern, ics_content, re.DOTALL)
 
     for event_content in matches:
-        dtstart_match = re.search(r"DTSTART[^:]*:([^\r\n]+)", event_content)
+        dtstart_match = re.search(r"DTSTART([^:\r\n]*):([^\r\n]+)", event_content)
         if dtstart_match:
-            dt = parse_naive_ics_datetime(dtstart_match.group(1))
+            dt = parse_naive_ics_datetime(dtstart_match.group(2))
             if dt:
+                tzid_match = re.search(r"TZID=([^:;]+)", dtstart_match.group(1))
                 dtend_match = re.search(r"DTEND[^:]*:([^\r\n]+)", event_content)
                 dtend = parse_naive_ics_datetime(dtend_match.group(1)) if dtend_match else None
                 # Add fallback URL if no URL exists
@@ -514,7 +529,15 @@ def extract_events(
                             f"X-SOURCE-URLS:{json.dumps({source_name: evt_url})}\r\n{event_content}"
                         )
 
-                events.append({"dtstart": dt, "dtend": dtend, "content": event_content})
+                events.append(
+                    {
+                        "dtstart": dt,
+                        "dtend": dtend,
+                        "content": event_content,
+                        "tzid": tzid_match.group(1) if tzid_match else None,
+                        "calendar_tz": calendar_tz,
+                    }
+                )
 
     return events
 
@@ -572,8 +595,8 @@ def combine_ics_files(
             future_events = [
                 e
                 for e in events
-                if e["dtstart"].replace(tzinfo=UTC) >= window_start
-                or (e.get("dtend") and e["dtend"].replace(tzinfo=UTC) > window_start)
+                if _event_instant(e, e["dtstart"]) >= window_start
+                or (e.get("dtend") is not None and _event_instant(e, e["dtend"]) > window_start)
             ]
 
             # Filter out events whose URL contains a /YYYY/MM/ path predating the current month.

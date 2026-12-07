@@ -64,7 +64,7 @@ DTSTART;TZID=America/New_York:20250321T190000
 
 **RRULE expansion**: `recurring_ical_events.of(cal).between(today, window_end)` expands recurring events into individual instances within a 90-day window. This library correctly reads both VTIMEZONE/TZID and X-WR-TIMEZONE, so a weekly 7pm class stays at 7pm local even across DST transitions. After expansion, RRULE/EXDATE/RDATE properties are stripped and UIDs are mutated to make each instance standalone.
 
-**Cutoff filtering**: Events with DTSTART before yesterday are discarded. The comparison uses `.replace(tzinfo=timezone.utc)` on naive datetimes, which is technically wrong (it labels local time as UTC) but the 24-hour buffer masks the error.
+**Cutoff filtering**: Events with DTSTART before yesterday are discarded. Each DTSTART/DTEND is resolved against its own TZID, else the file's `X-WR-TIMEZONE`, else UTC (`_event_instant`); the 24-hour buffer still absorbs sources that mislabel their own times. The stale-URL filter's "already started" exemption resolves the start the same way, so a TZID listing counts as started only once its local start has passed.
 
 **Output**: Raw VEVENT text passes through, preserving whatever TZID parameters were on the input. No timezone conversion happens here.
 
