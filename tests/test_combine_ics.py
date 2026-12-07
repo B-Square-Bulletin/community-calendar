@@ -467,3 +467,37 @@ def test_the_url_lag_limit_separates_advance_notices_from_projections(tmp_path):
     _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
 
     assert _published_titles(tmp_path) == ["Advance Notice"]
+
+
+def test_a_utc_start_is_judged_in_its_calendar_month(tmp_path):
+    """The lag reads the local month, not the UTC month of a boundary instant."""
+    # 2026-12-01T01:00Z is 2026-11-30 17:00 in Los Angeles. The /2026/01/ URL
+    # is ten months before the local start but eleven before the UTC one.
+    _write_occurrence(
+        tmp_path,
+        "boundary",
+        "Month Boundary",
+        "uid-boundary",
+        datetime(2026, 12, 1, 1, 0, tzinfo=UTC),
+        "https://thefar.org/2026/01/16/month-boundary/",
+    )
+
+    _combine(tmp_path, now=datetime(2026, 1, 2, 12, 0, tzinfo=UTC))
+
+    assert _published_titles(tmp_path) == ["Month Boundary"]
+
+
+def test_recurrence_expansion_uses_the_pinned_clock(tmp_path):
+    """RRULE feeds expand around the override, not the real date."""
+    weekly = make_vevent(
+        "Weekly Stand-In",
+        "DTSTART:20260101T190000Z",
+        "DTEND:20260101T200000Z",
+        "uid-rrule",
+        rrule="FREQ=WEEKLY",
+    )
+    (tmp_path / "weekly.ics").write_text(make_ics(weekly, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+    _combine(tmp_path, now=datetime(2030, 1, 15, 12, 0, tzinfo=UTC))
+
+    assert "Weekly Stand-In" in _published_titles(tmp_path)

@@ -353,7 +353,7 @@ def _serialize_vevent(event, original_had_rrule):
     return content
 
 
-def expand_rrules(ics_content, window_days=90):
+def expand_rrules(ics_content, window_days=90, today=None):
     """Expand recurring events in ICS content into individual instances.
 
     Returns a list of ICS VEVENT content strings (one per occurrence).
@@ -363,6 +363,7 @@ def expand_rrules(ics_content, window_days=90):
     Args:
         ics_content: Raw ICS file content string
         window_days: How many days forward to expand (default 90)
+        today: Window start override for tests; defaults to today's UTC date
 
     Returns:
         List of VEVENT content strings, or None if parsing fails
@@ -384,7 +385,7 @@ def expand_rrules(ics_content, window_days=90):
     if not uids_with_rrule:
         return None
 
-    today = utc_today()
+    today = today or utc_today()
     window_end = today + timedelta(days=window_days)
 
     try:
@@ -426,16 +427,20 @@ _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 _MAX_URL_LAG_MONTHS = 10
 
 
-def _event_instant(event, value):
-    """Resolve a parsed event datetime against its TZID, else the calendar zone, else UTC."""
-    if value is None or value.tzinfo is not None:
-        return value
+def _event_instant(event, value: datetime) -> datetime:
+    """Resolve a parsed event datetime in its TZID or calendar zone, else UTC.
+
+    Aware values are converted, not relabelled, so a calendar month read from
+    the result is the listing's local month. The instant does not change.
+    """
     tz_name = event.get("tzid") or event.get("calendar_tz")
     try:
         tz = ZoneInfo(tz_name) if tz_name else None
     except KeyError, ValueError:
         tz = None
-    return value.replace(tzinfo=tz) if tz else value.replace(tzinfo=UTC)
+    if tz is None:
+        return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+    return value.astimezone(tz) if value.tzinfo is not None else value.replace(tzinfo=tz)
 
 
 def _has_started(event, now):
@@ -483,7 +488,7 @@ def dedupe_by_uid(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def extract_events(
-    ics_content, source_name=None, source_id=None, fallback_url=None
+    ics_content, source_name=None, source_id=None, fallback_url=None, today=None
 ) -> list[dict[str, Any]]:
     """Extract VEVENT blocks from ICS content, expanding recurring events."""
     events: list[dict[str, Any]] = []
@@ -494,7 +499,7 @@ def extract_events(
     # Try RRULE expansion first; returns None if no RRULEs or parsing fails
     expanded_blocks = None
     try:
-        expanded_blocks = expand_rrules(ics_content)
+        expanded_blocks = expand_rrules(ics_content, today=today)
     except Exception as e:
         print(f"  RRULE expansion error ({e}), falling back to regex")
 
@@ -596,7 +601,7 @@ def combine_ics_files(
             source_name = get_source_name(ics_file.name)
             source_id = ics_file.stem  # filename without .ics
             fallback_url = get_fallback_url(ics_file.name)
-            events = extract_events(content, source_name, source_id, fallback_url)
+            events = extract_events(content, source_name, source_id, fallback_url, today=now.date())
 
             # Keep an event while it is upcoming or still running: a multi-day
             # festival that started yesterday must reach events.json so the RSS
