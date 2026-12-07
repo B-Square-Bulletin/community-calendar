@@ -421,12 +421,9 @@ def extract_field(event_content, field_name):
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
 
-def _is_running(event, now):
-    """True while the event has already started and its end is still ahead."""
-    end = event.get("dtend")
-    return event["dtstart"].replace(tzinfo=UTC) < now and bool(
-        end and end.replace(tzinfo=UTC) > now
-    )
+def _has_started(event, now):
+    """True once the event's start is behind the clock, whether or not it has an end."""
+    return event["dtstart"].replace(tzinfo=UTC) < now
 
 
 def _url_predates_window(event_content, now):
@@ -538,7 +535,8 @@ def combine_ics_files(
     # Use 24 hours ago to avoid filtering out same-day events due to timezone differences
     from datetime import timedelta
 
-    now = datetime.now(UTC) - timedelta(hours=24)
+    now = datetime.now(UTC)
+    window_start = now - timedelta(hours=24)
 
     # Load allowed cities for geo filtering
     allowed_cities, excluded_cities, allowed_zips = load_allowed_cities(input_dir)
@@ -574,20 +572,20 @@ def combine_ics_files(
             future_events = [
                 e
                 for e in events
-                if e["dtstart"].replace(tzinfo=UTC) >= now
-                or (e.get("dtend") and e["dtend"].replace(tzinfo=UTC) > now)
+                if e["dtstart"].replace(tzinfo=UTC) >= window_start
+                or (e.get("dtend") and e["dtend"].replace(tzinfo=UTC) > window_start)
             ]
 
-            # Filter out events whose URL contains a /YYYY/MM/ path predating the build window.
+            # Filter out events whose URL contains a /YYYY/MM/ path predating the current month.
             # Scrapers that infer year from month/day can project old posts into the future;
-            # the URL's embedded date is a reliable signal that the event is stale. An
-            # event that is already running is not a projected future listing, so it
-            # keeps its place even when its URL dates to before the current month.
+            # the URL's embedded date is a reliable signal that the event is stale. The URL
+            # date only judges events that have not started yet: a listing that has started
+            # is not a projection, whatever its URL says.
             before_filter = len(future_events)
             future_events = [
                 e
                 for e in future_events
-                if _is_running(e, now) or not _url_predates_window(e["content"], now)
+                if _has_started(e, now) or not _url_predates_window(e["content"], now)
             ]
             url_date_filtered = before_filter - len(future_events)
             if url_date_filtered:

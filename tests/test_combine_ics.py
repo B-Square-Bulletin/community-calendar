@@ -253,3 +253,43 @@ def test_an_ongoing_cross_month_event_survives_the_stale_url_filter(tmp_path):
 
     assert "Cross Month Fest" in combined
     assert "Stale Future" not in combined
+
+
+def test_a_listing_that_started_hours_ago_survives_the_stale_url_filter(tmp_path):
+    """A listing running since this morning has started, so its old URL date is moot."""
+    now = datetime.now(UTC)
+    started = (now - timedelta(hours=12)).strftime("%Y%m%dT%H%M%SZ")
+    ends = (now + timedelta(hours=12)).strftime("%Y%m%dT%H%M%SZ")
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    running = make_vevent(
+        "Started This Morning", f"DTSTART:{started}", f"DTEND:{ends}", "uid-today"
+    )
+    running = running.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/today\r\nEND:VEVENT"
+    )
+    (tmp_path / "alpha.ics").write_text(make_ics(running, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+    _combine(tmp_path)
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == ["Started This Morning"]
+
+
+def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_path):
+    """An all-day listing today keeps its place: started, and no end to judge it by."""
+    now = datetime.now(UTC)
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    event = (
+        "BEGIN:VEVENT\r\n"
+        f"DTSTART;VALUE=DATE:{now.strftime('%Y%m%d')}\r\n"
+        "SUMMARY:All Day Today\r\n"
+        "UID:uid-allday\r\n"
+        f"URL:https://example.invalid/{stale_url_date}/all-day\r\n"
+        "END:VEVENT\r\n"
+    )
+    (tmp_path / "alpha.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+    _combine(tmp_path)
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == ["All Day Today"]
