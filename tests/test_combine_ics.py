@@ -275,6 +275,45 @@ def test_a_listing_that_started_hours_ago_survives_the_stale_url_filter(tmp_path
     assert [event["title"] for event in events] == ["Started This Morning"]
 
 
+def test_a_started_listing_without_a_url_survives_the_stale_url_filter(tmp_path):
+    """No URL means no URL date to judge, so a started listing is kept as before."""
+    now = datetime.now(UTC)
+    started = (now - timedelta(hours=12)).strftime("%Y%m%dT%H%M%SZ")
+    ends = (now + timedelta(hours=12)).strftime("%Y%m%dT%H%M%SZ")
+    event = make_vevent("No URL Listing", f"DTSTART:{started}", f"DTEND:{ends}", "uid-nourl")
+    (tmp_path / "alpha.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+
+    _combine(tmp_path)
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == ["No URL Listing"]
+
+
+def test_a_future_tzid_listing_with_a_stale_url_is_dropped(tmp_path):
+    """A TZID listing that has not started is still the projection the URL date catches."""
+    now = datetime.now(UTC)
+    stale_url_date = (now - timedelta(days=40)).strftime("%Y/%m/%d")
+    start = (now + timedelta(days=3)).strftime("%Y%m%dT%H%M%S")
+    end = (now + timedelta(days=4)).strftime("%Y%m%dT%H%M%S")
+    projected = make_vevent(
+        "Projected Future",
+        f"DTSTART;TZID=America/Los_Angeles:{start}",
+        f"DTEND;TZID=America/Los_Angeles:{end}",
+        "uid-tzid",
+    )
+    projected = projected.replace(
+        "END:VEVENT", f"URL:https://example.invalid/{stale_url_date}/projected\r\nEND:VEVENT"
+    )
+    (tmp_path / "alpha.ics").write_text(
+        make_ics(projected, vtimezone=VTIMEZONE_LA), encoding="utf-8"
+    )
+
+    _combine(tmp_path)
+    events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
+
+    assert [event["title"] for event in events] == []
+
+
 def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_path):
     """An all-day listing today keeps its place: started, and no end to judge it by."""
     now = datetime.now(UTC)
