@@ -423,6 +423,8 @@ _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
 def _has_started(event, now):
     """True once the event's start is behind the clock, whether or not it has an end."""
+    # shortcut: naive wall-clock DTSTARTs are read as UTC, so a TZID listing reads as
+    # started up to its offset early; upgrade when this filter needs exact instants.
     return event["dtstart"].replace(tzinfo=UTC) < now
 
 
