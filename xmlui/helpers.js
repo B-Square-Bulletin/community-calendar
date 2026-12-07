@@ -1,6 +1,6 @@
 // Community Calendar Helper Functions
 // Pure functions for filtering, formatting, and deduplication
-/* global escapeICS */
+/* global escapeICS, foldICS */
 
 // --- Categories (derived from categories.json, loaded in index.html) ---
 var CATEGORY_NAMES = {};
@@ -1855,10 +1855,8 @@ function formatICSDate(isoString) {
     .replace(/\.\d{3}/, '');
 }
 
-// Generate ICS content for a single event and trigger download
-function downloadEventICS(event) {
-  if (!event) return;
-
+// Build folded ICS content for a single event (RFC 5545 75-octet lines)
+function buildEventICS(event) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -1894,7 +1892,14 @@ function downloadEventICS(event) {
   lines.push('END:VEVENT');
   lines.push('END:VCALENDAR');
 
-  const icsContent = lines.join('\r\n');
+  return lines.map(foldICS).join('\r\n');
+}
+
+// Generate ICS content for a single event and trigger download
+function downloadEventICS(event) {
+  if (!event) return;
+
+  const icsContent = buildEventICS(event);
   const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
 
@@ -1908,11 +1913,8 @@ function downloadEventICS(event) {
 }
 
 // ============================================
-// Enrichment helpers (RRULE, save/load)
+// Enrichment helpers (RRULE)
 // ============================================
-
-// Local cache for enrichments (keyed by event_id)
-let _enrichmentsCache = {};
 
 // Build RRULE string from UI selections using rrule library
 // For WEEKLY: pass selectedDays (e.g. ['MO','WE'])
@@ -1998,106 +2000,6 @@ function parseRRule(rruleString) {
     console.error('Error parsing RRULE:', e);
     return { frequency: 'none', days: [] };
   }
-}
-
-// Save enrichment to Supabase (upsert)
-async function saveEnrichment(eventId, data) {
-  if (!window.authSession) {
-    alert('Please sign in to save enrichments');
-    return null;
-  }
-
-  const headers = {
-    apikey: window.SUPABASE_KEY,
-    Authorization: 'Bearer ' + window.authSession.access_token,
-    'Content-Type': 'application/json',
-    Prefer: 'resolution=merge-duplicates,return=representation',
-  };
-
-  const payload = {
-    event_id: eventId,
-    curator_id: window.authUser.id,
-    rrule: data.rrule || null,
-    url: data.url || null,
-    description: data.description || null,
-    location: data.location || null,
-    end_time: data.end_time || null,
-    categories: data.categories || null,
-    notes: data.notes || null,
-    updated_at: new Date().toISOString(),
-  };
-
-  const url = `${window.SUPABASE_URL}/rest/v1/event_enrichments`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (res.ok) {
-    const result = await res.json();
-    // Update local cache
-    _enrichmentsCache[eventId] = result[0] || payload;
-    return _enrichmentsCache[eventId];
-  } else {
-    console.error('Error saving enrichment:', res.status, await res.text());
-    return null;
-  }
-}
-
-// Load enrichment from cache or fetch from Supabase
-async function loadEnrichment(eventId) {
-  // Return cached if available
-  if (_enrichmentsCache[eventId]) {
-    return _enrichmentsCache[eventId];
-  }
-
-  if (!window.authSession) return null;
-
-  const headers = {
-    apikey: window.SUPABASE_KEY,
-    Authorization: 'Bearer ' + window.authSession.access_token,
-  };
-
-  const url = `${window.SUPABASE_URL}/rest/v1/event_enrichments?event_id=eq.${eventId}&curator_id=eq.${window.authUser.id}`;
-  const res = await fetch(url, { headers });
-
-  if (res.ok) {
-    const data = await res.json();
-    if (data && data.length > 0) {
-      _enrichmentsCache[eventId] = data[0];
-      return data[0];
-    }
-  }
-  return null;
-}
-
-// Load all enrichments for current user (for bulk prefetch)
-async function loadAllEnrichments() {
-  if (!window.authSession) return [];
-
-  const headers = {
-    apikey: window.SUPABASE_KEY,
-    Authorization: 'Bearer ' + window.authSession.access_token,
-  };
-
-  const url = `${window.SUPABASE_URL}/rest/v1/event_enrichments?curator_id=eq.${window.authUser.id}`;
-  const res = await fetch(url, { headers });
-
-  if (res.ok) {
-    const data = await res.json();
-    // Populate cache
-    data.forEach((e) => {
-      _enrichmentsCache[e.event_id] = e;
-    });
-    return data;
-  }
-  return [];
-}
-
-// Get enrichment from cache (synchronous, for UI)
-function getEnrichmentFromCache(eventId) {
-  return _enrichmentsCache[eventId] || null;
 }
 
 // Toggle a day in/out of an array (for RRULE day picker)
@@ -2854,14 +2756,11 @@ if (typeof window !== 'undefined') {
   window.isEventPickable = isEventPickable;
   window.dedupePicks = dedupePicks;
   window.buildGoogleCalendarUrl = buildGoogleCalendarUrl;
+  window.buildEventICS = buildEventICS;
   window.downloadEventICS = downloadEventICS;
   // Enrichment helpers
   window.buildRRule = buildRRule;
   window.parseRRule = parseRRule;
-  window.saveEnrichment = saveEnrichment;
-  window.loadEnrichment = loadEnrichment;
-  window.loadAllEnrichments = loadAllEnrichments;
-  window.getEnrichmentFromCache = getEnrichmentFromCache;
   // issue-82: memoized export — Main.xmlui:139 evaluates this on every
   // binding pass, and an unstable result reference here cascades memo
   // misses through the whole processedEvents chain. Returning a stable

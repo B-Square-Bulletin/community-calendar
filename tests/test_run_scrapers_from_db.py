@@ -3,6 +3,7 @@
 
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -87,6 +88,132 @@ class TestRunRowsRecordsOnFailure:
 
         assert failures == 1
         assert recorded == [row]
+
+
+class TestScraperTimeoutSetting:
+    """A bad override must not abort the run before any scraper starts."""
+
+    def test_unset_uses_the_default(self, monkeypatch):
+        monkeypatch.delenv("SCRAPER_TIMEOUT_SECONDS", raising=False)
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_blank_uses_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "")
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_invalid_uses_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "soon")
+        assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS
+
+    def test_a_number_overrides_the_default(self, monkeypatch):
+        monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", "42.5")
+        assert rs.scraper_timeout_seconds() == 42.5
+
+    def test_unusable_numbers_use_the_default(self, monkeypatch):
+        for value in ("nan", "inf", "-1", "0"):
+            monkeypatch.setenv("SCRAPER_TIMEOUT_SECONDS", value)
+            assert rs.scraper_timeout_seconds() == rs.DEFAULT_SCRAPER_TIMEOUT_SECONDS, value
+
+
+class TestRunRowsTimeout:
+    """A Source that outlives the per-run limit is a failure, not a quiet Source.
+
+    ADR 0018: the run is killed and reported failed, its source id is recorded,
+    and it stays out of the ran-source manifest so the loader keeps its rows.
+    """
+
+    def test_timed_out_scraper_fails_and_the_next_row_still_runs(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        recorded: list[dict] = []
+        monkeypatch.setattr(rs, "record_source_id", recorded.append)
+
+        ok_path = tmp_path / "cities" / "bloomington" / "ok.ics"
+        ok_path.parent.mkdir(parents=True)
+        slow = _row(
+            id=1,
+            name="Slow",
+            scraper_cmd=(
+                "python -c 'import time; print(\"Fetching page 3\", flush=True); time.sleep(2)'"
+            ),
+        )
+        ok = _row(
+            id=2,
+            name="OK",
+            url="cities/bloomington/ok.ics",
+            scraper_cmd=(
+                'python -c "from pathlib import Path; '
+                "Path('cities/bloomington/ok.ics').write_text("
+                "'BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n')\""
+            ),
+        )
+
+        failures = rs.run_rows("bloomington", [slow, ok], "3", timeout_seconds=0.2)
+
+        assert failures == 1
+        assert [row["name"] for row in recorded] == ["Slow", "OK"]
+        # The timed-out row keeps its old rows; only the successful run counts.
+        assert (ok_path.parent / "ran_sources.txt").read_text() == "ok\n"
+        assert ok_path.exists()
+        # TimeoutExpired.stdout is bytes even with text=True; the log must not
+        # print a b'...' literal in the place a human reads to diagnose it.
+        out = capsys.readouterr().out
+        assert "Fetching page 3" in out
+        assert "b'Fetching" not in out
+
+    def test_invalid_output_bytes_do_not_abort_the_run(self, tmp_path, monkeypatch):
+        """A scraper's bad encoding must not stop the remaining rows."""
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        monkeypatch.setattr(rs, "record_source_id", lambda row: None)
+        child = tmp_path / "bad_output.py"
+        child.write_text(
+            "import sys, time\n"
+            "sys.stdout.buffer.write(b'\\xff\\xfe hello')\n"
+            "sys.stdout.flush()\n"
+            "time.sleep(5)\n"
+        )
+        bad = _row(id=1, name="BadBytes", scraper_cmd=f"{sys.executable} {child}")
+        ok_path = tmp_path / "cities" / "bloomington" / "ok.ics"
+        ok_path.parent.mkdir(parents=True)
+        ok = _row(
+            id=2,
+            name="OK",
+            url="cities/bloomington/ok.ics",
+            scraper_cmd=(
+                'python -c "from pathlib import Path; '
+                "Path('cities/bloomington/ok.ics').write_text("
+                "'BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n')\""
+            ),
+        )
+
+        failures = rs.run_rows("bloomington", [bad, ok], "3", timeout_seconds=0.2)
+
+        assert failures == 1
+        assert ok_path.exists(), "the row after the bad-encoding scraper did not run"
+
+    def test_a_timeout_kills_the_scraper_s_children(self, tmp_path, monkeypatch):
+        """A child fetch must not outlive the run that spawned it."""
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        monkeypatch.setattr(rs, "record_source_id", lambda row: None)
+        marker = tmp_path / "child-survived"
+        script = tmp_path / "spawn_child.py"
+        script.write_text(
+            "import subprocess, sys, time\n"
+            "subprocess.Popen(['bash', '-c', f'sleep 0.6; echo alive > {sys.argv[1]}'])\n"
+            "time.sleep(5)\n"
+        )
+        slow = _row(
+            id=1,
+            name="Spawner",
+            scraper_cmd=f"{sys.executable} {script} {marker}",
+        )
+
+        failures = rs.run_rows("bloomington", [slow], "3", timeout_seconds=0.2)
+        time.sleep(1.0)
+
+        assert failures == 1
+        assert not marker.exists(), "a child of the timed-out scraper survived"
 
 
 class TestRecordRanIfSuccess:

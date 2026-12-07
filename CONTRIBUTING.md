@@ -71,15 +71,22 @@ scrapers and ICS feeds alike.
 ### Adding, renaming, or removing a city
 
 A city is a directory under `cities/` with a `city.conf` that declares its
-timezone. `cities.json` is generated from those files, but it is tracked on
-`main` — the frontend fetches it same-origin and the `my-picks` edge function
-hardcodes its main URL — so the same PR must carry the regenerated copy:
+timezone. `cities.json` and the `my-picks` function's
+`city_timezones.json` are generated from those files, but both are tracked on
+`main` — the frontend fetches `cities.json` same-origin and the edge function
+ships its map — so the same PR must carry the regenerated copies:
 
 ```bash
 python scripts/generate_cities_json.py
 ```
 
-`tests/test_cities_json.py` fails if the tracked copy is stale.
+`tests/test_cities_json.py` fails if either tracked copy is stale.
+
+Regenerating the tracked map does not update the running edge function:
+redeploy `my-picks` (`supabase functions deploy my-picks --no-verify-jwt`) after
+the change, or a newly added city's recurring Picks keep returning 500 until
+the next deploy. `--no-verify-jwt` is required for token-only calendar
+subscriptions; see `docs/picks.md`.
 
 Adding a city also means adding it to the `ENABLED_CITIES` repository variable
 when that variable is set: the nightly build fails, naming the mismatch, if

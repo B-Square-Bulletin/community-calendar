@@ -39,14 +39,26 @@ function requestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
-function audioRequest(): Request {
+function audioRequest(): Promise<Request> {
   const form = new FormData();
   form.append("mode", "extract");
   form.append("file", new File(["audio"], "memo.mp3", { type: "audio/mpeg" }));
+  return multipartRequest(form);
+}
+
+// Deno does not attach Content-Length to a Request built from FormData, so set
+// the length a browser would send to model a real upload.
+async function multipartRequest(form: FormData): Promise<Request> {
+  const encoded = new Response(form);
+  const bytes = await encoded.arrayBuffer();
   return new Request("http://localhost/functions/v1/capture-event", {
     method: "POST",
-    headers: { Authorization: "Bearer token" },
-    body: form,
+    headers: {
+      Authorization: "Bearer token",
+      "Content-Type": encoded.headers.get("content-type")!,
+      "Content-Length": String(bytes.byteLength),
+    },
+    body: bytes,
   });
 }
 
@@ -111,7 +123,7 @@ Deno.test("a denied quota returns 429 before Whisper or Anthropic", async () => 
   );
 
   try {
-    const resp = await handler(audioRequest());
+    const resp = await handler(await audioRequest());
 
     assert(resp.status === 429, `expected 429, got ${resp.status}`);
     assert(
@@ -159,7 +171,7 @@ Deno.test("an unavailable quota store fails closed before any model call", async
   );
 
   try {
-    const resp = await handler(audioRequest());
+    const resp = await handler(await audioRequest());
 
     assert(resp.status === 503, `expected 503, got ${resp.status}`);
     assert(

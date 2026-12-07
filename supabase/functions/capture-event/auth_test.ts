@@ -28,13 +28,21 @@ function requestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
-function extractRequest(auth?: string, body = new FormData()): Request {
-  const headers: Record<string, string> = {};
+async function extractRequest(
+  auth?: string,
+  body = new FormData(),
+): Promise<Request> {
+  const encoded = new Response(body);
+  const bytes = await encoded.arrayBuffer();
+  const headers: Record<string, string> = {
+    "Content-Type": encoded.headers.get("content-type")!,
+    "Content-Length": String(bytes.byteLength),
+  };
   if (auth) headers.Authorization = auth;
   return new Request("http://localhost/functions/v1/capture-event", {
     method: "POST",
     headers,
-    body,
+    body: bytes,
   });
 }
 
@@ -51,7 +59,7 @@ Deno.test("extract without a token returns 401 with no outbound fetch", async ()
     form.append("mode", "extract");
     form.append("file", new File(["poster"], "poster.jpg", { type: "image/jpeg" }));
 
-    const resp = await handler(extractRequest(undefined, form));
+    const resp = await handler(await extractRequest(undefined, form));
 
     assert(resp.status === 401, `expected 401, got ${resp.status}`);
     assert(fetchCalls === 0, `expected no outbound fetch, got ${fetchCalls}`);
@@ -81,7 +89,7 @@ Deno.test("an invalid token returns 401 before a paid API call", async () => {
     form.append("mode", "extract");
     form.append("file", new File(["poster"], "poster.jpg", { type: "image/jpeg" }));
 
-    const resp = await handler(extractRequest("Bearer garbage", form));
+    const resp = await handler(await extractRequest("Bearer garbage", form));
 
     assert(resp.status === 401, `expected 401, got ${resp.status}`);
     const body = await resp.json();
@@ -125,7 +133,7 @@ Deno.test("an upload over 10 MiB returns 413 before a paid API call", async () =
       new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "big.mp3", { type: "audio/mpeg" }),
     );
 
-    const resp = await handler(extractRequest("Bearer token", form));
+    const resp = await handler(await extractRequest("Bearer token", form));
 
     assert(resp.status === 413, `expected 413, got ${resp.status}`);
     assert(paidCalls === 0, `paid API called ${paidCalls} times`);

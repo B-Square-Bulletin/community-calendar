@@ -34,6 +34,32 @@ Deno.test("a bare carriage return cannot split a feed line", () => {
   }
 });
 
+Deno.test("feed lines are folded at 75 octets without splitting a character", () => {
+  const description = "x".repeat(62) + "🎟" + "é" + "y".repeat(30);
+  const ics = generateICS([{ ...PICK, description }], "My Picks", {});
+  const encoder = new TextEncoder();
+
+  for (const line of ics.split("\r\n")) {
+    const octets = encoder.encode(line).length;
+    assert(octets <= 75, `line is ${octets} octets: ${JSON.stringify(line)}`);
+  }
+
+  const unfolded = ics.replace(/\r\n[ \t]/g, "");
+  const line = unfolded.split("\r\n").find((l) => l.startsWith("DESCRIPTION:"))!;
+  assert(
+    unescapeICS(line.slice("DESCRIPTION:".length)) === description,
+    "unfolding did not restore the description",
+  );
+});
+
+Deno.test("folding is deterministic so the ETag is stable", () => {
+  const description = "x".repeat(200) + "🎟";
+  const first = generateICS([{ ...PICK, description }], "My Picks", {});
+  const second = generateICS([{ ...PICK, description }], "My Picks", {});
+
+  assert(first === second, "same input produced different folded bytes");
+});
+
 Deno.test("browser, personal feed and JSON artifact share one text", () => {
   const artifactTitle = "Fright, Night\nPart 2"; // what events.json stores
   const icsText = "Fright\\, Night\\nPart 2"; // the same value inside the feed

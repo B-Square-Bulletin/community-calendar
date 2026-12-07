@@ -11,6 +11,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, "scrapers")
 
@@ -243,7 +244,7 @@ def parse_feeds_txt(feeds_file):
             and stripped
             not in ("# Scraper", "# Squarespace", "# Songkick", "# Chamber of Commerce")
         ):
-            name = stripped.lstrip("# ").split(" | ")[0].strip()
+            name = stripped.lstrip("# ").rsplit("|", 1)[0].strip()
             if name:
                 pending_name = name
             continue
@@ -421,6 +422,23 @@ def extract_field(event_content, field_name):
 _URL_DATE_RE = re.compile(r"/(\d{4})/(\d{2})/")
 
 
+def _event_instant(event, value):
+    """Resolve a parsed event datetime against its TZID, else the calendar zone, else UTC."""
+    if value is None or value.tzinfo is not None:
+        return value
+    tz_name = event.get("tzid") or event.get("calendar_tz")
+    try:
+        tz = ZoneInfo(tz_name) if tz_name else None
+    except KeyError, ValueError:
+        tz = None
+    return value.replace(tzinfo=tz) if tz else value.replace(tzinfo=UTC)
+
+
+def _has_started(event, now):
+    """True once the event's start is behind the clock, whether or not it has an end."""
+    return _event_instant(event, event["dtstart"]) < now
+
+
 def _url_predates_window(event_content, now):
     """Return True if the event URL contains a /YYYY/MM/ path before the current month.
 
@@ -467,6 +485,9 @@ def extract_events(
     """Extract VEVENT blocks from ICS content, expanding recurring events."""
     events: list[dict[str, Any]] = []
 
+    calendar_tz_match = re.search(r"^X-WR-TIMEZONE:([^\r\n]+)", ics_content, re.MULTILINE)
+    calendar_tz = calendar_tz_match.group(1).strip() if calendar_tz_match else None
+
     # Try RRULE expansion first; returns None if no RRULEs or parsing fails
     expanded_blocks = None
     try:
@@ -482,10 +503,13 @@ def extract_events(
         matches = re.findall(pattern, ics_content, re.DOTALL)
 
     for event_content in matches:
-        dtstart_match = re.search(r"DTSTART[^:]*:([^\r\n]+)", event_content)
+        dtstart_match = re.search(r"DTSTART([^:\r\n]*):([^\r\n]+)", event_content)
         if dtstart_match:
-            dt = parse_naive_ics_datetime(dtstart_match.group(1))
+            dt = parse_naive_ics_datetime(dtstart_match.group(2))
             if dt:
+                tzid_match = re.search(r"TZID=([^:;]+)", dtstart_match.group(1))
+                dtend_match = re.search(r"DTEND[^:]*:([^\r\n]+)", event_content)
+                dtend = parse_naive_ics_datetime(dtend_match.group(1)) if dtend_match else None
                 # Add fallback URL if no URL exists
                 if fallback_url and "URL:" not in event_content:
                     event_content = f"URL:{fallback_url}\r\n{event_content}"
@@ -505,7 +529,15 @@ def extract_events(
                             f"X-SOURCE-URLS:{json.dumps({source_name: evt_url})}\r\n{event_content}"
                         )
 
-                events.append({"dtstart": dt, "content": event_content})
+                events.append(
+                    {
+                        "dtstart": dt,
+                        "dtend": dtend,
+                        "content": event_content,
+                        "tzid": tzid_match.group(1) if tzid_match else None,
+                        "calendar_tz": calendar_tz,
+                    }
+                )
 
     return events
 
@@ -526,9 +558,8 @@ def combine_ics_files(
     exclude_sources = exclude_sources or set()
     load_feeds_txt_names(input_dir)
     # Use 24 hours ago to avoid filtering out same-day events due to timezone differences
-    from datetime import timedelta
-
-    now = datetime.now(UTC) - timedelta(hours=24)
+    now = datetime.now(UTC)
+    window_start = now - timedelta(hours=24)
 
     # Load allowed cities for geo filtering
     allowed_cities, excluded_cities, allowed_zips = load_allowed_cities(input_dir)
@@ -558,15 +589,26 @@ def combine_ics_files(
             fallback_url = get_fallback_url(ics_file.name)
             events = extract_events(content, source_name, source_id, fallback_url)
 
-            # Filter to future events only
-            future_events = [e for e in events if e["dtstart"].replace(tzinfo=UTC) >= now]
+            # Keep an event while it is upcoming or still running: a multi-day
+            # festival that started yesterday must reach events.json so the RSS
+            # full feed can carry it.
+            future_events = [
+                e
+                for e in events
+                if _event_instant(e, e["dtstart"]) >= window_start
+                or (e.get("dtend") is not None and _event_instant(e, e["dtend"]) > window_start)
+            ]
 
-            # Filter out events whose URL contains a /YYYY/MM/ path predating the build window.
+            # Filter out events whose URL contains a /YYYY/MM/ path predating the current month.
             # Scrapers that infer year from month/day can project old posts into the future;
-            # the URL's embedded date is a reliable signal that the event is stale.
+            # the URL's embedded date is a reliable signal that the event is stale. The URL
+            # date only judges events that have not started yet: a listing that has started
+            # is not a projection, whatever its URL says.
             before_filter = len(future_events)
             future_events = [
-                e for e in future_events if not _url_predates_window(e["content"], now)
+                e
+                for e in future_events
+                if _has_started(e, now) or not _url_predates_window(e["content"], now)
             ]
             url_date_filtered = before_filter - len(future_events)
             if url_date_filtered:

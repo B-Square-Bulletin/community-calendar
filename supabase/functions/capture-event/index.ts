@@ -7,7 +7,7 @@ const corsHeaders = {
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 // Multipart framing adds a little to Content-Length; the file.size check is
-// exact. A chunked request has no Content-Length and reaches that check.
+// exact.
 const MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024;
 
 const EVENT_JSON_FORMAT = `{
@@ -21,19 +21,46 @@ const EVENT_JSON_FORMAT = `{
   "recurrence_until": "ISO8601 date (YYYY-MM-DD) when a recurring series ends, or null"
 }`;
 
-function getSharedRules(defaultTimezone?: string): string {
-  const now = new Date();
-  const today = now.toISOString().substring(0, 10);
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const todayDay = dayNames[now.getUTCDay()];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function timeZoneOrNull(timezone?: string): string | null {
+  if (!timezone) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    return timezone;
+  } catch {
+    return null;
+  }
+}
+
+// The calendar date `now` falls on in `timezone`, as UTC midnight of that date
+// so day arithmetic stays calendar arithmetic.
+function calendarDate(now: Date, timezone: string): Date {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) =>
+    Number(parts.find((p) => p.type === type)!.value);
+  return new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
+}
+
+function buildSharedRules(now: Date, defaultTimezone?: string): string {
+  // A zone the date math rejects must never be echoed back as an instruction.
+  const calendarZone = timeZoneOrNull(defaultTimezone);
+  const todayDate = calendarDate(now, calendarZone ?? "UTC");
+  const today = todayDate.toISOString().substring(0, 10);
+  const todayDay = DAY_NAMES[todayDate.getUTCDay()];
   // Pre-compute next 7 days so the model doesn't have to do day-of-week arithmetic
   const upcoming = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now);
+    const d = new Date(todayDate);
     d.setUTCDate(d.getUTCDate() + i);
-    return `${dayNames[d.getUTCDay()]} = ${d.toISOString().substring(0, 10)}`;
+    return `${DAY_NAMES[d.getUTCDay()]} = ${d.toISOString().substring(0, 10)}`;
   }).join(', ');
-  const tzRule = defaultTimezone
-    ? `- This event is for a calendar in the "${defaultTimezone}" timezone. If the source material explicitly mentions a different timezone, use that. Otherwise, set the "timezone" field to "${defaultTimezone}".`
+  const tzRule = calendarZone
+    ? `- This event is for a calendar in the "${calendarZone}" timezone. If the source material explicitly mentions a different timezone, use that. Otherwise, set the "timezone" field to "${calendarZone}".`
     : `- If the source material mentions a timezone or a location that implies one, include a "timezone" field with the IANA timezone identifier (e.g., "America/New_York"). If no timezone is mentioned or inferable, omit the field.`;
   return `Rules:
 - Today is ${todayDay}, ${today}. The next 7 days are: ${upcoming}. Use these dates when a day of the week is mentioned — do NOT compute day-of-week yourself, use the mapping above.
@@ -47,18 +74,18 @@ ${tzRule}
 - Return ONLY the JSON object, no markdown or explanation.`;
 }
 
-function getImageExtractionPrompt(defaultTimezone?: string): string {
+export function buildImageExtractionPrompt(now: Date, defaultTimezone?: string): string {
   return `Extract event details from this poster image. Return ONLY valid JSON, no other text:
 ${EVENT_JSON_FORMAT}
 
-${getSharedRules(defaultTimezone)}`;
+${buildSharedRules(now, defaultTimezone)}`;
 }
 
-function getAudioExtractionPrompt(defaultTimezone?: string): string {
+export function buildAudioExtractionPrompt(now: Date, defaultTimezone?: string): string {
   return `Extract event details from this transcript of an audio recording (e.g., a voice memo, radio ad, or voicemail about an event). Return ONLY valid JSON, no other text:
 ${EVENT_JSON_FORMAT}
 
-${getSharedRules(defaultTimezone)}
+${buildSharedRules(now, defaultTimezone)}
 - The transcript may contain filler words, false starts, or informal speech — extract the key event details.
 - For the url field: if the speaker says a website URL (e.g., "newworldballet.com", "check out srnow.org"), capture it as a full URL (add https:// if needed). If they mention a platform without a specific URL (e.g., "it's on meetup", "check eventbrite"), construct a search URL:
   - Facebook: https://www.facebook.com/search/top/?q={event+name+city}
@@ -67,16 +94,24 @@ ${getSharedRules(defaultTimezone)}
 - If no website or platform is mentioned, leave url as null. Don't force it — the user can add it manually.`;
 }
 
-// Append UTC offset to a naive datetime using the IANA timezone from extraction
-function applyTimezoneOffset(naiveDatetime: string, timezone: string): string {
-  if (!timezone || !naiveDatetime) return naiveDatetime;
+// Append UTC offset to a naive datetime. A model zone the runtime rejects
+// falls back to the calendar zone; with neither, the wall-clock value is left
+// as-is rather than failing the capture.
+function applyTimezoneOffset(
+  naiveDatetime: string,
+  timezone?: string,
+  calendarTimezone?: string,
+): string {
+  if (!naiveDatetime) return naiveDatetime;
   // Already has an offset or Z suffix — leave it alone
   if (/[+-]\d{2}(:\d{2})?$/.test(naiveDatetime) || naiveDatetime.endsWith("Z")) {
     return naiveDatetime;
   }
+  const zone = timeZoneOrNull(timezone) ?? timeZoneOrNull(calendarTimezone);
+  if (!zone) return naiveDatetime;
   // Compute the UTC offset for this timezone at the given wall-clock time
   const fakeUtc = new Date(naiveDatetime + "Z");
-  const inTz = new Date(fakeUtc.toLocaleString("en-US", { timeZone: timezone }));
+  const inTz = new Date(fakeUtc.toLocaleString("en-US", { timeZone: zone }));
   const inUtc = new Date(fakeUtc.toLocaleString("en-US", { timeZone: "UTC" }));
   const offsetMin = (inTz.getTime() - inUtc.getTime()) / 60000;
   const sign = offsetMin >= 0 ? "+" : "-";
@@ -131,11 +166,20 @@ function normalizeExtractedEvent(event: any): any {
 }
 
 // Apply timezone offset to start_time and end_time on an extracted event object
-function applyEventTimezone(event: any): void {
-  const tz = event.timezone;
-  if (tz) {
-    if (event.start_time) event.start_time = applyTimezoneOffset(event.start_time, tz);
-    if (event.end_time) event.end_time = applyTimezoneOffset(event.end_time, tz);
+function applyEventTimezone(event: any, calendarTimezone?: string): void {
+  if (event.start_time) {
+    event.start_time = applyTimezoneOffset(
+      event.start_time,
+      event.timezone,
+      calendarTimezone,
+    );
+  }
+  if (event.end_time) {
+    event.end_time = applyTimezoneOffset(
+      event.end_time,
+      event.timezone,
+      calendarTimezone,
+    );
   }
 }
 
@@ -208,7 +252,7 @@ async function extractEventFromImage(imageBytes: Uint8Array, mediaType: string, 
       type: "image",
       source: { type: "base64", media_type: mediaType, data: base64 },
     },
-    { type: "text", text: getImageExtractionPrompt(defaultTimezone) },
+    { type: "text", text: buildImageExtractionPrompt(new Date(), defaultTimezone) },
   ]);
 }
 
@@ -264,7 +308,7 @@ async function extractEventFromAudio(audioBytes: Uint8Array<ArrayBuffer>, mediaT
   const event = await callClaude([
     {
       type: "text",
-      text: `${getAudioExtractionPrompt(defaultTimezone)}\n\nTranscript:\n${transcript}`,
+      text: `${buildAudioExtractionPrompt(new Date(), defaultTimezone)}\n\nTranscript:\n${transcript}`,
     },
   ]);
 
@@ -283,13 +327,7 @@ async function commitEvent(
   }
 
   // Apply timezone offset so Postgres interprets the time correctly
-  const tz = event.timezone;
-  if (tz) {
-    event.start_time = applyTimezoneOffset(event.start_time, tz);
-    if (event.end_time) {
-      event.end_time = applyTimezoneOffset(event.end_time, tz);
-    }
-  }
+  applyEventTimezone(event);
 
   // Generate unique source_uid
   const sourceUid = `poster_capture:${userId}:${crypto.randomUUID()}`;
@@ -391,8 +429,11 @@ export async function handler(req: Request): Promise<Response> {
     const user = await authenticatedUser(req);
     if (user instanceof Response) return user;
 
-    const contentLength = Number(req.headers.get("content-length"));
-    if (contentLength > MAX_REQUEST_BYTES) {
+    const contentLengthHeader = req.headers.get("content-length");
+    const contentLength = contentLengthHeader === null
+      ? null
+      : Number(contentLengthHeader);
+    if (contentLength !== null && contentLength > MAX_REQUEST_BYTES) {
       return jsonResponse({ error: "Upload too large (max 10 MiB)" }, 413);
     }
 
@@ -401,6 +442,11 @@ export async function handler(req: Request): Promise<Response> {
 
     // Handle multipart/form-data (from Actions.upload)
     if (contentType.includes("multipart/form-data")) {
+      // formData() buffers the body, so refuse a chunked upload that declares
+      // no length before parsing it.
+      if (contentLength === null || !Number.isFinite(contentLength)) {
+        return jsonResponse({ error: "Content-Length header required" }, 411);
+      }
       const formData = await req.formData();
       const mode = formData.get("mode") as string;
       const defaultTimezone = formData.get("timezone") as string | null;
@@ -464,14 +510,14 @@ export async function handler(req: Request): Promise<Response> {
         if (isAudio) {
           const { event: extractedEvent, transcript } = await extractEventFromAudio(fileBytes, mediaType, defaultTimezone || undefined);
           normalizeExtractedEvent(extractedEvent);
-          applyEventTimezone(extractedEvent);
+          applyEventTimezone(extractedEvent, defaultTimezone || undefined);
           return new Response(JSON.stringify({ event: extractedEvent, transcript }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         } else {
           const extractedEvent = await extractEventFromImage(fileBytes, mediaType, defaultTimezone || undefined);
           normalizeExtractedEvent(extractedEvent);
-          applyEventTimezone(extractedEvent);
+          applyEventTimezone(extractedEvent, defaultTimezone || undefined);
           return new Response(JSON.stringify({ event: extractedEvent }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });

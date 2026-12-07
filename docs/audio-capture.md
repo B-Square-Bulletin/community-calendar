@@ -28,7 +28,7 @@ The edge function returns extracted event fields (title, date, time, location, d
 
 The extraction prompt includes several contextual hints:
 
-- **Today's date**: Injected dynamically (e.g., `Today's date is 2026-02-10`). Earlier versions only said "the current year is 2026" — without the full date, the model couldn't compute "next Tuesday" and consistently returned January 7 (a Wednesday). Even saying "assume 2025 or 2026" confused the model into picking 2025. The lesson: give the model exactly the date, computed at runtime, and mention no other dates.
+- **Today's date**: computed at runtime in the calendar timezone (e.g., `Today's date is 2026-02-10`). Earlier versions only said "the current year is 2026" — without the full date, the model couldn't compute "next Tuesday" and consistently returned January 7 (a Wednesday). Even saying "assume 2025 or 2026" confused the model into picking 2025. The lesson: give the model exactly the date, computed at runtime, and mention no other dates.
 - **Day inference**: If you say "Tuesday ride," it maps to the next upcoming Tuesday from today's date
 - **Recurrence**: Mentions of "weekly" or named days produce recurrence descriptions
 - **Duration**: Unknown end times get reasonable estimates (1hr for meetups, 2-3hr for concerts)
