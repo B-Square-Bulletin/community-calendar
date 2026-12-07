@@ -344,7 +344,10 @@ def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_
     """An all-day listing today keeps its place: started, and no end to judge it by."""
     now = datetime.now(UTC)
     stale_url_date = (now - timedelta(days=400)).strftime("%Y/%m/%d")
-    local_today = now.astimezone(ZoneInfo("America/Los_Angeles")).strftime("%Y%m%d")
+    # The city under test decides which calendar day counts as "today": an
+    # all-day date is anchored to the city zone, so the fixture must use it too.
+    tz = ZoneInfo("America/Indiana/Indianapolis")
+    local_today = datetime.now(tz).strftime("%Y%m%d")
     event = (
         "BEGIN:VEVENT\r\n"
         f"DTSTART;VALUE=DATE:{local_today}\r\n"
@@ -353,7 +356,9 @@ def test_an_all_day_listing_today_with_no_end_survives_the_stale_url_filter(tmp_
         f"URL:https://example.invalid/{stale_url_date}/all-day\r\n"
         "END:VEVENT\r\n"
     )
-    (tmp_path / "alpha.ics").write_text(make_ics(event, vtimezone=VTIMEZONE_LA), encoding="utf-8")
+    (tmp_path / "alpha.ics").write_text(
+        make_ics(event, tz_header=f"X-WR-TIMEZONE:{tz.key}"), encoding="utf-8"
+    )
 
     _combine(tmp_path)
     events = ics_to_json(tmp_path / "combined.ics", tmp_path / "events.json", city="bloomington")
