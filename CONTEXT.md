@@ -100,6 +100,10 @@ _Avoid_: Event tz, source timezone
 The absolute `[start, end)` interval the calendar is currently filtered to, resolved in the city timezone. What the list, pager, and URL all reflect.
 _Avoid_: Date filter, day offsets
 
+**URL state**:
+The six query-string keys that mirror the current view: `city`, the date key (a `date=` preset or a complete `from=`/`to=` pair), `search`, `category`, `mode`, and `images`. One reader (`resolveUrlState`) resolves it both at boot and on every `popstate`, so a reload and a Back/Forward land on the same view. History navigation mirrors boot's canonicalization: replace-only, and only for the single-city default and a clamped Custom pair; retired keys stay in the URL. A fetched display-settings row that arrives after a popstate paints without writing the URL, and a row from another city is a stale response that is ignored.
+_Avoid_: Deep link (when the live query state is meant), filters (mode and images are not filters)
+
 **Preset**:
 A named rule that resolves to a date window relative to the day it is opened (Today, Tonight, Tomorrow, This weekend, Next 7 days, This month, Custom, All). Rolling presets stay evergreen; Custom carries exact dates.
 _Avoid_: Tab, quick filter

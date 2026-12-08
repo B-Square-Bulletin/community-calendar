@@ -3,6 +3,8 @@
   defaultTheme="{window.ccThemeId || 'community-calendar'}"
   fitContent="{window.ccAutoHeight}"
   var.filterTerm="{window.initialSearch || ''}"
+  var.searchSeed="{window.initialSearch || ''}"
+  var.searchSeedEpoch="{0}"
   var.viewMode="{'all'}"
   var.eventsEpoch="{0}"
   var.displayStartIndex="{0}"
@@ -14,12 +16,19 @@
   var.city="{window.cityFilter || null}"
   global.isAdmin="{false}"
   global.activePanel="{''}"
+  global.urlRestoredCity="{null}"
   var.datePreset="{window.initialDatePreset || 'all'}"
   var.dateWindowStart="{window.initialDateStart || null}"
   var.dateWindowEnd="{window.initialDateEnd || null}"
   var.dateTruncationLabel="{window.initialDateTruncationLabel || null}"
   var.dateEmptyLabel="{window.initialDateEmptyLabel || null}"
   var.customOpen="{window.initialDatePreset === 'custom'}">
+
+  <!-- Back/Forward (#296): the pre-engine popstate listener posts the resolved
+       URL state here in App scope, where applyUrlState can repaint the six
+       URL-backed keys. Reject anything that is not this window's own tagged
+       message. -->
+  <MessageListener onMessageReceived="(data, event) => { if (event.source !== window || !data || data.cc !== 'url-state') return; applyUrlState(data.state) }" />
 
   <!-- DataSources -->
   <!-- Events arrive via PushSource from the shell.js boot-time prefetch:
@@ -81,7 +90,7 @@
 
   <ChangeListener
     listenTo="{userSettings.value}"
-    onDidChange="() => { if (userSettings.value && userSettings.value.length) { userSettingsData = userSettings.value; const s = userSettingsData[0]; if (s) { if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) { window.setLayoutMode(s.layout_mode); layoutMode = s.layout_mode } if (s.image_mode && !window.hasImagesParam) { window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview'); showListImages = (s.image_mode !== 'preview') } oneClickPick = !!s.one_click_pick } } }"
+    onDidChange="() => applyUserSettings(userSettings.value)"
   />
 
   <DataSource
@@ -290,9 +299,10 @@
       <SearchBox
         id="searchBox"
         width="*"
-        initialValue="{window.initialSearch || ''}"
-        onSearch="(val) => { filterTerm = val; displayStartIndex = 0; window.syncSearchParam(val); }"
-        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
+        initialValue="{searchSeed}"
+        reseedEpoch="{searchSeedEpoch}"
+        onSearch="(val) => { filterTerm = val; searchSeed = val; displayStartIndex = 0; window.syncSearchParam(val); }"
+        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; searchSeed = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
       />
       <Select
         id="categorySelect"

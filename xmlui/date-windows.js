@@ -497,6 +497,49 @@
     return Object.assign(emptyWindow('all'), { rewritten: false });
   }
 
+  // Read one query key from URLSearchParams.
+  function paramValue(params, key) {
+    return params && typeof params.get === 'function' ? params.get(key) : null;
+  }
+
+  // Resolve the six URL-backed keys (#296) to the state the calendar renders:
+  // city, the date commit, search, category, layout mode and image mode. One
+  // reader serves boot's initial* seeds and the popstate bridge, so a reload
+  // and a Back/Forward cannot drift. `opts` carries the city keys (`cities`),
+  // the resolved city timezone (`timeZone`) and the prefetch horizon end
+  // (`horizonEnd`); it performs no DOM or history writes. The existing owners
+  // stay single: resolveCity supplies the missing-city default, and
+  // decodeDateParams + commitFor supply the commit.
+  function resolveUrlState(params, opts) {
+    opts = opts || {};
+    var cityKeys = Array.isArray(opts.cities) ? opts.cities : null;
+    var cityParam = paramValue(params, 'city');
+    var city = cityParam;
+    if (typeof window !== 'undefined' && typeof window.resolveCity === 'function') {
+      city = window.resolveCity(cityParam, cityKeys);
+    }
+    var tz = opts.timeZone || 'UTC';
+    var commit = commitFor(
+      decodeDateParams(
+        {
+          date: paramValue(params, 'date'),
+          from: paramValue(params, 'from'),
+          to: paramValue(params, 'to'),
+        },
+        { timeZone: tz, horizonEnd: opts.horizonEnd, now: opts.now }
+      ),
+      tz
+    );
+    return {
+      city: city || null,
+      dateCommit: commit,
+      search: paramValue(params, 'search') || '',
+      category: paramValue(params, 'category') || '',
+      layoutMode: paramValue(params, 'mode') || 'list',
+      showListImages: paramValue(params, 'images') !== 'preview',
+    };
+  }
+
   // Public surface (repo style: bare functions on window).
   var api = {
     DATE_PRESETS: DATE_PRESETS,
@@ -517,6 +560,7 @@
     encodeDateParams: encodeDateParams,
     decodeDateParams: decodeDateParams,
     commitFor: commitFor,
+    resolveUrlState: resolveUrlState,
     zonedTimeToUtcMs: zonedTimeToUtcMs,
   };
 
@@ -536,6 +580,7 @@
     window.encodeDateParams = api.encodeDateParams;
     window.decodeDateParams = api.decodeDateParams;
     window.commitFor = api.commitFor;
+    window.resolveUrlState = api.resolveUrlState;
     window.zonedTimeToUtcMs = api.zonedTimeToUtcMs;
   }
   if (typeof module !== 'undefined' && module.exports) {

@@ -1659,8 +1659,8 @@
           });
 
           test('boot seed commits through the shared seam (one decoder, no aliases)', () => {
-            assert(/decodeDateParams/.test(shellText), 'Boot seed must decode through the engine codec');
-            assert(/window\.commitFor/.test(shellText), 'Boot seed must apply the shared commit');
+            assert(/window\.resolveUrlState\(/.test(shellText), 'Boot seed must resolve through the shared URL-state reader');
+            assert(/urlState\.dateCommit/.test(shellText), 'Boot seed must apply the shared commit');
             assert(!/HONORED/.test(shellText), 'Boot seed must not keep its own preset allowlist (unknown = All)');
             assert(!/window\.DATE_PRESET_ALIASES/.test(shellText), 'Boot seed must not consult a legacy alias map (unknown = All)');
           });
@@ -1747,9 +1747,11 @@
 
           test('boot seed restores the custom from/to pair and rewrites a clamped start', () => {
             assert(/initialDatePreset/.test(shellText), 'Boot seed must restore the commit');
-            assert(/decodeDateParams/.test(shellText), 'Boot seed must decode the from/to pair');
-            assert(/commit\.urlParams/.test(shellText), 'Clamp rewrite must use the committed URL patch');
-            assert(/if \(!commit\.rewritten\)/.test(shellText), 'Only a clamped start may rewrite the URL');
+            assert(/window\.resolveUrlState\(/.test(shellText), 'Boot seed must resolve through the shared URL-state reader');
+            assert(/ccCanonicalizeUrl[\s\S]{0,1400}?dateCommit\.rewritten[\s\S]{0,900}?replaceState/.test(shellText),
+              'Clamp rewrite must be replace-only and use the committed URL patch');
+            assert(!/ccCanonicalizeUrl[\s\S]{0,1400}?pushState/.test(shellText),
+              'Only a clamped start may rewrite the URL, never as a push');
           });
         } catch (e) {
           group.tests.push({ name: 'Load date tab files', pass: false, error: e.message });

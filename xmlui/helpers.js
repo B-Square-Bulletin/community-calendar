@@ -80,6 +80,13 @@ window.syncSearchParam = function (search) {
     window.history.replaceState({}, '', url);
   }, 500);
 };
+// #296: a pending write holds the term from before a Back/Forward. Cancel it
+// when the popstate listener restores the URL, so the abandoned term cannot
+// replace the restored one.
+window.cancelSearchParamSync = function () {
+  clearTimeout(_searchSyncTimer);
+  _searchSyncTimer = null;
+};
 
 // --- URL sync for date tabs (#105) ---
 // One committed absolute window per Commit: a preset key syncs as ?date=,
@@ -1205,9 +1212,15 @@ function saveUserSetting(fields, userSettingsData, supabaseUrl, supabaseKey) {
   });
 
   if (userSettingsData && userSettingsData[0]) {
-    return [Object.assign({}, userSettingsData[0], fields)];
+    var cached = userSettingsData[0];
+    // Only merge fields that belong to this city; after a city-changing
+    // restore the cache can still hold the previous city's row, and relabelling
+    // it would carry unsaved preferences forward.
+    if (!cached.city || cached.city === window.cityFilter) {
+      return [Object.assign({}, cached, fields, { city: window.cityFilter })];
+    }
   }
-  return [fields];
+  return [Object.assign({ city: window.cityFilter }, fields)];
 }
 
 // Toggle a source's visibility and persist. Returns updated userSettingsData.

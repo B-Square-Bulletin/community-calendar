@@ -68,8 +68,10 @@ function setCategoryFilter(category) {
 // Custom confirm all hand a window.commitFor patch to this one function, so
 // the committed preset/bounds/label/Custom flag and the ?date= or
 // ?from=&to= link can never disagree. The engine decides; this only assigns
-// and resets paging.
-function applyDateCommit(commit, withScroll) {
+// and resets paging. `syncUrl` is false for a popstate restore: the URL is
+// already what was navigated to, and re-syncing it would delete retired keys
+// the visitor's history carried.
+function applyDateCommit(commit, withScroll, syncUrl) {
   datePreset = commit.preset;
   customOpen = commit.customOpen;
   dateWindowStart = commit.start;
@@ -78,7 +80,7 @@ function applyDateCommit(commit, withScroll) {
   dateEmptyLabel = commit.emptyLabel;
   displayStartIndex = 0;
   if (withScroll) scrollRequest = scrollRequest + 1;
-  window.syncDateParams(commit.urlParams);
+  if (syncUrl !== false) window.syncDateParams(commit.urlParams);
 }
 
 // Single date-tab commit path: every preset tab plus the empty-state reset
@@ -103,6 +105,94 @@ function commitCustomRange(range) {
   const customWindow = window.dateWindowForCustom(range);
   if (!customWindow) return;
   applyDateCommit(window.commitFor(customWindow, window.customPickerTimezone()), true);
+}
+
+// Apply one URL-state payload posted by the boot popstate listener (#296).
+// Only the six URL-backed keys are restored; open panels, the pick editor and
+// picks survive. Paging resets exactly as the equivalent in-app change does:
+// date and search reset it here, category resets through the existing
+// ChangeListener; city, mode and images do not. Order matters for city:
+// window.cityFilter/cityName/title change before the App city var, so the
+// events PushSource re-subscribes against the new city. Never pushes history,
+// and a state equal to the current one changes nothing.
+// Apply one fetched user_settings row. Boot may canonicalize mode/images into
+// the URL; a row that lands after a popstate must paint only, because the
+// restored entry may change its URL only through the two allowed
+// canonicalizations. A row from another city is a stale response and is
+// ignored rather than applied or relabelled.
+function applyUserSettings(rows) {
+  if (!rows || !rows.length) return;
+  const s = rows[0];
+  if (!s) return;
+  if (s.city && city && s.city !== city) return;
+  userSettingsData = rows;
+  const writeUrl = urlRestoredCity !== city;
+  if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) {
+    window.setLayoutMode(s.layout_mode, writeUrl);
+    layoutMode = s.layout_mode;
+  }
+  if (s.image_mode && !window.hasImagesParam) {
+    window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview', writeUrl);
+    showListImages = (s.image_mode !== 'preview');
+  }
+  oneClickPick = !!s.one_click_pick;
+}
+
+function applyUrlState(state) {
+  if (!state) return;
+  const nextCity = state.city || null;
+  // Every restoration, city-changing or not, marks the fetched-settings path
+  // so a delayed response cannot rewrite this entry's URL.
+  urlRestoredCity = nextCity;
+  if (nextCity !== window.cityFilter) {
+    window.setCityChrome(nextCity);
+    city = nextCity;
+    if (typeof window.refetchEvents === 'function') window.refetchEvents();
+  }
+  // Boot lets the signed-in saved layout/image setting win when the URL names
+  // no mode/images. Mirror that here so a restored entry paints the same
+  // calendar a reload of it would. On a city-changing Back/Forward the previous
+  // city's row is still cached until the DataSource refetches, so only the
+  // destination city's row may supply fallbacks.
+  const savedRow = userSettingsData && userSettingsData[0];
+  const saved = savedRow && nextCity && savedRow.city === nextCity ? savedRow : null;
+  const nextLayout =
+    !window.embed && !window.hasLayoutModeParam && saved && saved.layout_mode
+      ? saved.layout_mode
+      : state.layoutMode;
+  if (nextLayout && nextLayout !== window.layoutMode) {
+    window.layoutMode = nextLayout;
+    layoutMode = nextLayout;
+  }
+  const nextImages =
+    !window.hasImagesParam && saved && saved.image_mode
+      ? saved.image_mode !== 'preview'
+      : state.showListImages;
+  if (nextImages !== window.showListImages) {
+    window.showListImages = nextImages;
+    showListImages = nextImages;
+  }
+  const nextCategory = state.category || '';
+  if (nextCategory !== categoryFilter) categoryFilter = nextCategory;
+  const nextSearch = state.search || '';
+  if (nextSearch !== filterTerm) {
+    filterTerm = nextSearch;
+    searchSeed = nextSearch;
+    displayStartIndex = 0;
+  }
+  const commit = state.dateCommit;
+  if (
+    commit &&
+    (commit.preset !== datePreset ||
+      commit.start !== dateWindowStart ||
+      commit.end !== dateWindowEnd)
+  ) {
+    applyDateCommit(commit, false, false);
+  }
+  // Every popstate reseeds the search box from the restored term, even when
+  // filterTerm already matches: an uncommitted draft may be in the box, and a
+  // keystroke debounce may still be armed.
+  searchSeedEpoch = searchSeedEpoch + 1;
 }
 
 function openPanel(name) {
