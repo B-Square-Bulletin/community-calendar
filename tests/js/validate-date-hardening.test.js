@@ -190,7 +190,13 @@ describe('URL contract', () => {
     );
   });
   it('preset commit preserves embed and every sibling', () => {
-    window.syncDateParams(window.commitFor({ preset: 'today' }).urlParams);
+    window.syncDateParams(
+      window.commitFor({
+        preset: 'today',
+        start: '2026-02-11T08:00:00.000Z',
+        end: '2026-02-12T08:00:00.000Z',
+      }).urlParams
+    );
     const u = new URL(window.location);
     expect([
       u.searchParams.get('date'),
@@ -204,7 +210,13 @@ describe('URL contract', () => {
     ]).toEqual(['today', 'true', 'davis', 'x', 'y', 'list', 'preview', '25']);
   });
   it('All strips only date keys and preserves city, search, category, display params', () => {
-    window.syncDateParams(window.commitFor({ preset: 'today' }).urlParams);
+    window.syncDateParams(
+      window.commitFor({
+        preset: 'today',
+        start: '2026-02-11T08:00:00.000Z',
+        end: '2026-02-12T08:00:00.000Z',
+      }).urlParams
+    );
     window.syncDateParams(window.commitFor({ preset: 'all' }).urlParams);
     const u = new URL(window.location);
     expect([
@@ -221,9 +233,21 @@ describe('URL contract', () => {
     ]).toEqual([null, null, null, 'davis', 'x', 'y', 'list', 'preview', 'true', '25']);
   });
   it('custom commit preserves embed alongside the exact dates', () => {
-    window.syncDateParams(window.commitFor({ preset: 'today' }).urlParams);
     window.syncDateParams(
-      window.commitFor({ preset: 'custom', from: '2026-02-12', to: '2026-02-14' }).urlParams
+      window.commitFor({
+        preset: 'today',
+        start: '2026-02-11T08:00:00.000Z',
+        end: '2026-02-12T08:00:00.000Z',
+      }).urlParams
+    );
+    window.syncDateParams(
+      window.commitFor({
+        preset: 'custom',
+        from: '2026-02-12',
+        to: '2026-02-14',
+        start: '2026-02-12T08:00:00.000Z',
+        end: '2026-02-15T08:00:00.000Z',
+      }).urlParams
     );
     const u = new URL(window.location);
     expect([
@@ -505,7 +529,13 @@ describe('committed window', () => {
       (() => {
         window.location = new URL('https://example.com/?city=davis');
         window.syncDateParams(
-          window.commitFor({ preset: 'custom', from: '2026-02-12', to: '2026-02-14' }).urlParams
+          window.commitFor({
+            preset: 'custom',
+            from: '2026-02-12',
+            to: '2026-02-14',
+            start: '2026-02-12T08:00:00.000Z',
+            end: '2026-02-15T08:00:00.000Z',
+          }).urlParams
         );
         const u = new URL(window.location);
         return [u.searchParams.get('from'), u.searchParams.get('to'), u.searchParams.get('date')];

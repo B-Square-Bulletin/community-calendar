@@ -169,7 +169,13 @@ describe('picker seams', () => {
   });
   it('canonical custom link carries from/to only with siblings preserved', () => {
     window.syncDateParams(
-      window.commitFor({ preset: 'custom', from: '2026-02-12', to: '2026-02-14' }).urlParams
+      window.commitFor({
+        preset: 'custom',
+        from: '2026-02-12',
+        to: '2026-02-14',
+        start: '2026-02-12T08:00:00.000Z',
+        end: '2026-02-15T08:00:00.000Z',
+      }).urlParams
     );
     const u = new URL(window.location);
     expect([
