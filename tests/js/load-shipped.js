@@ -56,9 +56,7 @@ function loadShipped(opts = {}) {
 // XMLUI runtime supplies the state these functions assign to as markup-bound
 // app vars, so a test seeds those on `global` before it calls them.
 function loadGlobals() {
-  vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'Globals.xs'), 'utf8'), {
-    filename: 'Globals.xs',
-  });
+  vm.runInThisContext(readShipped('Globals.xs'), { filename: 'Globals.xs' });
 }
 
 function readShipped(rel) {

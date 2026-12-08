@@ -10,6 +10,15 @@ import { loadShipped, loadGlobals } from './load-shipped.js';
 const win = loadShipped();
 loadGlobals();
 
+// The real engine is installed by loadShipped(); tests replace it per case and
+// teardown puts these back.
+const engine = {
+  commitFor: win.commitFor,
+  customPickerTimezone: win.customPickerTimezone,
+  dateWindowForPreset: win.dateWindowForPreset,
+  dateWindowForCustom: win.dateWindowForCustom,
+};
+
 const PST = 'America/Los_Angeles';
 
 // A commit as window.commitFor builds it, with values distinct from the seed
@@ -49,10 +58,7 @@ beforeEach(() => {
 
 // Stubs set per test must not leak into the next one.
 afterEach(() => {
-  delete win.commitFor;
-  delete win.customPickerTimezone;
-  delete win.dateWindowForPreset;
-  delete win.dateWindowForCustom;
+  Object.assign(win, engine);
 });
 
 describe('applyDateCommit', () => {
@@ -75,9 +81,10 @@ describe('applyDateCommit', () => {
     expect(global.scrollRequest).toBe(7);
 
     global.displayStartIndex = 40;
-    global.applyDateCommit(commit({ preset: 'today' }), true);
+    global.applyDateCommit(commit({ preset: 'today', customOpen: false }), true);
     expect(global.displayStartIndex).toBe(0);
     expect(global.scrollRequest).toBe(8);
+    expect(global.customOpen).toBe(false);
   });
 });
 
@@ -95,6 +102,10 @@ describe('date-commit entry points', () => {
 
     expect(calls).toEqual([[{ preset: 'today', start: 's', end: 'e' }, PST]]);
     expect(global.scrollRequest).toBe(7);
+
+    // The tabs call this with no opts at all, and that must scroll.
+    global.commitDatePreset('today');
+    expect(global.scrollRequest).toBe(8);
   });
 
   it('commitCustomRange commits the exact range in the picked timezone', () => {
@@ -122,6 +133,8 @@ describe('date-commit entry points', () => {
 
     expect(global.datePreset).toBe('all');
     expect(global.dateWindowStart).toBe('old-start');
+    expect(global.displayStartIndex).toBe(40);
+    expect(global.scrollRequest).toBe(7);
     expect(synced).toEqual([]);
   });
 });
