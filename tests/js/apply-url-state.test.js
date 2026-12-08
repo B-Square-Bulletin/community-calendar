@@ -115,6 +115,12 @@ describe('applyUrlState city', () => {
 
     expect(global.urlRestoredCity).toBe('davis');
   });
+
+  it('marks a same-city restoration too', () => {
+    global.applyUrlState(state());
+
+    expect(global.urlRestoredCity).toBe('bloomington');
+  });
 });
 
 describe('applyUrlState controls', () => {

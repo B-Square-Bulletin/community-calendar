@@ -115,15 +115,38 @@ function commitCustomRange(range) {
 // window.cityFilter/cityName/title change before the App city var, so the
 // events PushSource re-subscribes against the new city. Never pushes history,
 // and a state equal to the current one changes nothing.
+// Apply one fetched user_settings row. Boot may canonicalize mode/images into
+// the URL; a row that lands after a popstate must paint only, because the
+// restored entry may change its URL only through the two allowed
+// canonicalizations. A row from another city is a stale response and is
+// ignored rather than applied or relabelled.
+function applyUserSettings(rows) {
+  if (!rows || !rows.length) return;
+  const s = rows[0];
+  if (!s) return;
+  if (s.city && city && s.city !== city) return;
+  userSettingsData = rows;
+  const writeUrl = urlRestoredCity !== city;
+  if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) {
+    window.setLayoutMode(s.layout_mode, writeUrl);
+    layoutMode = s.layout_mode;
+  }
+  if (s.image_mode && !window.hasImagesParam) {
+    window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview', writeUrl);
+    showListImages = (s.image_mode !== 'preview');
+  }
+  oneClickPick = !!s.one_click_pick;
+}
+
 function applyUrlState(state) {
   if (!state) return;
   const nextCity = state.city || null;
+  // Every restoration, city-changing or not, marks the fetched-settings path
+  // so a delayed response cannot rewrite this entry's URL.
+  urlRestoredCity = nextCity;
   if (nextCity !== window.cityFilter) {
     window.setCityChrome(nextCity);
     city = nextCity;
-    // The settings refetch that follows a city change must apply fetched
-    // display preferences without rewriting this restored entry's URL.
-    urlRestoredCity = nextCity;
     if (typeof window.refetchEvents === 'function') window.refetchEvents();
   }
   // Boot lets the signed-in saved layout/image setting win when the URL names
