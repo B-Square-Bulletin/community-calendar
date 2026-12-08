@@ -33,4 +33,30 @@ describe('saveUserSetting optimistic row', () => {
     expect(rows[0].city).toBe('bloomington');
     expect(rows[0].layout_mode).toBe('multicol');
   });
+
+  it('merges fields from a row that belongs to the current city', () => {
+    const rows = win.saveUserSetting(
+      { layout_mode: 'list' },
+      [{ city: 'bloomington', layout_mode: 'multicol', image_mode: 'preview' }],
+      'https://example',
+      'key'
+    );
+
+    expect(rows[0]).toEqual({
+      city: 'bloomington',
+      layout_mode: 'list',
+      image_mode: 'preview',
+    });
+  });
+
+  it('does not carry another city preferences into the optimistic row', () => {
+    const rows = win.saveUserSetting(
+      { layout_mode: 'list' },
+      [{ city: 'davis', layout_mode: 'multicol', image_mode: 'preview' }],
+      'https://example',
+      'key'
+    );
+
+    expect(rows[0]).toEqual({ city: 'bloomington', layout_mode: 'list' });
+  });
 });

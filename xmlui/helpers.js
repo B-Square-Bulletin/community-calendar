@@ -1212,7 +1212,13 @@ function saveUserSetting(fields, userSettingsData, supabaseUrl, supabaseKey) {
   });
 
   if (userSettingsData && userSettingsData[0]) {
-    return [Object.assign({}, userSettingsData[0], fields, { city: window.cityFilter })];
+    var cached = userSettingsData[0];
+    // Only merge fields that belong to this city; after a city-changing
+    // restore the cache can still hold the previous city's row, and relabelling
+    // it would carry unsaved preferences forward.
+    if (!cached.city || cached.city === window.cityFilter) {
+      return [Object.assign({}, cached, fields, { city: window.cityFilter })];
+    }
   }
   return [Object.assign({ city: window.cityFilter }, fields)];
 }
