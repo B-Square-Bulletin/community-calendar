@@ -142,6 +142,17 @@ describe('commitFor', () => {
     ]);
   });
 
+  it('a resolved preset with no bounds fails open to All with no ?date= key', () => {
+    const commit = global.window.commitFor({ preset: 'today', start: null, end: null }, PST);
+    expect([commit.preset, commit.start, commit.end, commit.customOpen]).toEqual([
+      'all',
+      null,
+      null,
+      false,
+    ]);
+    expect(commit.urlParams).toEqual({ date: null, from: null, to: null });
+  });
+
   it('a Custom window without a valid date pair fails open to All', () => {
     const commit = global.window.commitFor(
       windowRange({ preset: 'custom', from: '2026-02-12' }),
