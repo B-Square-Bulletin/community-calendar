@@ -21,7 +21,7 @@ File-content assertions over declarative markup (`.xmlui`/theme files) with no r
 _Avoid_: JS unit test, integration test (when referring to this script type)
 
 **Vitest seam test**:
-Behavioral assertions over the pure date-window/helpers seam (`date-windows.js`, `helpers.js`) loaded via a `vm` stub harness in `tests/js/`. Hand-computed literals, never the engine's own output, so the test can disagree with the code.
+Behavioral assertions over the pure date-window/helpers seam (`date-windows.js`, `helpers.js`) and the `Globals.xs` applier that consumes its patch, loaded via a `vm` stub harness in `tests/js/`. Hand-computed literals, never the engine's own output, so the test can disagree with the code.
 _Avoid_: bare-node script (the pre-vitest form), browser test (when referring to this seam type)
 
 **Browser group**:

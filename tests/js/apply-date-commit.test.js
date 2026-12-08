@@ -1,10 +1,10 @@
-'use strict';
 // tests/js/apply-date-commit.test.js — behaviour pins for the write side of the
-// date-commit seam (#298). The engine's patch is pinned in commit-for.test.js;
-// here the shipped Globals.xs runs in the loader's vm context so the applier's
-// assignments and the two entry points' engine calls are pinned by behaviour,
-// not by source-text regexes.
-import { describe, it, expect, beforeEach } from 'vitest';
+// date-commit seam (#298). The engine's patch is pinned in commit-for.test.js.
+// Here the shipped Globals.xs runs in the loader's vm context, so the applier's
+// assignments and the two entry points' engine calls are pinned by behaviour as
+// well as by the source-text regexes in validate-date-tabs.test.js.
+'use strict';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { loadShipped, loadGlobals } from './load-shipped.js';
 
 const win = loadShipped();
@@ -44,21 +44,29 @@ beforeEach(() => {
     scrollRequest: 7,
   });
   synced = [];
-  win.syncDateParams = (params) => synced.push(params);
+  win.syncDateParams = (...args) => synced.push(args);
+});
+
+// Stubs set per test must not leak into the next one.
+afterEach(() => {
+  delete win.commitFor;
+  delete win.customPickerTimezone;
+  delete win.dateWindowForPreset;
+  delete win.dateWindowForCustom;
 });
 
 describe('applyDateCommit', () => {
   it('assigns every field of the patch and syncs its URL params', () => {
-    const c = commit();
-    global.applyDateCommit(c, false);
+    const patch = commit();
+    global.applyDateCommit(patch, false);
 
     expect(global.datePreset).toBe('custom');
-    expect(global.dateWindowStart).toBe(c.start);
-    expect(global.dateWindowEnd).toBe(c.end);
+    expect(global.dateWindowStart).toBe(patch.start);
+    expect(global.dateWindowEnd).toBe(patch.end);
     expect(global.customOpen).toBe(true);
-    expect(global.dateTruncationLabel).toBe(c.truncationLabel);
-    expect(global.dateEmptyLabel).toBe(c.emptyLabel);
-    expect(synced).toEqual([c.urlParams]);
+    expect(global.dateTruncationLabel).toBe(patch.truncationLabel);
+    expect(global.dateEmptyLabel).toBe(patch.emptyLabel);
+    expect(synced).toEqual([[patch.urlParams]]);
   });
 
   it('resets paging and scrolls only when asked', () => {
@@ -102,5 +110,18 @@ describe('date-commit entry points', () => {
 
     expect(calls).toEqual([[{ preset: 'custom', from: '2026-02-12', to: '2026-02-14' }, PST]]);
     expect(global.scrollRequest).toBe(8);
+  });
+
+  it('commitCustomRange ignores a malformed range without committing', () => {
+    win.dateWindowForCustom = () => null;
+    win.commitFor = () => {
+      throw new Error('a malformed range must not reach commitFor');
+    };
+
+    global.commitCustomRange({ from: '2026-02-12' });
+
+    expect(global.datePreset).toBe('all');
+    expect(global.dateWindowStart).toBe('old-start');
+    expect(synced).toEqual([]);
   });
 });
