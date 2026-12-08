@@ -421,9 +421,9 @@
   // dateWindowForCustom); this only decides what a commit means, so the tab
   // taps, the Custom confirm, and the boot seed cannot drift apart. urlParams
   // always names all three keys, and an unknown preset, a preset with no
-  // bounds (the resolver-throws path), or a Custom window without a valid
-  // date pair fails open to All, so a patch can never pair "All" with a
-  // window or "Custom" with no dates.
+  // bounds (the resolver-throws path, #299), or a Custom window without a
+  // valid date pair fails open to All, so a patch can never pair "All" with
+  // a window or "Custom" with no dates.
   function commitFor(windowRange, timeZone) {
     var range = windowRange || {};
     var enc = encodeDateParams(
