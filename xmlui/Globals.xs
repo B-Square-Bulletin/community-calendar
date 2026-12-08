@@ -125,8 +125,11 @@ function applyUrlState(state) {
   }
   // Boot lets the signed-in saved layout/image setting win when the URL names
   // no mode/images. Mirror that here so a restored entry paints the same
-  // calendar a reload of it would.
-  const saved = userSettingsData && userSettingsData[0];
+  // calendar a reload of it would. On a city-changing Back/Forward the previous
+  // city's row is still cached until the DataSource refetches, so only the
+  // destination city's row may supply fallbacks.
+  const savedRow = userSettingsData && userSettingsData[0];
+  const saved = savedRow && nextCity && savedRow.city === nextCity ? savedRow : null;
   const nextLayout =
     !window.embed && !window.hasLayoutModeParam && saved && saved.layout_mode
       ? saved.layout_mode

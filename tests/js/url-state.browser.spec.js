@@ -60,8 +60,8 @@ async function routeApp(page, eventsForCity) {
 test('city and date survive Back and Forward', async ({ page }) => {
   await routeApp(page, (city) =>
     city === 'davis'
-      ? [event('davis-event', 'Davis Event', { city: 'davis' })]
-      : [event('bloomington-event', 'Bloomington Event')]
+      ? [event('davis-event', 'Davis Event', { city: 'davis', start_time: at(0), end_time: at(0) })]
+      : [event('bloomington-event', 'Bloomington Event', { start_time: at(0), end_time: at(0) })]
   );
 
   await page.goto('/xmlui/index.html?city=bloomington&date=thismonth');

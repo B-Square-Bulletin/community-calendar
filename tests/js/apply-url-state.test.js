@@ -133,7 +133,9 @@ describe('applyUrlState controls', () => {
 
 describe('applyUrlState saved display settings', () => {
   it('falls back to saved layout and images when the URL omits them', () => {
-    global.userSettingsData = [{ layout_mode: 'multicol', image_mode: 'preview' }];
+    global.userSettingsData = [
+      { city: 'bloomington', layout_mode: 'multicol', image_mode: 'preview' },
+    ];
 
     global.applyUrlState(state());
 
@@ -144,7 +146,9 @@ describe('applyUrlState saved display settings', () => {
   });
 
   it('lets the URL win when it names mode or images', () => {
-    global.userSettingsData = [{ layout_mode: 'list', image_mode: 'everywhere' }];
+    global.userSettingsData = [
+      { city: 'bloomington', layout_mode: 'list', image_mode: 'everywhere' },
+    ];
     win.hasLayoutModeParam = true;
     win.hasImagesParam = true;
 
@@ -156,8 +160,21 @@ describe('applyUrlState saved display settings', () => {
     expect(global.showListImages).toBe(false);
   });
 
+  it('ignores another city saved settings on a restoring navigation', () => {
+    global.userSettingsData = [{ city: 'davis', layout_mode: 'multicol', image_mode: 'preview' }];
+
+    global.applyUrlState(state());
+
+    expect(win.layoutMode).toBe('list');
+    expect(global.layoutMode).toBe('list');
+    expect(win.showListImages).toBe(true);
+    expect(global.showListImages).toBe(true);
+  });
+
   it('ignores the saved layout in an embed, as boot does, but keeps saved images', () => {
-    global.userSettingsData = [{ layout_mode: 'multicol', image_mode: 'preview' }];
+    global.userSettingsData = [
+      { city: 'bloomington', layout_mode: 'multicol', image_mode: 'preview' },
+    ];
     win.embed = true;
 
     global.applyUrlState(state());
