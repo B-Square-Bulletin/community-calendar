@@ -43,6 +43,8 @@ beforeEach(() => {
     cityName: 'Bloomington Now',
     layoutMode: 'list',
     showListImages: true,
+    hasLayoutModeParam: false,
+    hasImagesParam: false,
     refetchEvents: () => calls.push(['refetch', win.cityFilter]),
     setCityChrome: (slug) => calls.push(['chrome', slug]),
     syncDateParams: (...args) => calls.push(['sync', args]),
@@ -51,9 +53,11 @@ beforeEach(() => {
     city: 'bloomington',
     filterTerm: '',
     searchSeed: '',
+    searchSeedEpoch: 0,
     categoryFilter: '',
     layoutMode: 'list',
     showListImages: true,
+    userSettingsData: null,
     datePreset: 'all',
     customOpen: false,
     dateWindowStart: null,
@@ -123,6 +127,32 @@ describe('applyUrlState controls', () => {
     expect(global.searchSeed).toBe('jazz');
     expect(global.categoryFilter).toBe('Music / Concerts');
     expect(global.displayStartIndex).toBe(0);
+  });
+});
+
+describe('applyUrlState saved display settings', () => {
+  it('falls back to saved layout and images when the URL omits them', () => {
+    global.userSettingsData = [{ layout_mode: 'multicol', image_mode: 'preview' }];
+
+    global.applyUrlState(state());
+
+    expect(win.layoutMode).toBe('multicol');
+    expect(global.layoutMode).toBe('multicol');
+    expect(win.showListImages).toBe(false);
+    expect(global.showListImages).toBe(false);
+  });
+
+  it('lets the URL win when it names mode or images', () => {
+    global.userSettingsData = [{ layout_mode: 'list', image_mode: 'everywhere' }];
+    win.hasLayoutModeParam = true;
+    win.hasImagesParam = true;
+
+    global.applyUrlState(state({ layoutMode: 'multicol', showListImages: false }));
+
+    expect(win.layoutMode).toBe('multicol');
+    expect(global.layoutMode).toBe('multicol');
+    expect(win.showListImages).toBe(false);
+    expect(global.showListImages).toBe(false);
   });
 });
 

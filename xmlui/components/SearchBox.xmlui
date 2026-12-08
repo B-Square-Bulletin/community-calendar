@@ -5,13 +5,16 @@
   name="SearchBox"
   var.draft="{$props.initialValue || ''}"
   var.lastSent="{$props.initialValue || ''}"
+  var.seedEpoch="{0}"
 >
   <!-- #296: a Back/Forward can replace the search term while this component is
-       mounted. initialValue alone never repaints, so seed the live box whenever
-       the App hands down a new value. -->
+       mounted, even when the restored term equals the App filter (an
+       uncommitted draft may sit in the box). The App bumps reseedEpoch on every
+       popstate; force the box to the seed and invalidate any keystroke debounce
+       armed before the navigation. -->
   <ChangeListener
-    listenTo="{$props.initialValue}"
-    onDidChange="() => { const v = $props.initialValue || ''; box.setValue(v); draft = v; lastSent = v; }"
+    listenTo="{$props.reseedEpoch}"
+    onDidChange="() => { const v = $props.initialValue || ''; seedEpoch = seedEpoch + 1; box.setValue(v); draft = v; lastSent = v; }"
   />
   <HStack verticalAlignment="center" gap="$space-1" width="100%">
     <TextBox
@@ -20,7 +23,7 @@
       placeholder="Search events..."
       fontSize="$fontSize-sm"
       initialValue="{$props.initialValue || ''}"
-      onDidChange="(val) => { draft = val; debounce(250, (v) => { if (v === lastSent) return; emitEvent('search', v); lastSent = v; }, val); }"
+      onDidChange="(val) => { draft = val; const epoch = seedEpoch; debounce(250, (v) => { if (epoch !== seedEpoch) return; if (v === lastSent) return; emitEvent('search', v); lastSent = v; }, val); }"
       width="*"
     />
     <Icon
@@ -31,7 +34,7 @@
       cursor="pointer"
       color="$color-text-tertiary"
       opacity="{draft ? 1 : 0}"
-      onClick="emitEvent('clear'); box.setValue(''); draft = ''; lastSent = ''"
+      onClick="emitEvent('clear'); seedEpoch = seedEpoch + 1; box.setValue(''); draft = ''; lastSent = ''"
     />
   </HStack>
 </Component>

@@ -497,11 +497,9 @@
     return Object.assign(emptyWindow('all'), { rewritten: false });
   }
 
-  // Read one query key from either URLSearchParams or a plain object.
+  // Read one query key from URLSearchParams.
   function paramValue(params, key) {
-    if (!params) return null;
-    if (typeof params.get === 'function') return params.get(key);
-    return params[key] == null ? null : params[key];
+    return params && typeof params.get === 'function' ? params.get(key) : null;
   }
 
   // Resolve the six URL-backed keys (#296) to the state the calendar renders:

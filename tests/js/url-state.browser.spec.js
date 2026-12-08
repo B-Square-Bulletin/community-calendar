@@ -137,6 +137,55 @@ test('search and category survive Back and Forward', async ({ page }) => {
   await expect(page).toHaveURL(/search=blues/);
 });
 
+test('clearing search in place still repaints the box on Back', async ({ page }) => {
+  await routeApp(page, () => [event('jazz', 'Jazz Night')]);
+  const box = page.getByPlaceholder('Search events...');
+
+  await page.goto('/xmlui/index.html?city=bloomington&search=jazz');
+  await expect(box).toHaveValue('jazz', { timeout: 45000 });
+
+  await page.evaluate(() => history.pushState({}, '', '?city=bloomington&search=jazz'));
+  await page.reload();
+  await expect(box).toHaveValue('jazz', { timeout: 45000 });
+
+  // Clear in place: filterTerm becomes empty while the URL loses ?search=.
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(box).toHaveValue('');
+  await expect(page).not.toHaveURL(/search=/);
+
+  await page.goBack();
+  await expect(box).toHaveValue('jazz');
+  await expect(page).toHaveURL(/search=jazz/);
+});
+
+test('a pending search write cannot overwrite the restored URL', async ({ page }) => {
+  await routeApp(page, () => [event('jazz', 'Jazz Night')]);
+  const box = page.getByPlaceholder('Search events...');
+
+  await page.goto('/xmlui/index.html?city=bloomington&search=jazz');
+  await expect(box).toHaveValue('jazz', { timeout: 45000 });
+  await page.evaluate(() => history.pushState({}, '', '?city=bloomington&search=jazz'));
+  await page.reload();
+  await expect(box).toHaveValue('jazz', { timeout: 45000 });
+
+  // The 250 ms box debounce has emitted; the 500 ms URL write is pending.
+  await box.fill('blues');
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await page.waitForTimeout(700);
+  await expect(box).toHaveValue('jazz');
+  await expect(page).toHaveURL(/search=jazz/);
+
+  // A keystroke still inside the box debounce must also die on Back.
+  await page.goForward();
+  await expect(box).toHaveValue('jazz');
+  await box.fill('blues');
+  await page.goBack();
+  await page.waitForTimeout(900);
+  await expect(box).toHaveValue('jazz');
+  await expect(page).toHaveURL(/search=jazz/);
+});
+
 test('mode and images survive Back and Forward', async ({ page }) => {
   const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
   await page.route('**/cc-test.gif', (route) =>
@@ -164,10 +213,18 @@ test('mode and images survive Back and Forward', async ({ page }) => {
   const listTwo = await page.getByText('Event Two', { exact: true }).boundingBox();
   expect(Math.abs(listOne.x - listTwo.x)).toBeLessThan(2);
 
+  // The open Display Settings radios must agree with the restored state, not
+  // only the rendered list.
+  await page.getByRole('button', { name: 'Display settings' }).click();
+  await expect(page.getByRole('radio', { name: 'Single column' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Everywhere' })).toBeChecked();
+
   await page.goBack();
   await expect(page).toHaveURL(/mode=multicol/);
   await expect(page).toHaveURL(/images=preview/);
   await expect(images).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Multi column' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Only in previews' })).toBeChecked();
   const backOne = await page.getByText('Event One', { exact: true }).boundingBox();
   const backTwo = await page.getByText('Event Two', { exact: true }).boundingBox();
   expect(Math.abs(backOne.x - backTwo.x)).toBeGreaterThan(100);
@@ -176,6 +233,8 @@ test('mode and images survive Back and Forward', async ({ page }) => {
   await expect(page).not.toHaveURL(/mode=/);
   await expect(page).not.toHaveURL(/images=/);
   await expect(images).toHaveCount(2);
+  await expect(page.getByRole('radio', { name: 'Single column' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Everywhere' })).toBeChecked();
   const forwardOne = await page.getByText('Event One', { exact: true }).boundingBox();
   const forwardTwo = await page.getByText('Event Two', { exact: true }).boundingBox();
   expect(Math.abs(forwardOne.x - forwardTwo.x)).toBeLessThan(2);

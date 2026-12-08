@@ -41,16 +41,24 @@ window._xsLogs = [];
   // re-post if that sub-second race ever matters.
   window.addEventListener('popstate', function () {
     try {
+      // A debounced search write holds the pre-navigation term; it must not
+      // replace the URL this navigation restores.
+      if (typeof window.cancelSearchParamSync === 'function') window.cancelSearchParamSync();
       var params = new URLSearchParams(window.location.search);
       var state = ccResolveUrlState(params);
-      if (!state) return;
+      if (!state) {
+        console.warn('URL state restore skipped: resolveUrlState/resolveCity unavailable');
+        return;
+      }
       // Mirror boot's settings precedence: a URL that names mode/images wins
       // over the signed-in user's saved layout/image settings.
       window.hasLayoutModeParam = params.has('mode');
       window.hasImagesParam = params.has('images');
       ccCanonicalizeUrl(params, state);
       window.postMessage({ cc: 'url-state', state: state }, window.location.origin);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('URL state restore skipped:', (e && e.message) || e);
+    }
   });
 
   // Replace-only URL canonicalization shared by boot and popstate: a missing

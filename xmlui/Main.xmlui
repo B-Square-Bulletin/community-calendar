@@ -4,6 +4,7 @@
   fitContent="{window.ccAutoHeight}"
   var.filterTerm="{window.initialSearch || ''}"
   var.searchSeed="{window.initialSearch || ''}"
+  var.searchSeedEpoch="{0}"
   var.viewMode="{'all'}"
   var.eventsEpoch="{0}"
   var.displayStartIndex="{0}"
@@ -298,8 +299,9 @@
         id="searchBox"
         width="*"
         initialValue="{searchSeed}"
-        onSearch="(val) => { filterTerm = val; displayStartIndex = 0; window.syncSearchParam(val); }"
-        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
+        reseedEpoch="{searchSeedEpoch}"
+        onSearch="(val) => { filterTerm = val; searchSeed = val; displayStartIndex = 0; window.syncSearchParam(val); }"
+        onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; searchSeed = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
       />
       <Select
         id="categorySelect"

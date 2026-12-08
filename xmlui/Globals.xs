@@ -123,13 +123,25 @@ function applyUrlState(state) {
     city = nextCity;
     if (typeof window.refetchEvents === 'function') window.refetchEvents();
   }
-  if (state.layoutMode && state.layoutMode !== window.layoutMode) {
-    window.layoutMode = state.layoutMode;
-    layoutMode = state.layoutMode;
+  // Boot lets the signed-in saved layout/image setting win when the URL names
+  // no mode/images. Mirror that here so a restored entry paints the same
+  // calendar a reload of it would.
+  const saved = userSettingsData && userSettingsData[0];
+  const nextLayout =
+    !window.hasLayoutModeParam && saved && saved.layout_mode
+      ? saved.layout_mode
+      : state.layoutMode;
+  if (nextLayout && nextLayout !== window.layoutMode) {
+    window.layoutMode = nextLayout;
+    layoutMode = nextLayout;
   }
-  if (state.showListImages !== window.showListImages) {
-    window.showListImages = state.showListImages;
-    showListImages = state.showListImages;
+  const nextImages =
+    !window.hasImagesParam && saved && saved.image_mode
+      ? saved.image_mode !== 'preview'
+      : state.showListImages;
+  if (nextImages !== window.showListImages) {
+    window.showListImages = nextImages;
+    showListImages = nextImages;
   }
   const nextCategory = state.category || '';
   if (nextCategory !== categoryFilter) categoryFilter = nextCategory;
@@ -148,6 +160,10 @@ function applyUrlState(state) {
   ) {
     applyDateCommit(commit, false, false);
   }
+  // Every popstate reseeds the search box from the restored term, even when
+  // filterTerm already matches: an uncommitted draft may be in the box, and a
+  // keystroke debounce may still be armed.
+  searchSeedEpoch = searchSeedEpoch + 1;
 }
 
 function openPanel(name) {
