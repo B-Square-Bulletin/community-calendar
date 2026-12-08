@@ -51,8 +51,19 @@ function loadShipped(opts = {}) {
   return win;
 }
 
+// Globals.xs is the XMLUI code-behind: evaluating it puts its top-level vars
+// and functions on `global`. Call after loadShipped() (it reads window.*), and
+// seed the state its functions assign to, since the XMLUI runtime normally
+// supplies those as markup-bound app vars.
+function loadGlobals(seed = {}) {
+  Object.assign(global, seed);
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'Globals.xs'), 'utf8'), {
+    filename: 'Globals.xs',
+  });
+}
+
 function readShipped(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
 }
 
-module.exports = { loadShipped, readShipped, ROOT };
+module.exports = { loadShipped, loadGlobals, readShipped, ROOT };
