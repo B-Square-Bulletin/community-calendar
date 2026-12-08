@@ -16,6 +16,7 @@
   var.city="{window.cityFilter || null}"
   global.isAdmin="{false}"
   global.activePanel="{''}"
+  global.urlRestoredCity="{null}"
   var.datePreset="{window.initialDatePreset || 'all'}"
   var.dateWindowStart="{window.initialDateStart || null}"
   var.dateWindowEnd="{window.initialDateEnd || null}"
@@ -89,7 +90,7 @@
 
   <ChangeListener
     listenTo="{userSettings.value}"
-    onDidChange="() => { if (userSettings.value && userSettings.value.length) { userSettingsData = userSettings.value; const s = userSettingsData[0]; if (s) { if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) { window.setLayoutMode(s.layout_mode); layoutMode = s.layout_mode } if (s.image_mode && !window.hasImagesParam) { window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview'); showListImages = (s.image_mode !== 'preview') } oneClickPick = !!s.one_click_pick } } }"
+    onDidChange="() => { if (userSettings.value && userSettings.value.length) { userSettingsData = userSettings.value; const s = userSettingsData[0]; if (s) { if (s.layout_mode && !window.embed && !window.hasLayoutModeParam) { window.setLayoutMode(s.layout_mode, urlRestoredCity !== city); layoutMode = s.layout_mode } if (s.image_mode && !window.hasImagesParam) { window.setShowListImages(s.image_mode === 'everywhere' ? 'list' : 'preview', urlRestoredCity !== city); showListImages = (s.image_mode !== 'preview') } oneClickPick = !!s.one_click_pick } } }"
   />
 
   <DataSource

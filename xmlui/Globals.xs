@@ -121,6 +121,9 @@ function applyUrlState(state) {
   if (nextCity !== window.cityFilter) {
     window.setCityChrome(nextCity);
     city = nextCity;
+    // The settings refetch that follows a city change must apply fetched
+    // display preferences without rewriting this restored entry's URL.
+    urlRestoredCity = nextCity;
     if (typeof window.refetchEvents === 'function') window.refetchEvents();
   }
   // Boot lets the signed-in saved layout/image setting win when the URL names

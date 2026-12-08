@@ -298,8 +298,9 @@ window._xsLogs = [];
 
     window.hasLayoutModeParam = params.has('mode');
     window.layoutMode = 'list';
-    window.setLayoutMode = function (val) {
+    window.setLayoutMode = function (val, writeUrl) {
       window.layoutMode = val;
+      if (writeUrl === false) return;
       var url = new URL(window.location);
       if (val === 'multicol' || val === 'dashboard') {
         url.searchParams.set('mode', val);
@@ -311,8 +312,9 @@ window._xsLogs = [];
 
     window.hasImagesParam = params.has('images');
     window.showListImages = true;
-    window.setShowListImages = function (val) {
+    window.setShowListImages = function (val, writeUrl) {
       window.showListImages = val !== 'preview';
+      if (writeUrl === false) return;
       var url = new URL(window.location);
       if (val === 'preview') {
         url.searchParams.set('images', 'preview');

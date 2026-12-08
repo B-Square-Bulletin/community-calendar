@@ -59,6 +59,7 @@ beforeEach(() => {
     layoutMode: 'list',
     showListImages: true,
     userSettingsData: null,
+    urlRestoredCity: null,
     datePreset: 'all',
     customOpen: false,
     dateWindowStart: null,
@@ -107,6 +108,12 @@ describe('applyUrlState city', () => {
     expect(calls).toEqual([]);
     expect(global.city).toBe('bloomington');
     expect(global.displayStartIndex).toBe(40);
+  });
+
+  it('marks the restored city so fetched settings skip the URL write', () => {
+    global.applyUrlState(state({ city: 'davis' }));
+
+    expect(global.urlRestoredCity).toBe('davis');
   });
 });
 

@@ -1212,9 +1212,9 @@ function saveUserSetting(fields, userSettingsData, supabaseUrl, supabaseKey) {
   });
 
   if (userSettingsData && userSettingsData[0]) {
-    return [Object.assign({}, userSettingsData[0], fields)];
+    return [Object.assign({}, userSettingsData[0], fields, { city: window.cityFilter })];
   }
-  return [fields];
+  return [Object.assign({ city: window.cityFilter }, fields)];
 }
 
 // Toggle a source's visibility and persist. Returns updated userSettingsData.
