@@ -258,8 +258,8 @@ describe('intraday tabs', () => {
   it('shell.js boot seed commits through the shared URL-state reader (one decoder, no alias map)', () => {
     expect(
       !!shell &&
-        /resolveUrlState/.test(shell) &&
-        /dateCommit/.test(shell) &&
+        /window\.resolveUrlState\(/.test(shell) &&
+        /urlState\.dateCommit/.test(shell) &&
         !/HONORED/.test(shell) &&
         !/DATE_PRESET_ALIASES/.test(shell)
     ).toBe(true);
@@ -384,8 +384,11 @@ describe('custom picker', () => {
     expect(
       !!shell &&
         /initialDatePreset/.test(shell) &&
-        /resolveUrlState/.test(shell) &&
-        /dateCommit\.rewritten/.test(shell)
+        /window\.resolveUrlState\(/.test(shell) &&
+        /ccCanonicalizeUrl[\s\S]{0,1400}?dateCommit\.rewritten[\s\S]{0,900}?replaceState/.test(
+          shell
+        ) &&
+        !/ccCanonicalizeUrl[\s\S]{0,1400}?pushState/.test(shell)
     ).toBe(true);
   });
 });
@@ -578,8 +581,8 @@ describe('single window-resolution path', () => {
     expect(
       !!shell &&
         !/resolveDatePreset\(/.test(shell) &&
-        /resolveUrlState\(/.test(shell) &&
-        /dateCommit/.test(shell)
+        /window\.resolveUrlState\(/.test(shell) &&
+        /urlState\.dateCommit/.test(shell)
     ).toBe(true);
   });
   it('shell boot seed takes the truncation label from the commit (no hand-rolled copy)', () => {

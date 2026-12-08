@@ -199,3 +199,17 @@ test('a popstate to the root entry clears to the picker on a multi-city host', a
   await expect(page.getByRole('heading', { name: 'Davis Now' })).toBeVisible();
   await expect(page).toHaveURL(/city=davis/);
 });
+
+test('canonicalization keeps a retired date key beside a clamped pair', async ({ page }) => {
+  await routeApp(page, () => []);
+
+  await page.goto('/xmlui/index.html?city=bloomington&date=month&from=2020-01-01&to=2020-01-05');
+  await expect(page.getByRole('button', { name: 'Custom' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+    { timeout: 45000 }
+  );
+  await expect(page).toHaveURL(/date=month/);
+  await expect(page).not.toHaveURL(/from=2020-01-01/);
+  await expect(page).toHaveURL(/from=\d{4}-\d{2}-\d{2}/);
+});

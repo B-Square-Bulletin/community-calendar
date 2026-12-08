@@ -507,17 +507,14 @@
   // Resolve the six URL-backed keys (#296) to the state the calendar renders:
   // city, the date commit, search, category, layout mode and image mode. One
   // reader serves boot's initial* seeds and the popstate bridge, so a reload
-  // and a Back/Forward cannot drift. `opts` carries the city table (`cities`),
+  // and a Back/Forward cannot drift. `opts` carries the city keys (`cities`),
   // the resolved city timezone (`timeZone`) and the prefetch horizon end
   // (`horizonEnd`); it performs no DOM or history writes. The existing owners
   // stay single: resolveCity supplies the missing-city default, and
   // decodeDateParams + commitFor supply the commit.
   function resolveUrlState(params, opts) {
     opts = opts || {};
-    var cityKeys = opts.cities;
-    if (cityKeys && !Array.isArray(cityKeys) && typeof cityKeys === 'object') {
-      cityKeys = Object.keys(cityKeys);
-    }
+    var cityKeys = Array.isArray(opts.cities) ? opts.cities : null;
     var cityParam = paramValue(params, 'city');
     var city = cityParam;
     if (typeof window !== 'undefined' && typeof window.resolveCity === 'function') {

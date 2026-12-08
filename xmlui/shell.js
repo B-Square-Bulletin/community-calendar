@@ -13,6 +13,24 @@ window._xsLogs = [];
     return null;
   }
 
+  // Resolve the current query through the one reader boot also uses. The
+  // timezone comes from the resolved city so a restored date window decodes in
+  // the right zone; both callers reuse this instead of repeating the lookup.
+  function ccResolveUrlState(params) {
+    if (typeof window.resolveUrlState !== 'function' || typeof window.resolveCity !== 'function') {
+      return null;
+    }
+    var keys = ccCityKeys();
+    var city = window.resolveCity(params.get('city'), keys) || null;
+    var tz =
+      (window._cities && city && window._cities[city] && window._cities[city].timezone) || 'UTC';
+    return window.resolveUrlState(params, {
+      cities: keys,
+      timeZone: tz,
+      horizonEnd: window.toDate,
+    });
+  }
+
   // #296: the query string was read once at boot, so browser Back/Forward moved
   // only the address bar. Resolve the restored query through the same reader
   // boot uses and post the result to App scope, where applyUrlState repaints
@@ -22,18 +40,14 @@ window._xsLogs = [];
   // posts to nobody and is dropped; add a ready handshake or a pending-state
   // re-post if that sub-second race ever matters.
   window.addEventListener('popstate', function () {
-    if (typeof window.resolveUrlState !== 'function') return;
     try {
       var params = new URLSearchParams(window.location.search);
-      var keys = ccCityKeys();
-      var city = window.resolveCity(params.get('city'), keys) || null;
-      var tz =
-        (window._cities && city && window._cities[city] && window._cities[city].timezone) || 'UTC';
-      var state = window.resolveUrlState(params, {
-        cities: keys,
-        timeZone: tz,
-        horizonEnd: window.toDate,
-      });
+      var state = ccResolveUrlState(params);
+      if (!state) return;
+      // Mirror boot's settings precedence: a URL that names mode/images wins
+      // over the signed-in user's saved layout/image settings.
+      window.hasLayoutModeParam = params.has('mode');
+      window.hasImagesParam = params.has('images');
       ccCanonicalizeUrl(params, state);
       window.postMessage({ cc: 'url-state', state: state }, window.location.origin);
     } catch (e) {}
@@ -53,9 +67,10 @@ window._xsLogs = [];
     }
     if (state.dateCommit && state.dateCommit.rewritten) {
       var p = state.dateCommit.urlParams || {};
+      // Set-only: a rewritten Custom pair always names both dates, so deleting
+      // the other date keys would only remove retired keys like ?date=month.
       Object.keys(p).forEach(function (k) {
         if (p[k]) url.searchParams.set(k, p[k]);
-        else url.searchParams.delete(k);
       });
       changed = true;
     }
@@ -381,18 +396,8 @@ window._xsLogs = [];
     // boot. The reader performs no DOM or history writes.
     var urlState = null;
     if (typeof window.resolveUrlState === 'function') {
-      var stateTz =
-        (window._cities &&
-          window.cityFilter &&
-          window._cities[window.cityFilter] &&
-          window._cities[window.cityFilter].timezone) ||
-        'UTC';
       try {
-        urlState = window.resolveUrlState(params, {
-          cities: ccCityKeys(),
-          timeZone: stateTz,
-          horizonEnd: window.toDate,
-        });
+        urlState = ccResolveUrlState(params);
       } catch (e) {
         urlState = null;
       }
@@ -402,13 +407,6 @@ window._xsLogs = [];
       window.showListImages = urlState.showListImages;
       window.initialCategory = urlState.category;
       window.initialSearch = urlState.search;
-    } else {
-      // Reader unavailable (it ships with date-windows.js): keep the old
-      // direct reads rather than dropping every seed.
-      window.layoutMode = params.get('mode') || 'list';
-      window.showListImages = params.get('images') !== 'preview';
-      window.initialCategory = params.get('category') || '';
-      window.initialSearch = params.get('search') || '';
     }
 
     // Date-tab boot seed (#105 day presets + #106 intraday tabs + #107 Custom):

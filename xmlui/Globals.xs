@@ -110,10 +110,11 @@ function commitCustomRange(range) {
 // Apply one URL-state payload posted by the boot popstate listener (#296).
 // Only the six URL-backed keys are restored; open panels, the pick editor and
 // picks survive. Paging resets exactly as the equivalent in-app change does:
-// date, search and category reset it; city, mode and images do not. Order
-// matters for city: window.cityFilter/cityName/title change before the App
-// city var, so the events PushSource re-subscribes against the new city. Never
-// pushes history, and a state equal to the current one changes nothing.
+// date and search reset it here, category resets through the existing
+// ChangeListener; city, mode and images do not. Order matters for city:
+// window.cityFilter/cityName/title change before the App city var, so the
+// events PushSource re-subscribes against the new city. Never pushes history,
+// and a state equal to the current one changes nothing.
 function applyUrlState(state) {
   if (!state) return;
   const nextCity = state.city || null;

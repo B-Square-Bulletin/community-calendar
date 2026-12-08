@@ -1,0 +1,147 @@
+// tests/js/apply-url-state.test.js — behaviour pins for the popstate applier
+// (#296). The reader is pinned in url-state.test.js and the history bridge in
+// url-state.browser.spec.js; here the shipped Globals.xs runs in the loader's
+// vm context so applyUrlState's city order, mirrors and reset rules are pinned
+// without a browser.
+'use strict';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { loadShipped, loadGlobals } from './load-shipped.js';
+
+const win = loadShipped({ cityFilter: 'bloomington' });
+loadGlobals();
+
+const ALL = {
+  preset: 'all',
+  start: null,
+  end: null,
+  customOpen: false,
+  truncationLabel: null,
+  emptyLabel: null,
+  urlParams: { date: null, from: null, to: null },
+  rewritten: false,
+};
+
+function state(over) {
+  return Object.assign(
+    {
+      city: 'bloomington',
+      dateCommit: ALL,
+      search: '',
+      category: '',
+      layoutMode: 'list',
+      showListImages: true,
+    },
+    over
+  );
+}
+
+let calls;
+beforeEach(() => {
+  calls = [];
+  Object.assign(win, {
+    cityFilter: 'bloomington',
+    cityName: 'Bloomington Now',
+    layoutMode: 'list',
+    showListImages: true,
+    refetchEvents: () => calls.push(['refetch', win.cityFilter]),
+    setCityChrome: (slug) => calls.push(['chrome', slug]),
+    syncDateParams: (...args) => calls.push(['sync', args]),
+  });
+  Object.assign(global, {
+    city: 'bloomington',
+    filterTerm: '',
+    searchSeed: '',
+    categoryFilter: '',
+    layoutMode: 'list',
+    showListImages: true,
+    datePreset: 'all',
+    customOpen: false,
+    dateWindowStart: null,
+    dateWindowEnd: null,
+    dateTruncationLabel: null,
+    dateEmptyLabel: null,
+    displayStartIndex: 40,
+    scrollRequest: 7,
+  });
+});
+
+// The city-order test installs an accessor; remove it so later cases get the
+// plain data property again.
+afterEach(() => {
+  delete global.city;
+});
+
+describe('applyUrlState city', () => {
+  it('updates the chrome before the App city var and refetches once', () => {
+    const order = [];
+    let appCity = 'bloomington';
+    win.setCityChrome = (slug) => {
+      order.push('chrome');
+      win.cityFilter = slug;
+    };
+    win.refetchEvents = () => order.push('refetch');
+    Object.defineProperty(global, 'city', {
+      configurable: true,
+      get: () => appCity,
+      set: (value) => {
+        order.push('city');
+        appCity = value;
+      },
+    });
+
+    global.applyUrlState(state({ city: 'davis' }));
+
+    expect(order).toEqual(['chrome', 'city', 'refetch']);
+    expect(win.cityFilter).toBe('davis');
+    expect(global.displayStartIndex).toBe(40);
+  });
+
+  it('changes nothing for an identical state', () => {
+    global.applyUrlState(state());
+
+    expect(calls).toEqual([]);
+    expect(global.city).toBe('bloomington');
+    expect(global.displayStartIndex).toBe(40);
+  });
+});
+
+describe('applyUrlState controls', () => {
+  it('restores mode and images without touching paging', () => {
+    global.applyUrlState(state({ layoutMode: 'multicol', showListImages: false }));
+
+    expect(win.layoutMode).toBe('multicol');
+    expect(global.layoutMode).toBe('multicol');
+    expect(win.showListImages).toBe(false);
+    expect(global.showListImages).toBe(false);
+    expect(global.displayStartIndex).toBe(40);
+  });
+
+  it('seeds the reactive search value and resets paging on a new term', () => {
+    global.applyUrlState(state({ search: 'jazz', category: 'Music / Concerts' }));
+
+    expect(global.filterTerm).toBe('jazz');
+    expect(global.searchSeed).toBe('jazz');
+    expect(global.categoryFilter).toBe('Music / Concerts');
+    expect(global.displayStartIndex).toBe(0);
+  });
+});
+
+describe('applyUrlState date', () => {
+  it('applies the commit without scrolling or rewriting the URL', () => {
+    const commit = Object.assign({}, ALL, {
+      preset: 'today',
+      start: '2026-06-15T00:00:00.000Z',
+      end: '2026-06-16T00:00:00.000Z',
+      urlParams: { date: 'today', from: null, to: null },
+    });
+
+    global.applyUrlState(state({ dateCommit: commit }));
+
+    expect(global.datePreset).toBe('today');
+    expect(global.dateWindowStart).toBe(commit.start);
+    expect(global.dateWindowEnd).toBe(commit.end);
+    expect(global.displayStartIndex).toBe(0);
+    expect(global.scrollRequest).toBe(7);
+    expect(calls.filter((c) => c[0] === 'sync')).toEqual([]);
+  });
+});
