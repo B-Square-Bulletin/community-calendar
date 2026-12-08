@@ -68,8 +68,10 @@ function setCategoryFilter(category) {
 // Custom confirm all hand a window.commitFor patch to this one function, so
 // the committed preset/bounds/label/Custom flag and the ?date= or
 // ?from=&to= link can never disagree. The engine decides; this only assigns
-// and resets paging.
-function applyDateCommit(commit, withScroll) {
+// and resets paging. `syncUrl` is false for a popstate restore: the URL is
+// already what was navigated to, and re-syncing it would delete retired keys
+// the visitor's history carried.
+function applyDateCommit(commit, withScroll, syncUrl) {
   datePreset = commit.preset;
   customOpen = commit.customOpen;
   dateWindowStart = commit.start;
@@ -78,7 +80,7 @@ function applyDateCommit(commit, withScroll) {
   dateEmptyLabel = commit.emptyLabel;
   displayStartIndex = 0;
   if (withScroll) scrollRequest = scrollRequest + 1;
-  window.syncDateParams(commit.urlParams);
+  if (syncUrl !== false) window.syncDateParams(commit.urlParams);
 }
 
 // Single date-tab commit path: every preset tab plus the empty-state reset
@@ -103,6 +105,48 @@ function commitCustomRange(range) {
   const customWindow = window.dateWindowForCustom(range);
   if (!customWindow) return;
   applyDateCommit(window.commitFor(customWindow, window.customPickerTimezone()), true);
+}
+
+// Apply one URL-state payload posted by the boot popstate listener (#296).
+// Only the six URL-backed keys are restored; open panels, the pick editor and
+// picks survive. Paging resets exactly as the equivalent in-app change does:
+// date, search and category reset it; city, mode and images do not. Order
+// matters for city: window.cityFilter/cityName/title change before the App
+// city var, so the events PushSource re-subscribes against the new city. Never
+// pushes history, and a state equal to the current one changes nothing.
+function applyUrlState(state) {
+  if (!state) return;
+  const nextCity = state.city || null;
+  if (nextCity !== window.cityFilter) {
+    window.setCityChrome(nextCity);
+    city = nextCity;
+    if (typeof window.refetchEvents === 'function') window.refetchEvents();
+  }
+  if (state.layoutMode && state.layoutMode !== window.layoutMode) {
+    window.layoutMode = state.layoutMode;
+    layoutMode = state.layoutMode;
+  }
+  if (state.showListImages !== window.showListImages) {
+    window.showListImages = state.showListImages;
+    showListImages = state.showListImages;
+  }
+  const nextCategory = state.category || '';
+  if (nextCategory !== categoryFilter) categoryFilter = nextCategory;
+  const nextSearch = state.search || '';
+  if (nextSearch !== filterTerm) {
+    filterTerm = nextSearch;
+    searchSeed = nextSearch;
+    displayStartIndex = 0;
+  }
+  const commit = state.dateCommit;
+  if (
+    commit &&
+    (commit.preset !== datePreset ||
+      commit.start !== dateWindowStart ||
+      commit.end !== dateWindowEnd)
+  ) {
+    applyDateCommit(commit, false, false);
+  }
 }
 
 function openPanel(name) {

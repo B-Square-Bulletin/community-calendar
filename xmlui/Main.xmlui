@@ -3,6 +3,7 @@
   defaultTheme="{window.ccThemeId || 'community-calendar'}"
   fitContent="{window.ccAutoHeight}"
   var.filterTerm="{window.initialSearch || ''}"
+  var.searchSeed="{window.initialSearch || ''}"
   var.viewMode="{'all'}"
   var.eventsEpoch="{0}"
   var.displayStartIndex="{0}"
@@ -20,6 +21,12 @@
   var.dateTruncationLabel="{window.initialDateTruncationLabel || null}"
   var.dateEmptyLabel="{window.initialDateEmptyLabel || null}"
   var.customOpen="{window.initialDatePreset === 'custom'}">
+
+  <!-- Back/Forward (#296): the pre-engine popstate listener posts the resolved
+       URL state here in App scope, where applyUrlState can repaint the six
+       URL-backed keys. Reject anything that is not this window's own tagged
+       message. -->
+  <MessageListener onMessageReceived="(data, event) => { if (event.source !== window || !data || data.cc !== 'url-state') return; applyUrlState(data.state) }" />
 
   <!-- DataSources -->
   <!-- Events arrive via PushSource from the shell.js boot-time prefetch:
@@ -290,7 +297,7 @@
       <SearchBox
         id="searchBox"
         width="*"
-        initialValue="{window.initialSearch || ''}"
+        initialValue="{searchSeed}"
         onSearch="(val) => { filterTerm = val; displayStartIndex = 0; window.syncSearchParam(val); }"
         onClear="setCategoryFilter(''); window.syncSearchParam(''); filterTerm = ''; displayStartIndex = 0; scrollRequest = scrollRequest + 1"
       />

@@ -5,6 +5,66 @@ window._xsLogs = [];
     /^(localhost|127(?:\.\d+){3}|0\.0\.0\.0)$/.test(window.location.hostname) ||
     window.location.protocol === 'file:';
 
+  function ccCityKeys() {
+    try {
+      if (Array.isArray(window._cities)) return window._cities;
+      if (window._cities && typeof window._cities === 'object') return Object.keys(window._cities);
+    } catch (e) {}
+    return null;
+  }
+
+  // #296: the query string was read once at boot, so browser Back/Forward moved
+  // only the address bar. Resolve the restored query through the same reader
+  // boot uses and post the result to App scope, where applyUrlState repaints
+  // the six URL-backed keys. Never push: canonicalization is replace-only and
+  // mirrors boot (missing single-city default, clamped Custom pair).
+  // shortcut: a popstate between boot's query read and MessageListener mount
+  // posts to nobody and is dropped; add a ready handshake or a pending-state
+  // re-post if that sub-second race ever matters.
+  window.addEventListener('popstate', function () {
+    if (typeof window.resolveUrlState !== 'function') return;
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var keys = ccCityKeys();
+      var city = window.resolveCity(params.get('city'), keys) || null;
+      var tz =
+        (window._cities && city && window._cities[city] && window._cities[city].timezone) || 'UTC';
+      var state = window.resolveUrlState(params, {
+        cities: keys,
+        timeZone: tz,
+        horizonEnd: window.toDate,
+      });
+      ccCanonicalizeUrl(params, state);
+      window.postMessage({ cc: 'url-state', state: state }, window.location.origin);
+    } catch (e) {}
+  });
+
+  // Replace-only URL canonicalization shared by boot and popstate: a missing
+  // ?city= gains the single-city default, and a clamped Custom pair is
+  // rewritten to its corrected dates. Retired keys stay as the visitor wrote
+  // them; nothing here pushes a history entry.
+  function ccCanonicalizeUrl(params, state) {
+    if (!params || !state) return;
+    var url = new URL(window.location);
+    var changed = false;
+    if (params.get('city') == null && state.city) {
+      url.searchParams.set('city', state.city);
+      changed = true;
+    }
+    if (state.dateCommit && state.dateCommit.rewritten) {
+      var p = state.dateCommit.urlParams || {};
+      Object.keys(p).forEach(function (k) {
+        if (p[k]) url.searchParams.set(k, p[k]);
+        else url.searchParams.delete(k);
+      });
+      changed = true;
+    }
+    if (!changed) return;
+    try {
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+  }
+
   // async-boot-fetches (#82 item 4): the four boot resources download in
   // PARALLEL as fetch() promises (started in index.html so they overlap
   // the CDN scripts; window.__ccBootFetches). The engine scripts are then
@@ -214,7 +274,7 @@ window._xsLogs = [];
     // exclusionsPromise handler above sets it and refetches after first paint.
 
     window.hasLayoutModeParam = params.has('mode');
-    window.layoutMode = params.get('mode') || 'list';
+    window.layoutMode = 'list';
     window.setLayoutMode = function (val) {
       window.layoutMode = val;
       var url = new URL(window.location);
@@ -227,7 +287,7 @@ window._xsLogs = [];
     };
 
     window.hasImagesParam = params.has('images');
-    window.showListImages = params.get('images') !== 'preview';
+    window.showListImages = true;
     window.setShowListImages = function (val) {
       window.showListImages = val !== 'preview';
       var url = new URL(window.location);
@@ -239,8 +299,8 @@ window._xsLogs = [];
       window.history.replaceState({}, '', url);
     };
 
-    window.initialCategory = params.get('category') || '';
-    window.initialSearch = params.get('search') || '';
+    window.initialCategory = '';
+    window.initialSearch = '';
 
     // ?cards=N overrides the browse page size (default 50, clamped 1..500).
     // Boot-time constant, same pattern as initialSearch. Search-mode paging
@@ -262,24 +322,27 @@ window._xsLogs = [];
       return name + ' Now';
     };
 
+    // One place updates the city globals and the document title, before the
+    // App city var is assigned. Boot, selectCity and the popstate applier all
+    // call it so the events PushSource always re-subscribes against the city
+    // the chrome already names.
+    window.setCityChrome = function (slug) {
+      window.cityFilter = slug || null;
+      window.cityName = window.toDisplayName(window.cityFilter);
+      document.title = window.cityFilter
+        ? window.cityName + ' Community Calendar'
+        : 'Community Calendar';
+    };
+
     window.cityFilter = null;
     window.cityName = '';
     (function () {
       // Single-city boot default (#85): a single-entry City list resolves
       // the missing ?city= to that City before the events-prefetch block
-      // below, and the URL becomes canonical via replaceState (city key
-      // only — sibling params and hash survive, no back-button entry).
-      // Null/unloaded lists are guarded (picker as today, no crash).
-      var keys = null;
-      try {
-        if (Array.isArray(window._cities)) {
-          keys = window._cities;
-        } else if (window._cities && typeof window._cities === 'object') {
-          keys = Object.keys(window._cities);
-        }
-      } catch (e) {
-        keys = null;
-      }
+      // below. The one reader shared with popstate canonicalizes the URL
+      // (city key only — sibling params and hash survive, no back-button
+      // entry). Null/unloaded lists are guarded (picker as today, no crash).
+      var keys = ccCityKeys();
       var resolved = cityParam || null;
       try {
         if (typeof window.resolveCity === 'function') {
@@ -288,27 +351,14 @@ window._xsLogs = [];
       } catch (e) {
         resolved = cityParam || null;
       }
-      window.cityFilter = resolved || null;
-      window.cityName = window.toDisplayName(window.cityFilter);
-      if (window.cityFilter) {
-        document.title = window.cityName + ' Community Calendar';
-      }
-      if (cityParam == null && window.cityFilter) {
-        try {
-          var url = new URL(window.location);
-          url.searchParams.set('city', window.cityFilter);
-          window.history.replaceState({}, '', url.toString());
-        } catch (e) {}
-      }
+      window.setCityChrome(resolved);
     })();
 
     window.selectCity = function (slug) {
       var url = new URL(window.location);
       url.searchParams.set('city', slug);
       window.history.pushState({}, '', url.toString());
-      window.cityFilter = slug;
-      window.cityName = window.toDisplayName(slug);
-      document.title = window.cityName + ' Community Calendar';
+      window.setCityChrome(slug);
     };
 
     // Prefetch horizon (#108): the committed windows truncate here, so it is
@@ -323,64 +373,72 @@ window._xsLogs = [];
       console.log('Date range initialized:', window.fromDate, 'to', window.toDate);
     })();
 
-    // Date-tab boot seed (#105 day presets + #106 intraday tabs + #107 Custom):
-    // first paint already reflects a shared date link, alongside the existing
-    // search/category seeds above. The URL is decoded by the single
-    // decodeDateParams codec and decorated by the same window.commitFor seam
-    // every tab tap and the Custom confirm use, so boot cannot drift from the
-    // app's commit. A complete valid from/to pair wins over the preset key and
-    // restores the exact Custom window; partial or invalid pairs and unknown
-    // keys fall back to All so bad links never strand the visitor on an empty.
-    // ?date= keys are lowercase exact matches per the #103 URL contract
-    // (unknown = All); there is no alias map, so the retired pre-rename
-    // `month` key falls back to All. A clamped past start rewrites the URL for
-    // stable reload. date-windows.js loads before this file per index.html;
-    // the typeof guard keeps the All defaults rather than failing the seed.
-    window.initialDatePreset = 'all';
-    window.initialDateStart = null;
-    window.initialDateEnd = null;
-    window.initialDateTruncationLabel = null;
-    window.initialDateEmptyLabel = null;
-    (function () {
-      if (typeof window.decodeDateParams !== 'function' || typeof window.commitFor !== 'function') {
-        return;
-      }
-      var tz =
+    // One URL-state reader shared with the popstate listener (#296): boot maps
+    // its result onto the existing initial* seeds, so a reload and a
+    // Back/Forward land on the same city, date window, search, category,
+    // layout and image state. date-windows.js loads before this file per
+    // index.html; the typeof guard keeps the defaults rather than failing
+    // boot. The reader performs no DOM or history writes.
+    var urlState = null;
+    if (typeof window.resolveUrlState === 'function') {
+      var stateTz =
         (window._cities &&
           window.cityFilter &&
           window._cities[window.cityFilter] &&
           window._cities[window.cityFilter].timezone) ||
         'UTC';
-      var commit;
       try {
-        commit = window.commitFor(
-          window.decodeDateParams(
-            { date: params.get('date'), from: params.get('from'), to: params.get('to') },
-            { timeZone: tz, horizonEnd: window.toDate }
-          ),
-          tz
-        );
+        urlState = window.resolveUrlState(params, {
+          cities: ccCityKeys(),
+          timeZone: stateTz,
+          horizonEnd: window.toDate,
+        });
       } catch (e) {
-        return;
+        urlState = null;
       }
+    }
+    if (urlState) {
+      window.layoutMode = urlState.layoutMode;
+      window.showListImages = urlState.showListImages;
+      window.initialCategory = urlState.category;
+      window.initialSearch = urlState.search;
+    } else {
+      // Reader unavailable (it ships with date-windows.js): keep the old
+      // direct reads rather than dropping every seed.
+      window.layoutMode = params.get('mode') || 'list';
+      window.showListImages = params.get('images') !== 'preview';
+      window.initialCategory = params.get('category') || '';
+      window.initialSearch = params.get('search') || '';
+    }
+
+    // Date-tab boot seed (#105 day presets + #106 intraday tabs + #107 Custom):
+    // first paint already reflects a shared date link, alongside the
+    // search/category seeds above. The reader resolves through the single
+    // decodeDateParams + commitFor seam every tab tap and the Custom confirm
+    // use, so boot cannot drift from the app's commit. A complete valid from/to
+    // pair wins over the preset key and restores the exact Custom window;
+    // partial or invalid pairs and unknown keys fall back to All so bad links
+    // never strand the visitor on an empty. ?date= keys are lowercase exact
+    // matches per the #103 URL contract (unknown = All); there is no alias map,
+    // so the retired pre-rename `month` key falls back to All.
+    window.initialDatePreset = 'all';
+    window.initialDateStart = null;
+    window.initialDateEnd = null;
+    window.initialDateTruncationLabel = null;
+    window.initialDateEmptyLabel = null;
+    var commit = urlState && urlState.dateCommit;
+    if (commit) {
       window.initialDatePreset = commit.preset;
       window.initialDateStart = commit.start;
       window.initialDateEnd = commit.end;
       window.initialDateTruncationLabel = commit.truncationLabel;
       window.initialDateEmptyLabel = commit.emptyLabel;
-      if (!commit.rewritten) return;
-      // Clamping moved a stale Custom start forward: rewrite the three date
-      // keys the commit names so a reload lands on the same window.
-      try {
-        var url = new URL(window.location);
-        Object.keys(commit.urlParams).forEach(function (k) {
-          var v = commit.urlParams[k];
-          if (v) url.searchParams.set(k, v);
-          else url.searchParams.delete(k);
-        });
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-    })();
+    }
+
+    // Boot canonicalization mirrors what popstate does: the single-city
+    // default and a clamped Custom pair rewrite via replaceState; retired keys
+    // stay in the URL and no history entry is pushed.
+    if (urlState) ccCanonicalizeUrl(params, urlState);
 
     var SUPABASE_URL = window.SUPABASE_URL;
     var SUPABASE_KEY = window.SUPABASE_KEY;

@@ -6,6 +6,13 @@
   var.draft="{$props.initialValue || ''}"
   var.lastSent="{$props.initialValue || ''}"
 >
+  <!-- #296: a Back/Forward can replace the search term while this component is
+       mounted. initialValue alone never repaints, so seed the live box whenever
+       the App hands down a new value. -->
+  <ChangeListener
+    listenTo="{$props.initialValue}"
+    onDidChange="() => { const v = $props.initialValue || ''; box.setValue(v); draft = v; lastSent = v; }"
+  />
   <HStack verticalAlignment="center" gap="$space-1" width="100%">
     <TextBox
       id="box"
