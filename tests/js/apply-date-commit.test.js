@@ -141,9 +141,9 @@ describe('date-commit entry points', () => {
 
 describe('teardown', () => {
   it('restores the shipped engine after stubbed tests', () => {
-    expect(typeof win.commitFor).toBe('function');
-    expect(typeof win.customPickerTimezone).toBe('function');
-    expect(typeof win.dateWindowForPreset).toBe('function');
-    expect(typeof win.dateWindowForCustom).toBe('function');
+    expect(win.commitFor).toBe(engine.commitFor);
+    expect(win.customPickerTimezone).toBe(engine.customPickerTimezone);
+    expect(win.dateWindowForPreset).toBe(engine.dateWindowForPreset);
+    expect(win.dateWindowForCustom).toBe(engine.dateWindowForCustom);
   });
 });
