@@ -128,7 +128,7 @@ function applyUrlState(state) {
   // calendar a reload of it would.
   const saved = userSettingsData && userSettingsData[0];
   const nextLayout =
-    !window.hasLayoutModeParam && saved && saved.layout_mode
+    !window.embed && !window.hasLayoutModeParam && saved && saved.layout_mode
       ? saved.layout_mode
       : state.layoutMode;
   if (nextLayout && nextLayout !== window.layoutMode) {

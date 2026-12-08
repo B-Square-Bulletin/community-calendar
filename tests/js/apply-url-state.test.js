@@ -45,6 +45,7 @@ beforeEach(() => {
     showListImages: true,
     hasLayoutModeParam: false,
     hasImagesParam: false,
+    embed: false,
     refetchEvents: () => calls.push(['refetch', win.cityFilter]),
     setCityChrome: (slug) => calls.push(['chrome', slug]),
     syncDateParams: (...args) => calls.push(['sync', args]),
@@ -151,6 +152,18 @@ describe('applyUrlState saved display settings', () => {
 
     expect(win.layoutMode).toBe('multicol');
     expect(global.layoutMode).toBe('multicol');
+    expect(win.showListImages).toBe(false);
+    expect(global.showListImages).toBe(false);
+  });
+
+  it('ignores the saved layout in an embed, as boot does, but keeps saved images', () => {
+    global.userSettingsData = [{ layout_mode: 'multicol', image_mode: 'preview' }];
+    win.embed = true;
+
+    global.applyUrlState(state());
+
+    expect(win.layoutMode).toBe('list');
+    expect(global.layoutMode).toBe('list');
     expect(win.showListImages).toBe(false);
     expect(global.showListImages).toBe(false);
   });
