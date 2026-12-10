@@ -94,7 +94,12 @@ DATE_ERROR_THRESHOLD = 3
 # attempt per URL, no new retry or backoff layer.
 DETAIL_ERROR_THRESHOLD = 3
 # robots.txt allows all and sets no Crawl-delay; this is voluntary citizenship.
-CRAWL_DELAY = 2.0
+# The spacing has a budget, not just a courtesy: at the live scale (~30
+# listing pages, ~190 unique details) the sleeps alone must leave fetch time
+# inside the runner's 180s per-scraper cap. 0.25s keeps them near 55s,
+# leaving room for cold-cache fetch times; the old 2.0s put them at 436s,
+# so every nightly run timed out before fetching had a chance to matter.
+CRAWL_DELAY = 0.25
 REQUEST_TIMEOUT = 90
 
 # Silent-degradation guard: each run appends its counts to a history file the
@@ -161,9 +166,15 @@ def _test_page_cap() -> int | None:
     return cap if cap > 0 else None
 
 
+# One Session for the whole crawl: keep-alive avoids a fresh TLS handshake
+# per request (measured live at ~0.43s fresh vs ~0.11s reused per detail
+# fetch). The crawl is sequential, so a single Session is safe.
+_SESSION = requests.Session()
+
+
 def _fetch_html(url: str) -> str:
     """Fetch one page over plain HTTP (a seam, patched in tests)."""
-    response = requests.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+    response = _SESSION.get(url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
     if response.status_code != 200:
         raise RuntimeError(f"WFIU returned HTTP {response.status_code} for {url}")
     return response.text
@@ -639,6 +650,10 @@ class WFIUCommunityCalendarScraper(BaseScraper):
 
         cards, pages = self._walk_listing(start_ms, end_ms)
         urls = self._unique_urls(cards)
+        self.logger.info(
+            f"WFIU Community Calendar: listing walked ({pages} pages, "
+            f"{len(cards)} cards, {len(urls)} unique detail URLs); fetching details"
+        )
         details = self._fetch_details(urls)
         # Parse each unique detail once, not once per occurrence card.
         parsed_details = {url: _parse_detail(html) for url, html in details.items()}
