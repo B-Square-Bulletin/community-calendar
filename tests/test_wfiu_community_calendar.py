@@ -282,46 +282,44 @@ class TestListingWalk:
         assert order[first_detail - 1] == "sleep"
 
 
-class TestFetchHtmlSession:
-    """`_fetch_html` reuses one Session (keep-alive) behind the same seam.
+class _FakeResponse:
+    def __init__(self, status_code: int, text: str):
+        self.status_code = status_code
+        self.text = text
 
-    A fresh connection per request made each of the ~219 fetches pay full
-    TLS setup (~0.43s vs ~0.11s measured live), which pushed the crawl past
-    the runner's per-scraper timeout. The seam the other tests patch is
-    unchanged; this pins the transport behind it.
-    """
+
+class _FakeSession:
+    """Stand-in for `requests.Session`: records calls, returns a canned response."""
+
+    def __init__(self, status_code: int = 200, text: str = "<html>ok</html>"):
+        self.status_code = status_code
+        self.text = text
+        self.calls: list = []
+
+    def get(self, url, headers=None, timeout=None):
+        self.calls.append((url, headers, timeout))
+        return _FakeResponse(self.status_code, self.text)
+
+
+class TestFetchHtmlSession:
+    """Pins `_fetch_html` to the shared Session (see the scraper's `_SESSION` comment)."""
 
     def test_fetch_html_gets_through_the_shared_session(self, monkeypatch):
         import scrapers.wfiu_community_calendar as wfiu
 
-        calls = []
-
-        class _Response:
-            status_code = 200
-            text = "<html>ok</html>"
-
-        class _FakeSession:
-            def get(self, url, headers=None, timeout=None):
-                calls.append((url, headers, timeout))
-                return _Response()
-
-        monkeypatch.setattr(wfiu, "_SESSION", _FakeSession())
+        session = _FakeSession()
+        monkeypatch.setattr(wfiu, "_SESSION", session)
 
         assert wfiu._fetch_html("https://www.ipm.org/x") == "<html>ok</html>"
-        assert calls == [("https://www.ipm.org/x", wfiu.HEADERS, wfiu.REQUEST_TIMEOUT)]
+        assert session.calls == [("https://www.ipm.org/x", wfiu.HEADERS, wfiu.REQUEST_TIMEOUT)]
+        # Budget guard: one stalled fetch (<= REQUEST_TIMEOUT) plus the ~114s
+        # measured crawl must stay under the runner's 180s cap.
+        assert wfiu.REQUEST_TIMEOUT == 20
 
     def test_fetch_html_non_200_through_the_session_raises(self, monkeypatch):
         import scrapers.wfiu_community_calendar as wfiu
 
-        class _Response:
-            status_code = 503
-            text = "down"
-
-        class _FakeSession:
-            def get(self, url, headers=None, timeout=None):
-                return _Response()
-
-        monkeypatch.setattr(wfiu, "_SESSION", _FakeSession())
+        monkeypatch.setattr(wfiu, "_SESSION", _FakeSession(status_code=503, text="down"))
 
         with pytest.raises(RuntimeError, match="503"):
             wfiu._fetch_html("https://www.ipm.org/x")

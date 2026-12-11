@@ -99,8 +99,10 @@ DETAIL_ERROR_THRESHOLD = 3
 # inside the runner's 180s per-scraper cap. 0.25s keeps them near 55s,
 # leaving room for cold-cache fetch times; the old 2.0s put them at 436s,
 # so every nightly run timed out before fetching had a chance to matter.
+# shortcut: near the 80-page/500-detail caps, sleeps+fetches exceed the 180s
+# cap again; then batch detail fetches or add a per-scraper timeout.
 CRAWL_DELAY = 0.25
-REQUEST_TIMEOUT = 90
+REQUEST_TIMEOUT = 20
 
 # Silent-degradation guard: each run appends its counts to a history file the
 # archive branch carries (main ignores it; the workflow's restore step puts it
