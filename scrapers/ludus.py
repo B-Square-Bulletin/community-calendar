@@ -20,7 +20,6 @@ Show data is embedded server-side in the PHP-rendered HTML as:
 
 Known targets (Bloomington, IN):
   Off Night Productions: https://offnight.ludus.com
-  Monroe County Civic Theater (MCCT): https://mcct.ludus.com
 
 Usage:
     python scrapers/ludus.py \\
@@ -28,12 +27,6 @@ Usage:
         --name "Off Night Productions" \\
         --default-location "Bloomington, IN" \\
         --output cities/bloomington/off_night.ics
-
-    python scrapers/ludus.py \\
-        --url "https://mcct.ludus.com" \\
-        --name "Monroe County Civic Theater" \\
-        --default-location "Bloomington, IN" \\
-        --output cities/bloomington/mcct.ics
 """
 
 import sys
