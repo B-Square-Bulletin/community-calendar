@@ -32,6 +32,15 @@ def test_expand_date_line_ranges():
         date(2027, 6, d) for d in (20, 21, 22, 23, 27, 28, 29, 30)
     ]
     assert expand_date_line("DECEMBER 10, 2023") == [date(2023, 12, 10)]
+    # A following monthless segment inherits the range's end month.
+    assert expand_date_line("JUNE 30\u2013JULY 2 & 7\u20139, 2027") == [
+        date(2027, 6, 30),
+        date(2027, 7, 1),
+        date(2027, 7, 2),
+        date(2027, 7, 7),
+        date(2027, 7, 8),
+        date(2027, 7, 9),
+    ]
     # Cross-month range names both months.
     assert expand_date_line("AUGUST 30\u2013SEPTEMBER 2, 2027") == [
         date(2027, 8, 30),

@@ -122,6 +122,8 @@ def expand_date_line(line: str) -> list[date]:
             return []
         if end < start:
             return []
+        # A following monthless segment inherits this range's end month.
+        month = end_month
         dates.extend(start + timedelta(days=i) for i in range((end - start).days + 1))
     return dates
 
