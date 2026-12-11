@@ -312,6 +312,10 @@ class TestFetchHtmlSession:
 
         assert wfiu._fetch_html("https://www.ipm.org/x") == "<html>ok</html>"
         assert session.calls == [("https://www.ipm.org/x", wfiu.HEADERS, wfiu.REQUEST_TIMEOUT)]
+
+    def test_request_timeout_leaves_stall_margin_under_the_cap(self):
+        import scrapers.wfiu_community_calendar as wfiu
+
         # Budget guard: one stalled fetch (<= REQUEST_TIMEOUT) plus the ~114s
         # measured crawl must stay under the runner's 180s cap.
         assert wfiu.REQUEST_TIMEOUT == 20
