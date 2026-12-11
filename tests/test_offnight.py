@@ -103,6 +103,7 @@ def test_fetch_html_decodes_utf8_without_charset(monkeypatch):
 
     monkeypatch.setattr(offnight.requests, "get", lambda url, **kw: StubResponse())
     html = OffNightScraper()._fetch_html(SITE_URL)
+    assert html is not None
     assert "FEBRUARY 7\u201310, 2027" in html
 
 
