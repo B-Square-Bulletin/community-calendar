@@ -37,3 +37,7 @@
 #   python scripts/add_scraper.py example bloomington "Source Name" --test
 #
 # See CONTRIBUTING.md for details.
+
+# Off Night Productions
+# cmd: python scrapers/offnight.py --output cities/bloomington/off_night_productions.ics
+cities/bloomington/off_night_productions.ics
