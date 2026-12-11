@@ -35,8 +35,9 @@ import argparse
 import json
 import logging
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import requests
 from lib.base import BaseScraper
@@ -85,8 +86,12 @@ _SEGMENT_RE = re.compile(
 def expand_date_line(line: str) -> list[date]:
     """Expand "JUNE 20–23 & 27–30, 2027" to one date per performance day.
 
-    Returns [] when the line names no concrete days ("NOVEMBER 2027") or a
-    segment does not parse.
+    Returns [] when the line names no concrete days ("NOVEMBER 2027"), a
+    segment does not parse, or the days are calendar-impossible
+    ("FEBRUARY 29, 2027"). A cross-year range ("DECEMBER 29–JANUARY 3,
+    2027") reads the trailing year as the end's year, so the start falls
+    in the previous year; the form with a year before the range
+    ("DECEMBER 29, 2026–JANUARY 3, 2027") does not parse.
     """
     text = line.upper().replace("\u2013", "-").replace("\u2014", "-").strip()
     year_match = re.search(r"(\d{4})\s*$", text)
@@ -108,14 +113,17 @@ def expand_date_line(line: str) -> list[date]:
                 return []
         if month is None:
             return []
-        start = date(year, month, int(day1))
-        if day2 is None:
-            end = start
-        else:
-            end_month = _MONTHS.get(end_month_name) if end_month_name else month
-            if end_month is None:
-                return []
-            end = date(year, end_month, int(day2))
+        end_month = _MONTHS.get(end_month_name) if end_month_name else month
+        if end_month is None:
+            return []
+        # Cross-year range: the trailing year is the end's, so a December
+        # start belongs to the previous year.
+        start_year = year - 1 if end_month < month else year
+        try:
+            start = date(start_year, month, int(day1))
+            end = start if day2 is None else date(year, end_month, int(day2))
+        except ValueError:
+            return []
         if end < start:
             return []
         dates.extend(start + timedelta(days=i) for i in range((end - start).days + 1))
@@ -141,10 +149,17 @@ def extract_text_blocks(page_html: str) -> list[list[str]]:
     return blocks
 
 
+def _local_today(tz_name: str = "America/Indiana/Indianapolis") -> date:
+    """Today in the source's zone. Date-only all-day events stay current
+    for their whole local day (see lib/timeutil.past_in_source_zone); a UTC
+    date would drop show-day events from 19:00 local onward."""
+    return datetime.now(ZoneInfo(tz_name)).date()
+
+
 def parse_productions(page_html: str, today: date | None = None) -> list[dict[str, Any]]:
     """One all-day event dict per upcoming performance day in the page."""
     if today is None:
-        today = datetime.now(UTC).date()
+        today = _local_today()
 
     events: list[dict[str, Any]] = []
     seen: set[tuple[str, tuple[date, ...]]] = set()
@@ -155,7 +170,13 @@ def parse_productions(page_html: str, today: date | None = None) -> list[dict[st
         if date_idx is None or date_idx == 0:
             continue
         title = re.sub(r"\s+", " ", lines[0]).strip()
-        if title.upper() in _GENERIC_FIRST_LINES or len(title) > 120:
+        # Seasonal label variants ("SPRING MAINSTAGE PRODUCTION", …) are
+        # fragments too, not titles.
+        if (
+            title.upper() in _GENERIC_FIRST_LINES
+            or title.upper().endswith(" PRODUCTION")
+            or len(title) > 120
+        ):
             continue
         days = [d for d in expand_date_line(lines[date_idx]) if d >= today]
         if not days:
@@ -206,12 +227,15 @@ class OffNightScraper(BaseScraper):
             self.logger.error(f"Failed to fetch {url}: {exc}")
             return None
 
+    def _today(self) -> date:
+        return _local_today(self.timezone)
+
     def fetch_events(self) -> list[dict[str, Any]]:
         self.logger.info(f"Fetching Off Night Productions site: {SITE_URL}")
         page_html = self._fetch_html(SITE_URL)
         if page_html is None:
             return []
-        events = parse_productions(page_html)
+        events = parse_productions(page_html, today=self._today())
         self.mark_source_reached()
         self.logger.info(f"Extracted {len(events)} upcoming performance day(s)")
         return events

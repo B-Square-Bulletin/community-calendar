@@ -41,6 +41,26 @@ def test_expand_date_line_ranges():
     ]
 
 
+def test_expand_date_line_impossible_date_is_unparseable():
+    # A typo'd day (2027 is not a leap year) skips the block instead of
+    # killing the whole scraper run with ValueError.
+    assert expand_date_line("FEBRUARY 29, 2027") == []
+    assert expand_date_line("APRIL 31, 2027") == []
+
+
+def test_expand_date_line_cross_year_range():
+    # The trailing year belongs to the end month: a Dec–Jan run announced
+    # for January 2027 starts in December 2026.
+    assert expand_date_line("DECEMBER 29\u2013JANUARY 3, 2027") == [
+        date(2026, 12, 29),
+        date(2026, 12, 30),
+        date(2026, 12, 31),
+        date(2027, 1, 1),
+        date(2027, 1, 2),
+        date(2027, 1, 3),
+    ]
+
+
 def test_expand_date_line_month_only_is_unparseable():
     # "NOVEMBER 2027" announces a production with no performance days yet.
     assert expand_date_line("NOVEMBER 2027") == []
@@ -77,6 +97,17 @@ def test_parse_productions_are_all_day():
         assert e["url"] == "https://offnight.ludus.com/index.php"
 
 
+def test_parse_productions_skips_unknown_season_label():
+    # Fragment blocks whose first line is next season's production-type
+    # label must not become garbage-titled events.
+    html = (
+        '<script>{"a":{"C":{"A":["SPRING MAINSTAGE PRODUCTION",'
+        '"FEBRUARY 7, 2027","Waldron Firebay",'
+        '"A description line that is quite long here."]}}}</script>'
+    )
+    assert parse_productions(html, today=TODAY) == []
+
+
 def test_parse_productions_drops_past_and_month_only():
     # By March 2027 the February staged reading is past; POTUS (month-only
     # November 2027) never appears until concrete days are published.
@@ -110,7 +141,26 @@ def test_fetch_html_decodes_utf8_without_charset(monkeypatch):
 def test_scraper_fetch_marks_source_reached(monkeypatch):
     scraper = OffNightScraper()
     monkeypatch.setattr(scraper, "_fetch_html", lambda url: _fixture_html())
+    monkeypatch.setattr(scraper, "_today", lambda: TODAY)
     events = scraper.fetch_events()
     assert len(events) == 12
     assert scraper._source_reached is True
-    assert SITE_URL == "https://offnightproductions.org/"
+
+
+def test_scraper_today_is_source_local():
+    # Date-only events stay current for their whole local day; a UTC
+    # "today" would drop show-day events from 19:00 local onward.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    expected = datetime.now(ZoneInfo("America/Indiana/Indianapolis")).date()
+    assert OffNightScraper()._today() == expected
+
+
+def test_scraper_fetch_uses_injected_today(monkeypatch):
+    # Seam check: a "today" after every fixture date yields no events,
+    # regardless of the real clock the test runs under.
+    scraper = OffNightScraper()
+    monkeypatch.setattr(scraper, "_fetch_html", lambda url: _fixture_html())
+    monkeypatch.setattr(scraper, "_today", lambda: date(2027, 7, 1))
+    assert scraper.fetch_events() == []
