@@ -103,6 +103,15 @@ class TestGeneralCase:
             "https://ashevilleart.org/events/feed.ics"
         ).startswith("ashevilleart")
 
+    def test_double_slash_path_keeps_the_same_slug(self):
+        """The Ellettsville feed was repointed to its double-slash spelling
+        (the canonical calendar.egov path sits behind an AWS WAF CAPTCHA);
+        the repair is only safe because the empty segment is dropped, so the
+        .ics stem and recorded source_id do not change."""
+        canonical = "https://ellettsville.in.us/egov/apps/events/calendar.egov?view=ical"
+        repaired = "https://ellettsville.in.us/egov/apps/events//calendar.egov?view=ical"
+        assert slugify(repaired) == slugify(canonical) == "ellettsville_egov_apps"
+
 
 class TestSourceId:
     """events.source_id is the .ics stem the build writes, so the feed row must
