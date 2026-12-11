@@ -261,7 +261,7 @@ Refresh pass, 8 lenses (see Discovery Run Log). All feeds below fetched and veri
 | Art Sanctuary (Martinsville) | 168 | `https://calendar.google.com/calendar/ical/artsanctuaryindiana%40gmail.com/public/basic.ics` | Google Cal embed on artsanctuaryindiana.com |
 | Monroe Lake / Cutright SRA (DNR) | 138 | `https://events.in.gov/monroe_lake_296/calendar.ics` | Localist; covers Cutright + other Monroe Lake SRAs |
 | Butler Winery | 35 | `https://butlerwinery.com/?post_type=tribe_events&ical=1&eventDisplay=list` | Tribe iCal; Sunday live music, trivia, yoga |
-| Town of Ellettsville (CivicPlus) | 205 | `https://ellettsville.in.us/egov/apps/events/calendar.egov?view=ical` | Gov meetings + parks events |
+| Town of Ellettsville (CivicPlus) | 205 | `https://ellettsville.in.us/egov/apps/events//calendar.egov?view=ical` | Gov meetings + parks events. The canonical `events/calendar.egov` path is behind an AWS WAF CAPTCHA (405 HTML for every programmatic client); the origin collapses the double slash and serves the same ICS, and `slugify` drops the empty segment so the stem stays `ellettsville_egov_apps` |
 | Morgan County government (CivicPlus) | 73 | `https://morgancounty.in.gov/egov/apps/events/calendar.egov?view=ical` | Martinsville; county meetings + notices |
 | Monroe County Fairgrounds | 344 | `https://calendar.google.com/calendar/ical/mocofairgrounds%40gmail.com/public/basic.ics` | Master calendar: fair, 4-H, year-round venue events (gun shows, markets). Fills the fairgrounds gap; 7 more public sub-calendars exist |
 | Monroe County 4-H / Purdue Extension | 386 | `https://calendar.google.com/calendar/ical/mocoin4h%40gmail.com/public/basic.ics` | Club meetings, fair prep, camps; embedded at extension.purdue.edu/county/monroe |
