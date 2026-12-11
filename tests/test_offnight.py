@@ -103,6 +103,9 @@ def test_parse_productions_skips_unknown_season_label():
     html = (
         '<script>{"a":{"C":{"A":["SPRING MAINSTAGE PRODUCTION",'
         '"FEBRUARY 7, 2027","Waldron Firebay",'
+        '"A description line that is quite long here."]}},'
+        '{"a":{"C":{"A":["PRODUCTION",'
+        '"FEBRUARY 8, 2027","Waldron Firebay",'
         '"A description line that is quite long here."]}}}</script>'
     )
     assert parse_productions(html, today=TODAY) == []
@@ -147,14 +150,30 @@ def test_scraper_fetch_marks_source_reached(monkeypatch):
     assert scraper._source_reached is True
 
 
-def test_scraper_today_is_source_local():
-    # Date-only events stay current for their whole local day; a UTC
-    # "today" would drop show-day events from 19:00 local onward.
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
+def test_scraper_today_is_source_local(monkeypatch):
+    # 00:30 UTC is 19:30 the previous day in Bloomington. A UTC "today"
+    # would already read tomorrow and drop that day's shows before curtain.
+    from datetime import UTC, datetime, tzinfo
 
-    expected = datetime.now(ZoneInfo("America/Indiana/Indianapolis")).date()
-    assert OffNightScraper()._today() == expected
+    import scrapers.offnight as offnight
+
+    class FixedNow(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> FixedNow:
+            instant = cls(2026, 12, 11, 0, 30, tzinfo=UTC)
+            return instant.astimezone(tz) if tz else instant.replace(tzinfo=None)
+
+    monkeypatch.setattr(offnight, "datetime", FixedNow)
+    scraper = OffNightScraper()
+    assert scraper._today() == date(2026, 12, 10)
+
+    show_day_html = (
+        '<script>{"a":{"C":{"A":["Test Show","Written by X",'
+        '"DECEMBER 10, 2026","Waldron Firebay",'
+        '"A description line that is quite long here."]}}}</script>'
+    )
+    monkeypatch.setattr(scraper, "_fetch_html", lambda url: show_day_html)
+    assert len(scraper.fetch_events()) == 1
 
 
 def test_scraper_fetch_uses_injected_today(monkeypatch):

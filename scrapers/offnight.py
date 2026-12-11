@@ -70,13 +70,9 @@ _MONTHS = {
 }
 _MONTH_RE = "|".join(_MONTHS)
 # A block's first line is its title unless it is a bare production-type
-# label from a fragment block (title in a neighbouring block).
-_GENERIC_FIRST_LINES = {
-    "MAINSTAGE PRODUCTION",
-    "SUMMER MAINSTAGE PRODUCTION",
-    "FALL MAINSTAGE PRODUCTION",
-    "STAGED READING",
-}
+# label from a fragment block (title in a neighbouring block): either a
+# label ending in "PRODUCTION" (any season) or the staged-reading label.
+_GENERIC_FIRST_LINES = {"STAGED READING"}
 _DATE_LINE_RE = re.compile(rf"^({_MONTH_RE})\s+\d{{1,2}}\b.*\b\d{{4}}\s*$")
 _SEGMENT_RE = re.compile(
     rf"^(?:({_MONTH_RE})\s+)?(\d{{1,2}})(?:\s*-\s*(?:({_MONTH_RE})\s+)?(\d{{1,2}}))?$"
@@ -149,7 +145,7 @@ def extract_text_blocks(page_html: str) -> list[list[str]]:
     return blocks
 
 
-def _local_today(tz_name: str = "America/Indiana/Indianapolis") -> date:
+def _local_today(tz_name: str) -> date:
     """Today in the source's zone. Date-only all-day events stay current
     for their whole local day (see lib/timeutil.past_in_source_zone); a UTC
     date would drop show-day events from 19:00 local onward."""
@@ -159,7 +155,7 @@ def _local_today(tz_name: str = "America/Indiana/Indianapolis") -> date:
 def parse_productions(page_html: str, today: date | None = None) -> list[dict[str, Any]]:
     """One all-day event dict per upcoming performance day in the page."""
     if today is None:
-        today = _local_today()
+        today = _local_today(OffNightScraper.timezone)
 
     events: list[dict[str, Any]] = []
     seen: set[tuple[str, tuple[date, ...]]] = set()
@@ -170,11 +166,10 @@ def parse_productions(page_html: str, today: date | None = None) -> list[dict[st
         if date_idx is None or date_idx == 0:
             continue
         title = re.sub(r"\s+", " ", lines[0]).strip()
-        # Seasonal label variants ("SPRING MAINSTAGE PRODUCTION", …) are
-        # fragments too, not titles.
+        upper_title = title.upper()
         if (
-            title.upper() in _GENERIC_FIRST_LINES
-            or title.upper().endswith(" PRODUCTION")
+            upper_title in _GENERIC_FIRST_LINES
+            or upper_title.endswith("PRODUCTION")
             or len(title) > 120
         ):
             continue
