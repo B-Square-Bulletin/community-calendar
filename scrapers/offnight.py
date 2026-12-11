@@ -156,10 +156,13 @@ def parse_productions(page_html: str, today: date | None = None) -> list[dict[st
     """One all-day event dict per upcoming performance day in the page."""
     if today is None:
         today = _local_today(OffNightScraper.timezone)
+    return _events_from_blocks(extract_text_blocks(page_html), today)
 
+
+def _events_from_blocks(blocks: list[list[str]], today: date) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
     seen: set[tuple[str, tuple[date, ...]]] = set()
-    for lines in extract_text_blocks(page_html):
+    for lines in blocks:
         date_idx = next(
             (i for i, line in enumerate(lines) if _DATE_LINE_RE.match(line.upper())), None
         )
@@ -230,7 +233,16 @@ class OffNightScraper(BaseScraper):
         page_html = self._fetch_html(SITE_URL)
         if page_html is None:
             return []
-        events = parse_productions(page_html, today=self._today())
+        blocks = extract_text_blocks(page_html)
+        if not blocks:
+            # A 200 without the Canva payload (challenge/maintenance page)
+            # is not a reached source: marking it reached would write a
+            # false-quiet empty calendar and sweep the source's rows.
+            self.logger.error(
+                "No Canva text blocks recognized in response; not marking source reached"
+            )
+            return []
+        events = _events_from_blocks(blocks, self._today())
         self.mark_source_reached()
         self.logger.info(f"Extracted {len(events)} upcoming performance day(s)")
         return events

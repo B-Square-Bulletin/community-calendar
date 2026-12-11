@@ -178,8 +178,20 @@ def test_scraper_today_is_source_local(monkeypatch):
 
 def test_scraper_fetch_uses_injected_today(monkeypatch):
     # Seam check: a "today" after every fixture date yields no events,
-    # regardless of the real clock the test runs under.
+    # regardless of the real clock the test runs under. The payload was
+    # recognized, so the source still counts as reached (quiet, not false).
     scraper = OffNightScraper()
     monkeypatch.setattr(scraper, "_fetch_html", lambda url: _fixture_html())
     monkeypatch.setattr(scraper, "_today", lambda: date(2027, 7, 1))
     assert scraper.fetch_events() == []
+    assert scraper._source_reached is True
+
+
+def test_scraper_unrecognized_response_is_not_reached(monkeypatch):
+    # A 200 carrying no Canva production blocks (challenge/maintenance
+    # page) must not mark the source reached: the resulting empty
+    # calendar would be a false quiet and its rows would be swept.
+    scraper = OffNightScraper()
+    monkeypatch.setattr(scraper, "_fetch_html", lambda url: "<html><body>Maintenance</body></html>")
+    assert scraper.fetch_events() == []
+    assert getattr(scraper, "_source_reached", False) is False
