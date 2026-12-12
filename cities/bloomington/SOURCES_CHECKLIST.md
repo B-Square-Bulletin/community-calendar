@@ -88,7 +88,7 @@ Docs: https://documentation.events.iu.edu/feed-and-linked-calendars/ical-feed.ht
 |--------|------|--------|-------|
 | Monroe County Public Library | ICS | ~500 | Communico/Stacks partner portal `mcplin.libnet.info/feeds` (was `calendar.mcpl.info`; see 2026-10-09 repair) |
 | Boys & Girls Club | Scraper | ~2 | `tribe_rest.py` — Tribe ICS returns empty reply; REST API works (2026-08) |
-| First United Church | ICS | ~50+ | WordPress ICS — community hub (DSA, Al-Anon, scouts) |
+| First United Church | ICS | ~330 (90-day window) | Google Calendar ICS (`info@firstuc.org`) — repointed 2026-12-11 after the redesign killed the Tribe `?ical=1` export; community hub (DSA, Al-Anon, AA, NAMI, Peoples Market) |
 | Bloomington Community Band | Scraper | ~5 | `tribe_rest.py` — Tribe ICS returns an empty body; REST API works (2026-08) |
 | Bloominglabs Makerspace | Google Calendar | ~10+ | |
 | Goat Conspiracy | Scraper | ~19 | Squarespace — `squarespace.py`; farm sanctuary events (goat yoga, 5K) at 6030 E Kent Rd |
@@ -433,6 +433,12 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-12-11: First United Church feed repointed from dead Tribe ICS to its embedded Google Calendar
+- The redesign dropped The Events Calendar: `https://firstuc.org/events/?ical=1` → 404 HTML, `/events/` → redirects to `/news-events/`, and `/wp-json/` lists no `tribe` namespace and no `tribe_events` post type (verified 2026-12-11). No renamed Tribe endpoint survives (`/events/list/?ical=1` also 404s; `?post_type=tribe_events&ical=1` serves the homepage HTML).
+- The replacement is on the church's own `/calendar/` page, which embeds Google Calendar `src=info@firstuc.org`. Its public ICS (`https://calendar.google.com/calendar/ical/info@firstuc.org/public/basic.ics`) → 200 `text/calendar`, `X-WR-CALNAME:First United Church`, 698 VEVENTs (`add_feed.py --test` ✅, slug `gcal_info_firstuc_org`).
+- Kept rather than disabled: the embedded calendar is the same community-hub calendar the Tribe feed drew from — active series include DSA Group, Al-Anon, AA, NAMI, Peoples Market, Feminist Book Group, Quarryland Men's Chorus. The wider net is the cost: the pipeline's 90-day RRULE expansion yields ~332 events (weekly services, rehearsals, room bookings alongside the public groups), locations are room-only ("Roger Williams Hall", "Fellowship Hall"), and essentially no event carries a description. That matches the accepted shape of the other church Google feeds (First Presbyterian ~165, First Christian ~99 in the same window) and the complete-coverage philosophy; if the noise ever outweighs the hub coverage, the row can be retired the WonderLab way.
+- Fix is a DB update (no scraper code change): migration `supabase/migrations/20261214000000_repair_firstuc_feed_url.sql` repoints the registered row in place, keeping the `First United Church` display name; the stem changes `firstuc` → `gcal_info_firstuc_org` and `feeds.source_ids` accumulates it on the next build, as with the MCPL repair. `feeds.txt` regenerates from the DB on the next build; do not hand-edit it.
 
 ### 2026-12-10: WFIU Community Calendar outage — the 180s scraper cap vs 2.0s crawl spacing (fix in PR #357)
 - The Dec 7–10 nightly runs (47752875290, 48077653603, 48260025773, 48540055942) killed WFIU at the 180s per-scraper cap (`EXIT 124`); Dec 2–6 had exited 0 at 483–551s. Cause: the cap landed Dec 6 (`037fd742`) against a crawl that inherently takes ~9 minutes — `CRAWL_DELAY = 2.0` sleeps alone were 436s (29 inter-page + 189 detail sleeps at 30 pages / 295 cards), over the cap before any fetch ran. An uncapped local run still succeeded (295 events, 0 postal-less): budget failure, not a site change or a hang.
