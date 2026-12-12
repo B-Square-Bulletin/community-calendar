@@ -60,7 +60,7 @@ Docs: https://documentation.events.iu.edu/feed-and-linked-calendars/ical-feed.ht
 | Constellation Stage & Screen | Scraper | ~45 | Spektrix API — `constellation.py` |
 | Brown County Playhouse | ICS | ~12 | WordPress Events Calendar |
 
-### Arts & Culture (8 sources)
+### Arts & Culture (7 sources)
 
 | Source | Type | Events | Notes |
 |--------|------|--------|-------|
@@ -69,7 +69,6 @@ Docs: https://documentation.events.iu.edu/feed-and-linked-calendars/ical-feed.ht
 | Cicada Cinema | Scraper | ~6 | Shopify products API — `cicada_cinema.py` |
 | Pottery House Studio | Scraper | ~40 | Squarespace — `squarespace.py` workshops |
 | Monroe County History Center | Scraper | ~17 | `monroe_county_history_center.py` — EventON WP REST API; behind SiteGround sgcaptcha (plain-Mozilla UA) |
-| Gallery at the Vault | Eventbrite scraper | ~5 | Gallery events, 205 N College Ave |
 | Keplinger Institute for Wellness and Art | Eventbrite scraper | ~2 | Massage CE classes, Wellness Through Art |
 | Bloomington Old-Time Music & Dance | Google Calendar | — | |
 
@@ -424,7 +423,7 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 | Events Manager (EM) | `lib/em_events.py` | WFHB | WordPress plugin; AJAX listing endpoint |
 | Sugar Calendar Lite | `lib/sugar_calendar.py` | Writers Guild | WordPress plugin; list + detail pages |
 | Songkick | `lib/songkick.py` | Bluebird, Blockhouse | Venue event pages |
-| Eventbrite | `scrapers/eventbrite.py` | Morgenstern Books, Nerd Nite, The Tap, Story Inn, Martinsville Arts Council, Gallery at the Vault, Keplinger Institute, Big Red Liquors, Blueline Bloomington, Falun Dafa Club at IU, The Afrobellas At IU, Reviving Hope for the Nations, Exodus Refugee Immigration, Gaden KhachoeShing Monastery | Organizer page → JSON-LD |
+| Eventbrite | `scrapers/eventbrite.py` | Morgenstern Books, Nerd Nite, The Tap, Story Inn, Martinsville Arts Council, Keplinger Institute, Big Red Liquors, Blueline Bloomington, Falun Dafa Club at IU, The Afrobellas At IU, Reviving Hope for the Nations, Exodus Refugee Immigration, Gaden KhachoeShing Monastery | Organizer page → JSON-LD |
 | Mobilize.us | `scrapers/mobilize.py` | Indivisible | Organizer event pages |
 | The Events Calendar (Tribe) | `lib/tribe_events.py`, `scrapers/tribe_rest.py` | Bloomington Symphony, Boys & Girls Club, Community Band, Upland, Hard Truth Distilling Co. | WordPress plugin REST API; bypasses blocked or empty ICS exports |
 | Localist | `scrapers/localist.py` | McCormick's Creek SP, Brown County SP | events.in.gov JSON API; filter by venue_id |
@@ -433,6 +432,11 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-12-11: Gallery at the Vault (Eventbrite) source dropped — wrong city, and the Bloomington gallery has closed
+- The registered organizer `https://www.eventbrite.com/o/31640015525` (`eventbrite_gallery_vault.ics`, registered 2026-10-10 in the Eventbrite batch, #205) is not Bloomington's gallery: the organizer page links `galleryvault.org`, which is Gallery at the VAULT at 68 Main Street, Springfield, **Vermont** — a Vermont State Craft Center (verified 2026-12-11). Its events were wrong-city noise, not Bloomington coverage.
+- Bloomington's own Gallery at the Vault (205 N College Ave) has closed down, so there is no local organizer to repoint at.
+- Fix is a DB update (no scraper code change — `scrapers/eventbrite.py` still serves the other Bloomington organizers): migration `supabase/migrations/20261215000000_drop_gallery_at_the_vault_feed.sql` retires the registered row as a `status='removed'` tombstone (blocking an accidental re-add of the same output path, #240 pattern), clears its `source_ids`, and deletes the events it owns under `remove_feed`'s ownership rule (merge survivors owned by another feed keep their rows and picks, ADR 0017). `feeds.txt` regenerates from the DB on the next build; do not hand-edit it.
 
 ### 2026-12-11: First United Church feed repointed from dead Tribe ICS to its embedded Google Calendar
 - The redesign dropped The Events Calendar: `https://firstuc.org/events/?ical=1` → 404 HTML, `/events/` → redirects to `/news-events/`, and `/wp-json/` lists no `tribe` namespace and no `tribe_events` post type (verified 2026-12-11). No renamed Tribe endpoint survives (`/events/list/?ical=1` also 404s; `?post_type=tribe_events&ical=1` serves the homepage HTML).
