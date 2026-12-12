@@ -113,7 +113,7 @@ Docs: https://documentation.events.iu.edu/feed-and-linked-calendars/ical-feed.ht
 | Bloomington Atheists Meetup | ICS | ~10 | Meetup group |
 | Bloomington Bicycle Club | Google Calendar | ~5023 | Cycling rides, weekly events |
 | Bloomington Velo Club | Google Calendar | — | |
-| Hoosier Fly Fishers | ICS | — | |
+| Hoosier Fly Fishers | ICS | ~4 | Tribe iCal (`?ical=1`) — legitimately empty 2026-09-16–10-19 (no upcoming events posted; classified `not_ics`/`broken_feed`), recovered by 2026-11-28; feed health `ok` count 4 on 2026-12-12. See Discovery Run Log 2026-12-12 |
 | Indivisible Central Indiana | Scraper | ~51 | `mobilize.py` — civic/political organizing |
 | The Afrobellas At IU | Eventbrite scraper | ~1 | IU student org events |
 | Falun Dafa Club at IU | Eventbrite scraper | ~1 | IU student org practice sessions |
@@ -432,6 +432,11 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-12-12: Hoosier Fly Fishers Tribe iCal feed self-healed (issue #187)
+- At triage (2026-10-11) the Tribe iCal export (`https://www.hoosierflyfishers.com/events/list/?ical=1`) returned HTTP 200 with a 0-byte `text/html` body, classified `not_ics` / `broken_feed` — a false positive: the club had no upcoming events posted (events page: "0 events found"; Tribe REST `total: 0`; latest past event Sep 15, 2026). The club meets the third Tuesday of each month and posts only 2–5 days ahead, so the export legitimately goes empty between postings (also 2026-11-18–27, count 0 in the feed-health history).
+- Verified 2026-12-12: live probe → 200 `text/calendar`, 5,036 bytes, 4 VEVENTs (HFF Christmas Party 2026-12-13; Kentuckiana Fly Fishing Show 2027 and The Heartland Fly Fishing Festival 2027 on 2027-01-16; Indiana Fishing Expo 2027-02-06); `add_feed.py --test` ✅ "Valid ICS with 4 events". The production build the same day (archive `20ab215f`, 2026-12-12T12:57Z) shows this source `content: ok`, count 4, with no `broken_feed` problem (counts 3–4 since 2026-11-28). Already registered as a feed — no code, feed-row, or database change was needed; the upstream feed self-healed.
+- Note: judge health by the feed-health content label (`ok`/`quiet` vs `not_ics:*`) together with the live probe — a DB row count alone does not prove health, since the stale sweep only deletes sources that ran in a build. Residual risk, accepted for this close-out: in legitimately-empty windows an empty body is still classified `not_ics:empty`, so expect a `broken_feed` false positive then until/unless a follow-up converts this source to a scraper or changes the classifier in `scripts/report.py`.
 
 ### 2026-12-12: Brown County Events MEC feed recovered (issue #184)
 - The MEC iCal export (`https://browncounty.com/events/?mec-ical-feed=1`) returned page HTML / 504 from 2026-10-03 — an upstream outage, not a moved URL: the plugin hooks the export globally on `init`, so `/events/` vs `/calendar/` does not matter (the October `/calendar/` repoint, PR #213, was closed for that reason). The 2026-10-09 build artifact was 16 bytes (`error code: 504`), classified `not_ics`; ~106 events dropped.
