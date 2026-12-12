@@ -1,0 +1,3095 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//WFHB Community Calendar//wfhb.org//
+X-WR-CALNAME:WFHB Community Calendar
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Dine Out for the Library at Muddy Fork Farm & Bakery
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T123000
+UID:f11bb985eb0132dbd8b52bfb5f9c7e0a@wfhb.org
+DESCRIPTION:Support the Library while eating local! Shop at Muddy Fork Far
+ m & Bakery at the Winter Farmers’ Market and 50% of your bill will go to
+ ward Friends of the Library fundraising for MCPL programs.
+LOCATION:Switchyard Park Pavilion\, 1601 S Rogers St\,  Bloomington\, IN
+URL:https://wfhb.org/events/dine-out-for-the-library-at-muddy-fork-farm-ba
+ kery-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:THE CHRISTMAS CORRAL
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:65004cfc5fe9df29cc2aed6076640596@wfhb.org
+DESCRIPTION:Presented by By Saddle & Sage Markets We invite you to browse 
+ handmade gifts\, baked goods\, sweet treats\, and more from 20+ local vend
+ ors at The Christmas Corral.
+LOCATION:Brown County Fairgrounds\, 802 Memorial Drive\, Nashville\, IN
+URL:https://wfhb.org/events/the-christmas-corral/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Christmas Corral by Saddle & Sage Markets
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:cafaf2283f963bc6cce8aad87f4ce658@wfhb.org
+DESCRIPTION:Explore 20+ vendors featuring: Handmade goods and holiday gift
+ s Baked goods and sweet treats Food and drinks Small local businesses
+LOCATION:Brown County 4-H Fairgrounds\, 868 Memorial Dr\, Nashville
+URL:https://wfhb.org/events/the-christmas-corral-by-saddle-sage-markets/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Winter Farmers Market\, with entertainment by B’Town Clarinistas
+  (9-10:30am) and Supertrad (11am-12:30pm)
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T123000
+UID:65b1945abb17fbbdf957234e21b835ee@wfhb.org
+DESCRIPTION:
+LOCATION:Switchyard Park Pavilion\, 1601 S Rogers St\,  Bloomington\, IN
+URL:https://wfhb.org/events/winter-farmers-market-with-entertainment-by-bt
+ own-clarinistas-9-1030am-and-supertrad-11am-1230pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Santa on Sale Street
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T093000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T113000
+UID:df50c59610916a11352f8feb53ec6c6c@wfhb.org
+DESCRIPTION:Look for Santa to arrive at 9:30 AM\, then follow him to the E
+ llettsville Branch\, which will open early at 9am for this event.
+LOCATION:Meeting Room A/B/Combo\, Ellettsville Branch Monroe County Public
+  Library\, 600 W. Temperance St.\, Ellettsville
+URL:https://wfhb.org/events/santa-on-sale-street/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sleepy Cat Studio Holiday Open House
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T110000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:666270a0b66ab3a4f2d2b582ac290191@wfhb.org
+DESCRIPTION:Featuring the works of four local artists.
+LOCATION:Sleepy Cat Studio\, 4687 Yellowwood Road\, Nashville
+URL:https://wfhb.org/events/sleepy-cat-studio-holiday-open-house/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Daughters of the King
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T114500
+DTEND;TZID=America/Indiana/Indianapolis:20261212T134500
+UID:d05c0906166c17a1c1365d0a2c0f2494@wfhb.org
+DESCRIPTION:
+LOCATION:Conference Room\, Southwest Branch of the Monroe County Public Li
+ brary\, 865 S Lora Batchelor Dr\, Bloomington
+URL:https://wfhb.org/events/daughters-of-the-king/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Philosophy Club
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T120000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T141500
+UID:3425ba265e2d0db16bdd5c9b320e220a@wfhb.org
+DESCRIPTION:
+LOCATION:Monroe County Public Library\, Meeting Room 214\, 303 E. Kirkwood
+  Ave.\, Bloomington
+URL:https://wfhb.org/events/bloomington-philosophy-club-10/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Film: The Grinch (Meet and Greet to follow)
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:5d9f117151852bd6bbf96f83e5d41c3d@wfhb.org
+DESCRIPTION:Doors at: 12:30pm
+LOCATION:Mitchell Opera House\, 217 N. 7th St\,  Mitchell\, IN
+URL:https://wfhb.org/events/film-the-grinch-meet-and-greet-to-follow/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:MAKE IT AND TAKE IT WORKSHOP WITH KAREN HOLTZCLAW
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:31cfd0b2b9b4408b0947420aecc9208c@wfhb.org
+DESCRIPTION:Karen Holtclaw leads a hands-on wreath making workshop using f
+ abric and scrap materials! ​No experience needed\, and you’ll leave wi
+ th a one-of-a-kind wreath to hang at home.
+LOCATION:Pillar Arts Alliance Center\, College Mall\, 2894 East 3rd Street
+ \, Suite L-10D\, Bloomington\, IN
+URL:https://wfhb.org/events/make-it-and-take-it-workshop-with-karen-holtzc
+ law/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:WFHB Quarterly Meet-up for station volunteers and staff
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T150000
+UID:716460b1cc5bd952ed9e38a63046ec54@wfhb.org
+DESCRIPTION:Those community members who aren’t yet a volunteer at WFHB b
+ ut are interested\, are invited to come as well.
+LOCATION:Monroe County History Center\, 202 E 6th St\,  Bloomington\,  IN
+URL:https://wfhb.org/events/wfhb-quarterly-meet-up-for-station-volunteers-
+ and-staff/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Yarn Swap & Dessert Pop Up Event
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T170000
+UID:fb1f3a81352793a86710f999037c0aaa@wfhb.org
+DESCRIPTION:Join us for our annual yarn swap – well really any craft swa
+ p! Bring your unwanted yarn\, hooks\, needles or giant loom to swap/give a
+ way. All leftover yarn\, accessories\, books\, etc. will be donated to Art
+  Remains after the swap.
+LOCATION:Rebel Purl Yarn Shop\, 303 S Hickory Dr\, Bloomington
+URL:https://wfhb.org/events/yarn-swap-dessert-pop-up-event/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:“The Nutcracker” by Peter Ilyich Tchaikovsky
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T160000
+UID:5ce1afcc2dd5b5f9091e2bd7808a022b@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-nutcracker-by-peter-ilyich-tchaikovsky-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T160000
+UID:0d38386d3106f73a2f793f671721a417@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Contemporary Dance Winter Concert: “The Space Left Behind”
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T160000
+UID:8e4c2f66424dedf99c5abd24054c2ce9@wfhb.org
+DESCRIPTION:Directed by Baba Stafford C. Berry Jr.\; featuring Contemporar
+ y Dance faculty choreographers and students\; with guest artists C. Kemal 
+ Nance and Quentin Sledge.
+LOCATION:Ruth N. Halls Theatre\, 275 N Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/contemporary-dance-winter-concert-the-space-le
+ ft-behind-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:John & Jessie
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T170000
+UID:8562dd93aba02cb8b4bf111bedc2fa7e@wfhb.org
+DESCRIPTION:
+LOCATION:Moontown Brewing Co.\, 60 Molly Lane\, Nashville
+URL:https://wfhb.org/events/john-jessie-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Tango with Winnie
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T160000
+UID:ff80a517a9e5ca288ef73d7b1d3be53c@wfhb.org
+DESCRIPTION:Join Tango with Winnie and her friends for an exciting perform
+ ance of tango music alongside talented young musicians from the Bloomingto
+ n area. All ages.
+LOCATION:Auditorium\, Monroe Coumnty Public Library\, 303 E. Kirkwood Ave.
+ \, Bloomington
+URL:https://wfhb.org/events/tango-with-winnie/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Children's Nutcracker\, performance at 2:00 & 7:00 pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T160000
+UID:716daa846b136592f2d7c05d4eadae35@wfhb.org
+DESCRIPTION:Presented by MotionArts Dance Academy.
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-childrens-nutcracker-performance-at-200-70
+ 0-pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Arthouse Now Film Series: THE STRANGER
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T160000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T180000
+UID:3fbdba68f7c500ea65f008474ec08fd6@wfhb.org
+DESCRIPTION:In French Algeria\, Meursault drifts through life and love wit
+ h mysterious detachment. When he stands accused of murder\, indifference i
+ s his only alibi in François Ozon’s fresh take on Albert Camus’ class
+ ic novel. [122 min\; crime\, drama\; French\, Arabic\, and Latin with Engl
+ ish subtitles]
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/arthouse-now-film-series-the-stranger/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Elias Gomez
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T160000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T180000
+UID:85692c6035045cd41c281d0b59734f87@wfhb.org
+DESCRIPTION:
+LOCATION:Cedar Creek Winery\, 3820 Leonard Road\, Martinsville
+URL:https://wfhb.org/events/elias-gomez-6/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:A Benefit Concert for Kino's Cancer Treatment
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T200000
+UID:4c31b13ea82dd7ba61cbfb48f4de4904@wfhb.org
+DESCRIPTION:Jefferson St. Music Studio presents A Benefit Concert for Kino
+ ’s Cancer Treatment. Kino Kopelov is a local limestone carver and new da
+ d who is fighting stage 4 cancer. Proceeds go toward his medical care and 
+ his family’s support. 6:30 Silver Fox Society 7:30 The Splattertones 8:3
+ 0 Ben Cartha Fowler Project Doors at 6 PM. All ages. presale tickets here:
+  https://link.dice.fm/j2b063583493 Hungry? Upgrade your ticket for food an
+ d hang in the green room with the bands. Food is courtesy of Orbit Room\, 
+ One World (Pizza X) and Lennie’s. Huge thanks to One World and Lennie’
+ s for donating! Orbit Room will also have a bar set up for drinks.
+LOCATION:Jefferson St. Music Studio\, 2051 Fountain Drive\, Bloomington\, 
+ IN
+URL:https://wfhb.org/events/a-benefit-concert-for-kinos-cancer-treatment/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Family Night
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T190000
+UID:18dfe8b3a5798cc89a8a9f5d7961163a@wfhb.org
+DESCRIPTION:You are invited to take a very special journey on the Polar Ex
+ press! Wear your coziest pajamas and be sure to pack your imagination- we 
+ can’t wait to search for holiday magic and sip yummy hot chocolate with 
+ you!
+LOCATION:Morgenstern Books\, 849 South Auto Mall Road\,  Bloomington\, IN
+URL:https://wfhb.org/events/family-night-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Gary Brown
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T210000
+UID:4a75f9a8e91463f2b7294e7a6d656ec9@wfhb.org
+DESCRIPTION:
+LOCATION:Country Heritage Winery\, 225 S Van Buren St\, Nashville
+URL:https://wfhb.org/events/gary-brown-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Kevin Rafferty
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T200000
+UID:ebf53feb9c574b2156768c105450a5cb@wfhb.org
+DESCRIPTION:
+LOCATION:1915 Steakhouse\, 290 East Morgan Street\, Martinsville
+URL:https://wfhb.org/events/kevin-rafferty-6/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Backwoods Bluegrass Band
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T210000
+UID:63d2cfa036c2b2c1b0246911ec42781f@wfhb.org
+DESCRIPTION:Backwoods is a traditional-style quartet bluegrass band from S
+ outhern Indiana that incorporates 1990s country hits and classic country i
+ nto its shows. The band features tight three-part harmonies and high-energ
+ y performances.
+LOCATION:Mitchell Opera House\, 217 N. 7th St\,  Mitchell\, IN
+URL:https://wfhb.org/events/backwoods-bluegrass-band/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:IU's Another Round
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T210000
+UID:dd0eae71848e8c692919656f68517499@wfhb.org
+DESCRIPTION:
+LOCATION:Martinsville Entertainment Theatre\, 36 E Morgan St\,  Martinsvil
+ le\, IN
+URL:https://wfhb.org/events/ius-another-round/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Staff Selects Film Series: A CURE FOR WELLNESS
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T210000
+UID:089abd0ea191dee74d43bcf9f38ee3cc@wfhb.org
+DESCRIPTION:When a Wall Street stockbroker travels to a mysterious wellnes
+ s center\, he begins to suspect not all is what it seems in this visually 
+ resplendent thriller.
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/staff-selects-film-series-a-cure-for-wellness/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Contemporary Dance Winter Concert: “The Space Left Behind”
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T213000
+UID:f9d8ea4917ebea6ac8c5514ee3cad052@wfhb.org
+DESCRIPTION:Directed by Baba Stafford C. Berry Jr.\; featuring Contemporar
+ y Dance faculty choreographers and students\; with guest artists C. Kemal 
+ Nance and Quentin Sledge.
+LOCATION:Ruth N. Halls Theatre\, 275 N Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/contemporary-dance-winter-concert-the-space-le
+ ft-behind-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Improv Bloomington Comedy Show
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T213000
+UID:b0d55d05545d60aa767535434e34d809@wfhb.org
+DESCRIPTION:Doors open at 7:00 PM The show is completely made up on the sp
+ ot using audience suggestions. Get your tickets at https://improvbloomingt
+ on.com/ improv-show-december-12-2026/
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/improv-bloomington-comedy-show-7/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Mike's Band Live
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T213000
+UID:72b564914958b6039b4a89f541109f3f@wfhb.org
+DESCRIPTION:Doors at 6pm
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/mikes-band-live/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:White Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T213000
+UID:c7a388b9ff6ba06e176acbd2cf7c4bd2@wfhb.org
+DESCRIPTION:Irving Berlin’s White Christmas is a heartwarming stage musi
+ cal about two World War II army veterans turned song-and-dance partners wh
+ o team up with a sister act to save a struggling Vermont lodge owned by th
+ eir former general.
+LOCATION:Historic Brown County Playhouse\, 70 South Van Buren Street\,  Na
+ shville\, IN
+URL:https://wfhb.org/events/white-christmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:DJ Jordan Roberts
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T230000
+UID:ec637629d0f1d4327f11bb67eb58c92f@wfhb.org
+DESCRIPTION:
+LOCATION:19th Hole Sports Bar\, 2359 IN-46 East\, Nashville
+URL:https://wfhb.org/events/dj-jordan-roberts-8/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Doug Dillman
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T233000
+UID:06c85aa22f05bd0cb1239b1d673550d9@wfhb.org
+DESCRIPTION:
+LOCATION:Shortys Bar & Grill\, 1300 7th St\, Bedford
+URL:https://wfhb.org/events/doug-dillman-16/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:GTK Express
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T230000
+UID:2891b78028bfa9a25ff9e725ffa07eb9@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/gtk-express/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rick Springfield
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T220000
+UID:e02b29395b35505ab715a253782de390@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Music Center\, 200 Maple Leaf Boulevard\,  Nashville
+ \, IN
+URL:https://wfhb.org/events/rick-springfield/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Beyond the Binary
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T210000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T230000
+UID:3601d3bbe01807ef8448da1d4db3fc04@wfhb.org
+DESCRIPTION:Beyond the Binary DEALER’S CHOICE\, all requests from the au
+ dience!
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/beyond-the-binary-5/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Jukebox Luke
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T210000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T230000
+UID:5b4ac02c81ff977e9a56aca9d98e84a0@wfhb.org
+DESCRIPTION:
+LOCATION:The Bluebird Nightclub\, 216 N. Walnut St\,  Bloomington\, IN
+URL:https://wfhb.org/events/jukebox-luke-7/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Lost Cause
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T210000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T230000
+UID:6200d6d6fc5480762a5f2906a14f6ba1@wfhb.org
+DESCRIPTION:
+LOCATION:Rusty Anchor Lakeside Saloon\, 8660 S Fairfax Rd\, Bloomington
+URL:https://wfhb.org/events/lost-cause-10/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:All-Ages Day at the Downtown Teen Space
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T120000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T180000
+UID:11dac6fb0a6da98587aed0a26bb501f3@wfhb.org
+DESCRIPTION:Are you curious about the Downtown Teen Space\, but you’re n
+ ot a teen? Patrons of all ages are invited to check it out on the second S
+ unday of the month.
+LOCATION:Downtown Teen Space A\, Monroe County Public Library\, 303 East K
+ irkwood Ave\, Bloomington
+URL:https://wfhb.org/events/all-ages-day-at-the-downtown-teen-space-5/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: STAND BY ME
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T120000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T140000
+UID:6a0f4e86a64492bbf2e0fecc170367ff@wfhb.org
+DESCRIPTION:Wanna see the greatest film about childhood friendship ever ma
+ de? 40th anniversary screening.
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-stan
+ d-by-me/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Davis Music Group - Holiday Music Concert
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T121500
+DTEND;TZID=America/Indiana/Indianapolis:20261213T174500
+UID:12a1d42bf3e4236b8ca717f11c42b9b5@wfhb.org
+DESCRIPTION:
+LOCATION:Auditorium\, Monroe Coumnty Public Library\, 303 E. Kirkwood Ave.
+ \, Bloomington
+URL:https://wfhb.org/events/davis-music-group-holiday-music-concert/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Indiana Karst Conservancy Board Meeting
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T121500
+DTEND;TZID=America/Indiana/Indianapolis:20261213T163000
+UID:613e2fede5eddcf0a2eeacc4b7f99abd@wfhb.org
+DESCRIPTION:
+LOCATION:Meeting Room A\, Ellettsville Branch Monroe County Public Library
+ \, 600 W. Temperance St.\, Ellettsville
+URL:https://wfhb.org/events/indiana-karst-conservancy-board-meeting/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Community Toy Swap
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T123000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T163000
+UID:335921b7cc7d767a3c8e98f47ec60805@wfhb.org
+DESCRIPTION:MCPL and Tandem are proud to host a community toy swap. Come a
+ nd choose new (to you) toys. Donate gently used toys or books in good cond
+ ition and select from hundreds of gifts to take home!
+LOCATION:Southwest Branch of the Monroe County Public Library\, 865 South 
+ Lora Batchelor Drive\, Bloomington\, IN
+URL:https://wfhb.org/events/community-toy-swap-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:All Day Live Music Party!
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T190000
+UID:030caaa36f5c0724299988c16b4fe821@wfhb.org
+DESCRIPTION:We invite you to sing\, laugh\, cry\, and party with us as we 
+ celebrate 8 years of Juniper Art Gallery with music all day on our Janiece
+  Jaffe Legacy Stage! Bring a scrap of fabric or special paper if you’d l
+ ike-for a Juniper commemorative block print! Could be a patch or a tiny p
+ rint!
+LOCATION:Juniper Art Gallery\, 615 W. Kirkwood Ave.\,  Bloomington\, IN
+URL:https://wfhb.org/events/all-day-live-music-party/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Junk Journaling
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T170000
+UID:a5382e312f87fd3052e6878cf4edb3b5@wfhb.org
+DESCRIPTION:Every second Sunday! M eet in the hall outside the store. Brin
+ g your notebook–we’ll provide tools and an assortment of paper\, stick
+ ers and magazines.
+LOCATION:Art Remains Creative ReUse Center\, 115 N College Ave Suite 012\,
+  Bloomington
+URL:https://wfhb.org/events/junk-journaling-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Monroe County Humane Association Mobile Vaccine Clinic
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T150000
+UID:8c295f8df6aca17c5d55bb1b2334ebbc@wfhb.org
+DESCRIPTION:Mobile Vaccine Clinics offer a range of services\, including l
+ egally mandated rabies vaccines for pets aged 12 weeks and older. Addition
+ ally\, we provide nail trims\, anal gland expressions\, microchips\, and p
+ reventive measures for fleas\, ticks\, and heartworm. While these clinics 
+ are intended for healthy dogs and cats\, they are not a substitute for you
+ r pet’s annual wellness check-up with your primary veterinarian.
+LOCATION:Monroe County Humane Association\, 791 South Fieldstone Blvd\, Bl
+ oomington\, IN
+URL:https://wfhb.org/events/monroe-county-humane-association-mobile-vaccin
+ e-clinic/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: THE SHAWSHANK REDEMPTIO
+ N
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T133000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T153000
+UID:4737a2a636ab3a25fff062fd63dea1a5@wfhb.org
+DESCRIPTION:A deeply poignant tale of the human spirit\, told through the 
+ unlikely friendship of two men incarcerated together\, discovering hope is
+  the ultimate means of survival—with a little help from Rita Hayworth.
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-the-
+ shawshank-redemption/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Science of Art: Glass Working
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T133000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T163000
+UID:cf2a3f7eab53fc75030cc45e612d5f1a@wfhb.org
+DESCRIPTION:WonderLab and the Bloomington Creative Glass Center invite you
+  to get hands-on with activities for all ages — try your hand at glass f
+ using\, create a mosaic to take home\, or discover the surprising\, sweet-
+ toothed properties glass shares with sugar. Link for more information: htt
+ ps:// wonderlab.org/science-of-art/
+LOCATION:WonderLab\, 308 West 4th Street\,  Bloomington\, IN
+URL:https://wfhb.org/events/science-of-art-glass-working/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T160000
+UID:19b591dafd0fe86cc2613bd9fc604168@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Blue Eyes & Grey Skies Band Christmas Concert
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T160000
+UID:ba9774324c8b988e0d9f3131912da39d@wfhb.org
+DESCRIPTION:This popular local band will perform live on stage in an intim
+ ate acoustic setting\, with a very special opening act – the Blue Eyes &
+  Greay Skies Kids Band!
+LOCATION:Historic Depot Theatre\, 210 N. Marion Street\, Martinsville
+URL:https://wfhb.org/events/blue-eyes-grey-skies-band-christmas-concert/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Ellie Grayce Duo
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T160000
+UID:bdb1938fce5f83ce55902bbc94b1a75d@wfhb.org
+DESCRIPTION:
+LOCATION:Cedar Creek Winery\, 3820 Leonard Road\, Martinsville
+URL:https://wfhb.org/events/ellie-grayce-duo/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:MET presents The Nutcracker from Studio J2 Dance
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T160000
+UID:2d7b04bd347ff40991181723d01cc866@wfhb.org
+DESCRIPTION:
+LOCATION:Martinsville Entertainment Theatre\, 36 E Morgan St\,  Martinsvil
+ le\, IN
+URL:https://wfhb.org/events/met-presents-the-nutcracker-from-studio-j2-dan
+ ce/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:White Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T143000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T163000
+UID:62536c3015b91df389ab7393749d83a4@wfhb.org
+DESCRIPTION:Irving Berlin’s White Christmas is a heartwarming stage musi
+ cal about two World War II army veterans turned song-and-dance partners wh
+ o team up with a sister act to save a struggling Vermont lodge owned by th
+ eir former general.
+LOCATION:Historic Brown County Playhouse\, 70 South Van Buren Street\,  Na
+ shville\, IN
+URL:https://wfhb.org/events/white-christmas-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Kiwanis Key Club of Bloomington Meeting
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T153000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T174500
+UID:78fca62190b58868a56ff886c19cb16e@wfhb.org
+DESCRIPTION:
+LOCATION:Meeting Room 2A\, Monroe County Publc Library\, 303 E. Kirkwood A
+ ve.\, Bloomington
+URL:https://wfhb.org/events/kiwanis-key-club-of-bloomington-meeting/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: THE LIFE OF CHUCK
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T160000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T180000
+UID:17922ce577ecf6030f006dd2a9fcb46e@wfhb.org
+DESCRIPTION:This unforgettable\, genre-bending tale celebrates the life of
+  Chuck Krantz as he experiences the wonder of love\, the heartbreak of los
+ s\, and the multitudes contained in all of us—in reverse.
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-the-
+ life-of-chuck/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Women's Monthly Hike
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T160000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T180000
+UID:78631c779f7a4c9bd7f81c0ed1fcd0ad@wfhb.org
+DESCRIPTION:The December Women’s Monthly Hike is on Sunday\, December 13
+ \, at 4 PM. Meet at the front of Spring Mill Inn for a 1-mile moderate hik
+ e on trails 1\, 2\, 4\, and 5.
+LOCATION:Spring Mill State Park Inn\, 3333 State Rd 60 E\, Mitchell
+URL:https://wfhb.org/events/womens-monthly-hike-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: MISERY
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T200000
+UID:9bd5826cbb236e860c66e675431b2d74@wfhb.org
+DESCRIPTION:Annie Wilkes has one simple request of famed novelist Paul She
+ ldon: re-write it\, or else!
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-mise
+ ry/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Mark O’Connor’s An Appalachian Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T210000
+UID:f709229891bcbd0834d564b5e28ebd66@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Music Center\, 200 Maple Leaf Boulevard\,  Nashville
+ \, IN
+URL:https://wfhb.org/events/mark-oconnors-an-appalachian-christmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: THE RUNNING MAN
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T194500
+DTEND;TZID=America/Indiana/Indianapolis:20261213T214500
+UID:b577a2b5d4d8ba0a7d223d25eb363692@wfhb.org
+DESCRIPTION:
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-the-
+ running-man/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Escape the Week Mega Marathon Film Series: IT
+DTSTART;TZID=America/Indiana/Indianapolis:20261213T213000
+DTEND;TZID=America/Indiana/Indianapolis:20261213T233000
+UID:d55a90b067a099d9f0523fe279e84c94@wfhb.org
+DESCRIPTION:
+LOCATION:IU Cinema\, 1213 E. Seventh Street \, Bloomington
+URL:https://wfhb.org/events/escape-the-week-mega-marathon-film-series-it/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Family Movie Night: Toy Story 5 (2026)
+DTSTART;TZID=America/Indiana/Indianapolis:20261214T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261214T184500
+UID:e82dbf75a62fb5dccb22ffa60ed9e97b@wfhb.org
+DESCRIPTION:
+LOCATION:Monroe County Public Library\, 303 East Kirkwood Ave\,  Bloomingt
+ on\, IN
+URL:https://wfhb.org/events/family-movie-night-toy-story-5-2026/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rainbow Elders Second Monday Social Hour
+DTSTART;TZID=America/Indiana/Indianapolis:20261214T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261214T190000
+UID:fca40851921d3d220f7d26420fd47ffd@wfhb.org
+DESCRIPTION:
+LOCATION:Viva Mas\, 2550 East Third Street\, Bloomington\, IN
+URL:https://wfhb.org/events/rainbow-elders-second-monday-social-hour-7/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing with Billy
+DTSTART;TZID=America/Indiana/Indianapolis:20261214T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261214T203000
+UID:fbd58a3e8f2c2c9de2250dcb8d305a5a@wfhb.org
+DESCRIPTION:Doors open at 6pm. All ages.
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/country-line-dancing-with-billy/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Second Monday Old Time Jam\, led by Teri Klassen
+DTSTART;TZID=America/Indiana/Indianapolis:20261214T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261214T210000
+UID:8947154b0c88ed36fbf80e5e5f769302@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/second-monday-old-time-jam-led-by-mark-fedders
+ en/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night w/Bloomington Pub Quiz!
+DTSTART;TZID=America/Indiana/Indianapolis:20261214T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261214T223000
+UID:a81b3641be5b29e497412c81015b405c@wfhb.org
+DESCRIPTION:Hey smart people!! Trivia Nights are now your favorite thing t
+ o do on Mondays! We promise to keep the sports to a minimum!
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/trivia-night-w-bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Frozen (the film) and Hot Chocolate
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T150000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T170000
+UID:ec68feb9348b9e19ce10d7ee90d7d6a9@wfhb.org
+DESCRIPTION:We invite you to join us for a screening of Disney’s Frozen 
+ and thaw from the cold with a mug of hot chocolate. Ages 12–19.
+LOCATION:Ellettsville Branch of the Monroe County Public Library\, 600 W. 
+ Temperance St.\,  Ellettsville\,  IN
+URL:https://wfhb.org/events/frozen-and-hot-chocolate/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Muddy Boots Dart Club
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T220000
+UID:9f6d4e28b1631b5e06103107b7a0e6ca@wfhb.org
+DESCRIPTION:We are a steel tip dart & social club. You do not have to be a
+  member to play. All are welcome.
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/muddy-boots-dart-club/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T203000
+UID:e20296f553f7cedb43fbd059a7c88b53@wfhb.org
+DESCRIPTION:
+LOCATION:Sleeper's Bar  (in the Cascades Motel)\, 2601 North Walnut Street
+ \,  Bloomington\, IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T203000
+UID:f2cc0e83a2d48837147ee150c77afbb1@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-14/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T213000
+UID:d1c8385e2176da912e4a8c62efdbc0e8@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Martinsville Community Choir: Sing We Now of Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T210000
+UID:084b91890f44dc708ad85740d477665c@wfhb.org
+DESCRIPTION:
+LOCATION:Art Sanctuary of Indiana\, 190 N. Sycamore Street\, Martinsville
+URL:https://wfhb.org/events/martinsville-community-choir-sing-we-now-of-ch
+ ristmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Chris Isaak
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T213000
+UID:170cbcad7105931042d0e8f1075bed39@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Music Center\, 200 Maple Leaf Boulevard\,  Nashville
+ \, IN
+URL:https://wfhb.org/events/chris-isaak/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing!
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T230000
+UID:5831a9e9ab7ff7273a9b3216d368fa7d@wfhb.org
+DESCRIPTION:Every Tuesday we host Line Dancing with Wall to Wall Line Danc
+ e Club! Old timers and new timers welcome.
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/country-line-dancing/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Honky Tonk Tuesday
+DTSTART;TZID=America/Indiana/Indianapolis:20261215T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261215T223000
+UID:cf101863854fead7857786c0486238b6@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/honky-tonk-tuesday/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dine out for Friends of the Library
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T110000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T230000
+UID:c44c908d84995ddc7b4aa995fa8a8b56@wfhb.org
+DESCRIPTION:Show your flyer and BJ’s will donate 20% of your food and so
+ ft beverage tab to the Friends of the Library. Learn more and download fly
+ er at mcpl.info/
+LOCATION:BJ's Brewhouse\, 411 South College Mall Road\, Bloomington\, IN
+URL:https://wfhb.org/events/dine-out-for-friends-of-the-library-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T200000
+UID:d357e7b6542cdff5a80aad7a724415a0@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz (21+)
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T200000
+UID:d7e316a6de14a00e2149c7896207e204@wfhb.org
+DESCRIPTION:
+LOCATION:Cardinal Spirits\, 922 S. Morton St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-21/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Music Bingo
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T210000
+UID:5ca67bced2795b5781fe82c420df71f0@wfhb.org
+DESCRIPTION:
+LOCATION:Main Street Grill\, 21 N Jefferson St\, Martinsville
+URL:https://wfhb.org/events/music-bingo-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T220000
+UID:a5b46e976995cc4737aa042124772152@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Monika Herzig Project and Pangaea Sky
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T213000
+UID:ae1636ca5cb323d8c8c0a97575d5a482@wfhb.org
+DESCRIPTION:Monika Herzig Project at 7:30 PM\, and Pangaea Sky at 9 PM.
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/monika-herzig-project-and-pangaea-sky/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night with Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261216T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261216T220000
+UID:5ce3f67372954b24c357301355b4169d@wfhb.org
+DESCRIPTION:Trivia Night upstairs at Lennie’s\, hosted by Bloomington Pu
+ b Quiz Every Wednesday Seating at 8pm\, starts at 8:30pm
+LOCATION:Lennie's\, 514 East Kirkwood Avenue\, Bloomington\, IN
+URL:https://wfhb.org/events/trivia-night-with-bloomington-pub-quiz/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261217T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261217T210000
+UID:0fc81c04c05d19f92e00fd670b29252e@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fickel Pickin' Circle Holiday Version
+DTSTART;TZID=America/Indiana/Indianapolis:20261217T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261217T204500
+UID:0d019355b8571f60e8cdbfc2be690b83@wfhb.org
+DESCRIPTION:It’s the Holiday edition of the Pickin’ Circle! Co-hosted 
+ by Janssen Jones! Bring a mostly-acoustic instrument and/or your voice and
+  we’ll all take turns suggesting songs that we can play and jam together
+ : folk\, country\, blues\, rock’n’roll. All skill levels encouraged! F
+ ree! Bring a friend! Listeners encouraged! Email Jason@JasonFickel.com for
+  more info!
+LOCATION:Bloomington Farm Stop\, 902 W. Kirkwood Ave.\, Bloomington
+URL:https://wfhb.org/events/fickel-pickin-circle-holiday-version/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261217T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261217T213000
+UID:c1d67014d150b228511c97c18df29873@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rainbow Elders Third Friday Breakfast
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T100000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T120000
+UID:f1807a17ec8bbc4c642f17b3c3fdc1bb@wfhb.org
+DESCRIPTION:
+LOCATION:Village Inn Restaurant\, 3619 W. Ind. 46\, just east of Ellettsvi
+ lle\, Bloomington\, IN
+URL:https://wfhb.org/events/rainbow-elders-third-friday-breakfast-7/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Gift Wrapping
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T180000
+UID:9d65474b0563fdeb8bd3203af64560f7@wfhb.org
+DESCRIPTION:Join us at the library to wrap gifts away from your family and
+  pets. Need help wrapping? We would love to help you. All supplies provide
+ d\, or bring your own.
+LOCATION:Owen County Public Library · Youth Services Area\, 10 S Montgome
+ ry St\, Spencer
+URL:https://wfhb.org/events/gift-wrapping/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Postmodern Jazz Quartet
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T193000
+UID:45bd36b06a86162e74dae8bf82d4c975@wfhb.org
+DESCRIPTION:
+LOCATION:Morgenstern Books\, 849 South Auto Mall Road\,  Bloomington\, IN
+URL:https://wfhb.org/events/postmodern-jazz-quartet-7/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T210000
+UID:3b7d826129d1ecc1ecce1e7d29a34a05@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T220000
+UID:bb1f87551ac86d01fd1c389fba6b2c9e@wfhb.org
+DESCRIPTION:
+LOCATION:Cabin Lounge and Grill 4015 S\, IN-446\,  Bloomington\,  IN
+URL:https://wfhb.org/events/open-mic-21/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:PReservation Hall Jazz Band: Creole Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T213000
+UID:8364fba4d541ac4cf777a901b9d5ec64@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/preservation-hall-jazz-band-creole-christmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T213000
+UID:9706d2c98c57398a6669a2b1f999a093@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:White Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T213000
+UID:8394f3a73b5ad9177b00e129b8ebd19f@wfhb.org
+DESCRIPTION:Irving Berlin’s White Christmas is a heartwarming stage musi
+ cal about two World War II army veterans turned song-and-dance partners wh
+ o team up with a sister act to save a struggling Vermont lodge owned by th
+ eir former general.
+LOCATION:Historic Brown County Playhouse\, 70 South Van Buren Street\,  Na
+ shville\, IN
+URL:https://wfhb.org/events/white-christmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dangerous Minds
+DTSTART;TZID=America/Indiana/Indianapolis:20261218T210000
+DTEND;TZID=America/Indiana/Indianapolis:20261218T230000
+UID:3c63e8e53c16ef238b1df06eaa7f2faa@wfhb.org
+DESCRIPTION:
+LOCATION:Rusty Anchor Lakeside Saloon\, 8660 S Fairfax Rd\, Bloomington
+URL:https://wfhb.org/events/dangerous-minds/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Winter Farmers Market\, with entertainment from Monika Herzig (two
+  sets\, at 9am & 11am)
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T123000
+UID:b13209f6c4834f2a6a88b56d1b19bf31@wfhb.org
+DESCRIPTION:
+LOCATION:Switchyard Park Pavilion\, 1601 S Rogers St\,  Bloomington\, IN
+URL:https://wfhb.org/events/winter-farmers-market-with-entertainment-from-
+ monika-herzig-two-sets-at-9am-11am/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T160000
+UID:8cfb76e42c835a7a397a1a4f3f13745f@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Midwinter Wassail!
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T190000
+UID:5bc8bc6120011180ed276cc9d3e86d22@wfhb.org
+DESCRIPTION:Hosted by by MDWST Fable. We’ll wend our way through town si
+ nging age-old songs meant to beckon abundance and drive away the cold dark
+ . We’ll bring the song sheets\, you bring the merriment. More info at md
+ wstfable.com
+LOCATION:Monroe County Courthouse Square\, 100 W. Kirkwood Ave.\, Blooming
+ ton
+URL:https://wfhb.org/events/midwinter-wassail/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T213000
+UID:b4d787bc168ac151bfa6d3c65e5e561c@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:White Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T213000
+UID:1c915ef5dd6319f238bed15ab2e2a567@wfhb.org
+DESCRIPTION:Irving Berlin’s White Christmas is a heartwarming stage musi
+ cal about two World War II army veterans turned song-and-dance partners wh
+ o team up with a sister act to save a struggling Vermont lodge owned by th
+ eir former general.
+LOCATION:Historic Brown County Playhouse\, 70 South Van Buren Street\,  Na
+ shville\, IN
+URL:https://wfhb.org/events/white-christmas/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Addiction
+DTSTART;TZID=America/Indiana/Indianapolis:20261219T210000
+DTEND;TZID=America/Indiana/Indianapolis:20261219T230000
+UID:9818998f9a37edc7d88204c1f1641cc4@wfhb.org
+DESCRIPTION:
+LOCATION:Rusty Anchor Lakeside Saloon\, 8660 S Fairfax Rd\, Bloomington
+URL:https://wfhb.org/events/addiction-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261220T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261220T160000
+UID:fd0f51b88d32cf57eed2ec620966246a@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261220T143000
+DTEND;TZID=America/Indiana/Indianapolis:20261220T163000
+UID:895b27daf96dde1c1d5de7e9f6e9c76d@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:White Christmas
+DTSTART;TZID=America/Indiana/Indianapolis:20261220T143000
+DTEND;TZID=America/Indiana/Indianapolis:20261220T163000
+UID:5cdd10faaf11ed9cabe67a678310dd81@wfhb.org
+DESCRIPTION:Irving Berlin’s White Christmas is a heartwarming stage musi
+ cal about two World War II army veterans turned song-and-dance partners wh
+ o team up with a sister act to save a struggling Vermont lodge owned by th
+ eir former general.
+LOCATION:Historic Brown County Playhouse\, 70 South Van Buren Street\,  Na
+ shville\, IN
+URL:https://wfhb.org/events/white-christmas-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Live Celtic Music with Supertrad
+DTSTART;TZID=America/Indiana/Indianapolis:20261220T160000
+DTEND;TZID=America/Indiana/Indianapolis:20261220T180000
+UID:d051ece24f62262a1ba5f2d21eabb102@wfhb.org
+DESCRIPTION:Sam Bartlett and Eric Schedler of Bloomington are a tour de fo
+ rce of traditional dance music and among the finest accordion/banjo duos i
+ n the Midwest.
+LOCATION:Morgenstern Books\, 849 South Auto Mall Road\,  Bloomington\, IN
+URL:https://wfhb.org/events/live-celtic-music-with-supertrad/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Miracle on 34th Street (1947)
+DTSTART;TZID=America/Indiana/Indianapolis:20261220T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261220T190000
+UID:e779efa2e5e851d94c348cd15e7782e8@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/miracle-on-34th-street-1947/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing with Billy
+DTSTART;TZID=America/Indiana/Indianapolis:20261221T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261221T203000
+UID:de817e617c3a18358933e07da0c265cd@wfhb.org
+DESCRIPTION:Doors open at 6pm. All ages.
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/country-line-dancing-with-billy/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261221T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261221T210000
+UID:06b24e2ea5370c1939e6d662049e2ed7@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261221T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261221T213000
+UID:7cdbb6b0291a4770f3716e75295438fc@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night w/Bloomington Pub Quiz!
+DTSTART;TZID=America/Indiana/Indianapolis:20261221T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261221T223000
+UID:7cc248a693f3020e24b03efb329d2b6a@wfhb.org
+DESCRIPTION:Hey smart people!! Trivia Nights are now your favorite thing t
+ o do on Mondays! We promise to keep the sports to a minimum!
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/trivia-night-w-bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T160000
+UID:d2c0757b5d9b2a0c4b6a6e5df441dd7e@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Muddy Boots Dart Club
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T220000
+UID:23e02cf220aab73026d4de985f5bc087@wfhb.org
+DESCRIPTION:We are a steel tip dart & social club. You do not have to be a
+  member to play. All are welcome.
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/muddy-boots-dart-club/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T203000
+UID:dffe4ac27e881639910c541eff6fa3ba@wfhb.org
+DESCRIPTION:
+LOCATION:Sleeper's Bar  (in the Cascades Motel)\, 2601 North Walnut Street
+ \,  Bloomington\, IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T203000
+UID:d7e7e5665ca53a46afa67877590bbc4c@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-14/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T213000
+UID:daddd8dc4abf27c55bdaa37d3c81f279@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing!
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T230000
+UID:e33cb9ca37641ea0791cfa1b5d3927db@wfhb.org
+DESCRIPTION:Every Tuesday we host Line Dancing with Wall to Wall Line Danc
+ e Club! Old timers and new timers welcome.
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/country-line-dancing/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T213000
+UID:2b792e18e116b5ed95919622e508de1f@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Honky Tonk Tuesday
+DTSTART;TZID=America/Indiana/Indianapolis:20261222T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261222T223000
+UID:226bd3cd748dd461fe2f405d2553a0ac@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/honky-tonk-tuesday/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dine out for Friends of the Library
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T110000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T230000
+UID:b58fe16ce5b213e1a17ae13d027915a1@wfhb.org
+DESCRIPTION:Show your flyer and BJ’s will donate 20% of your food and so
+ ft beverage tab to the Friends of the Library. Learn more and download fly
+ er at mcpl.info/
+LOCATION:BJ's Brewhouse\, 411 South College Mall Road\, Bloomington\, IN
+URL:https://wfhb.org/events/dine-out-for-friends-of-the-library-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T160000
+UID:d4fe1c883fd3c4e4f3543ef8ba0d8006@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T200000
+UID:dfa268049d77e0928436c37031a6e670@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz (21+)
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T200000
+UID:2ab3a7aa82a379a3ffbaaee93975c366@wfhb.org
+DESCRIPTION:
+LOCATION:Cardinal Spirits\, 922 S. Morton St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-21/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Music Bingo
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T210000
+UID:f122e16ad85d043f0c62a22ffda832ad@wfhb.org
+DESCRIPTION:
+LOCATION:Main Street Grill\, 21 N Jefferson St\, Martinsville
+URL:https://wfhb.org/events/music-bingo-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T220000
+UID:edae6b8742787fa09660ef45d4229a44@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T213000
+UID:8b82831d37a4b0765e8904434c010dbf@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night with Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261223T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261223T220000
+UID:d4ae476fedcafcfce19cfc0d97483932@wfhb.org
+DESCRIPTION:Trivia Night upstairs at Lennie’s\, hosted by Bloomington Pu
+ b Quiz Every Wednesday Seating at 8pm\, starts at 8:30pm
+LOCATION:Lennie's\, 514 East Kirkwood Avenue\, Bloomington\, IN
+URL:https://wfhb.org/events/trivia-night-with-bloomington-pub-quiz/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Winter Farmers Market\, with entertainment by John Kogge and David
+  Sharp (two sets\, at 9am and 11am)
+DTSTART;TZID=America/Indiana/Indianapolis:20261226T090000
+DTEND;TZID=America/Indiana/Indianapolis:20261226T123000
+UID:b652fec43f3149cde3757a7160b885ae@wfhb.org
+DESCRIPTION:
+LOCATION:Switchyard Park Pavilion\, 1601 S Rogers St\,  Bloomington\, IN
+URL:https://wfhb.org/events/winter-farmers-market-with-entertainment-by-jo
+ hn-kogge-and-david-sharp-two-sets-at-9am-and-11am/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261226T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261226T160000
+UID:d6a1517bbcbbd8a845456a4854102550@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261226T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261226T213000
+UID:b5de90623709017f0339ae0d50111b8f@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Uncle Johnnie's Karaoke
+DTSTART;TZID=America/Indiana/Indianapolis:20261226T220000
+DTEND;TZID=America/Indiana/Indianapolis:20261227T000000
+UID:b5766f9f3087918b9aec4e51c9caa9c2@wfhb.org
+DESCRIPTION:
+LOCATION:Rusty Anchor Lakeside Saloon\, 8660 S Fairfax Rd\, Bloomington
+URL:https://wfhb.org/events/uncle-johnnies-karaoke-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261227T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261227T160000
+UID:844a537a33549412b9492f2c60fb7710@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ConstelLate Show: Holiday Special
+DTSTART;TZID=America/Indiana/Indianapolis:20261227T143000
+DTEND;TZID=America/Indiana/Indianapolis:20261227T163000
+UID:0392c4fe90571c1dbf6e8d567c08e920@wfhb.org
+DESCRIPTION:The ConstelLate Show is Constellation’s very own late-night 
+ holiday special—part talk show\, part variety show\, and completely one-
+ of-a-kind. Running throughout the holidays with brand-new guests each nigh
+ t\, this festive evening brings together local luminaries\, performers\, a
+ nd personalities. Each episode features interviews\, games\, live music\, 
+ comedy\, surprise talents\, and a few unexpected twists. Complete with cam
+ eras and live monitors\, audiences won’t just watch the show—they’ll
+  feel like they’re part of the broadcast. It’s joyful\, it’s unpredi
+ ctable\, and it’s the most Constellation way imaginable to celebrate the
+  season. See Constellation’s website for more information\, including a 
+ detailed performance schedule. Learn more and find tickets at https://seec
+ onstellation.org/ event/constellate-show/
+LOCATION:Rose Firebay\, Waldron Arts Center\, 122 S Walnut St (use the 4th
+  St. entrance)\, Bloomington
+URL:https://wfhb.org/events/the-constellate-show-holiday-special-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing with Billy
+DTSTART;TZID=America/Indiana/Indianapolis:20261228T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261228T203000
+UID:44aaac8a56c2749af10fee6386b9b535@wfhb.org
+DESCRIPTION:Doors open at 6pm. All ages.
+LOCATION:Mike's Music & Dance Barn\, 2277 IN SR 46 W.\,  Nashville\,  IN
+URL:https://wfhb.org/events/country-line-dancing-with-billy/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20261228T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261228T210000
+UID:e48b49d9026cad184e0ad7ab206417a6@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night w/Bloomington Pub Quiz!
+DTSTART;TZID=America/Indiana/Indianapolis:20261228T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261228T223000
+UID:fe76d036bc36d84788f2d95cf9801548@wfhb.org
+DESCRIPTION:Hey smart people!! Trivia Nights are now your favorite thing t
+ o do on Mondays! We promise to keep the sports to a minimum!
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/trivia-night-w-bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T160000
+UID:0a801c7cbabb29b98b39ee3807273b7b@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T203000
+UID:a40aaa1159f4263371142bc0e8c49f93@wfhb.org
+DESCRIPTION:
+LOCATION:Sleeper's Bar  (in the Cascades Motel)\, 2601 North Walnut Street
+ \,  Bloomington\, IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T203000
+UID:07242a80d6fe0607d68054e578507564@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-14/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Death Cafe
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T210000
+UID:bf1dd82ca33d4834af7b4d104106213c@wfhb.org
+DESCRIPTION:The monthly Death Cafe at Morgenstern Books is run by co-hosts
+  Rick Clayton and Casey Stover.
+LOCATION:Morgenstern Books\, 849 South Auto Mall Road\,  Bloomington\, IN
+URL:https://wfhb.org/events/death-cafe-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T213000
+UID:43c17ff0a8daec330aca75a3773333b0@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing with Wall to Wall Line Dance Club!
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T230000
+UID:a8d70df360d5bd3ee72ec4fccd4cd3e1@wfhb.org
+DESCRIPTION:
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/country-line-dancing-with-wall-to-wall-line-da
+ nce-club-2026-05-26-2026-06-02-2026-06-09-2026-06-16-2026-06-23-2026-06-30
+ -2026-07-07-2026-07-14-2026-07-21-2026-07-28-2026-08-04-2026-08-11-15-2026
+ -09-22/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Country Line Dancing!
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T193000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T230000
+UID:b9595a383e65c8ff86f9570fa6616789@wfhb.org
+DESCRIPTION:Every Tuesday we host Line Dancing with Wall to Wall Line Danc
+ e Club! Old timers and new timers welcome.
+LOCATION:The Back Door\, 207 S. College Ave.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/country-line-dancing/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Honky Tonk Tuesday
+DTSTART;TZID=America/Indiana/Indianapolis:20261229T203000
+DTEND;TZID=America/Indiana/Indianapolis:20261229T223000
+UID:36e66ae5da772210795e5784845cab56@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/honky-tonk-tuesday/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dine out for Friends of the Library
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T110000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T230000
+UID:f944b60fa3d316049ac3baaec307005d@wfhb.org
+DESCRIPTION:Show your flyer and BJ’s will donate 20% of your food and so
+ ft beverage tab to the Friends of the Library. Learn more and download fly
+ er at mcpl.info/
+LOCATION:BJ's Brewhouse\, 411 South College Mall Road\, Bloomington\, IN
+URL:https://wfhb.org/events/dine-out-for-friends-of-the-library-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T140000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T160000
+UID:569e6bc3c717b81ad63010d242da8c91@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T180000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T200000
+UID:4b94ccc1a084b1fdef55a48a186513ca@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Pub Quiz (21+)
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T183000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T200000
+UID:b3cff2a6c4197076e9d1054cb45712df@wfhb.org
+DESCRIPTION:
+LOCATION:Cardinal Spirits\, 922 S. Morton St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/bloomington-pub-quiz-21/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Music Bingo
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T210000
+UID:7db231824109142c417e615ed159d124@wfhb.org
+DESCRIPTION:
+LOCATION:Main Street Grill\, 21 N Jefferson St\, Martinsville
+URL:https://wfhb.org/events/music-bingo-4/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T190000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T220000
+UID:893675964e13a63a8ca231e4f710e313@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Trivia Night with Bloomington Pub Quiz
+DTSTART;TZID=America/Indiana/Indianapolis:20261230T200000
+DTEND;TZID=America/Indiana/Indianapolis:20261230T220000
+UID:5c4ebe4f2fd0c35ee70ded295a997fb0@wfhb.org
+DESCRIPTION:Trivia Night upstairs at Lennie’s\, hosted by Bloomington Pu
+ b Quiz Every Wednesday Seating at 8pm\, starts at 8:30pm
+LOCATION:Lennie's\, 514 East Kirkwood Avenue\, Bloomington\, IN
+URL:https://wfhb.org/events/trivia-night-with-bloomington-pub-quiz/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:WonderLab New Year's Eve 2026
+DTSTART;TZID=America/Indiana/Indianapolis:20261231T130000
+DTEND;TZID=America/Indiana/Indianapolis:20261231T180000
+UID:a44681859c2f67ddd9512e822f0e3652@wfhb.org
+DESCRIPTION:Explore all things that shine\, sparkle\, and light up\, and u
+ ncover the science behind the shine. Let the kids get their wiggles out wi
+ th dancing\, games\, and a countdown of their very own. Link for more info
+ rmation: https:// wonderlab.org/wonderlab-new- years-eve-for-kids/
+LOCATION:WonderLab\, 308 West 4th Street\,  Bloomington\, IN
+URL:https://wfhb.org/events/wonderlab-new-years-eve-2026/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie\, performances at 2:00 pm & 7:00pm
+DTSTART;TZID=America/Indiana/Indianapolis:20270102T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270102T160000
+UID:5dfa90a581a10a9f288409241474bf5c@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-performances-at-200-pm-700pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Annie
+DTSTART;TZID=America/Indiana/Indianapolis:20270103T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270103T160000
+UID:aa6a2e2f9e7f0ac2e5410114f18f9c00@wfhb.org
+DESCRIPTION:The timeless tale of Little Orphan Annie follows a tenacious y
+ oung girl whose unbreakable optimism leads her on an unforgettable journey
+  from a New York City orphanage to a place she can finally call home. Feat
+ uring one of Broadway’s most memorable scores\, including “It’s the 
+ Hard-Knock Life\,” “Easy Street\,” “N.Y.C.” and the endlessly-up
+ lifting “Tomorrow\,” Annie is a delightful theatrical experience for t
+ he entire family. See Constellation’s website for more information\, inc
+ luding a detailed performance schedule. Learn more and find tickets at htt
+ ps://seeconstellation.org/ kids/annie/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/annie-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270105T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270105T213000
+UID:eafc6c82bb52f49452a7fc9515086387@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Honky Tonk
+DTSTART;TZID=America/Indiana/Indianapolis:20270105T203000
+DTEND;TZID=America/Indiana/Indianapolis:20270105T223000
+UID:fb2e7aaaa5eec8d5d2d9e83e628d7a5b@wfhb.org
+DESCRIPTION:
+LOCATION:The Blockhouse Bar\, 205 South College\,  Bloomington\, IN
+URL:https://wfhb.org/events/honky-tonk-2026-05-26-2026-06-02-2026-06-09-20
+ 26-06-16-2026-06-23-2026-06-30-2026-07-07-2026-07-14-2026-07-21-2026-07-28
+ -2026-08-04-2026-08-11-2026-08-18-2026-08-25-2026-09-01-2026-09-08-15-2026
+ -09-22/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rainbow Elders First Wednesday Breakfast
+DTSTART;TZID=America/Indiana/Indianapolis:20270106T100000
+DTEND;TZID=America/Indiana/Indianapolis:20270106T120000
+UID:9c7ad46c3880341d74dbb7b7c223a3a5@wfhb.org
+DESCRIPTION:
+LOCATION:Cloverleaf West\, 4023 W. Third St.\,  Bloomington\, IN
+URL:https://wfhb.org/events/rainbow-elders-first-wednesday-breakfast-8/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270106T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270106T200000
+UID:4508382a5769aeabc2107a439c7d1978@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270106T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270106T220000
+UID:99ef32135d4c84f64e3f0e978b799441@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Night (Songs and Tunes)
+DTSTART;TZID=America/Indiana/Indianapolis:20270107T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270107T210000
+UID:4e3ec8ccfc5b7118f519e1a7a38b36fe@wfhb.org
+DESCRIPTION:All Ages and Abilities Welcome!
+LOCATION:Bloomington Farm Stop\, 902 W. Kirkwood Ave.\, Bloomington
+URL:https://wfhb.org/events/irish-music-night-songs-and-tunes/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:5th Annual Lemon Drop Polar Plunge at Lake Lemon
+DTSTART;TZID=America/Indiana/Indianapolis:20270109T103000
+DTEND;TZID=America/Indiana/Indianapolis:20270109T123000
+UID:e9ff350bb0e480760adb422e2be54862@wfhb.org
+DESCRIPTION:Hosted by Lake Lemon Conservancy District Tickets: https://www
+ .lakelemon.org/5th- annual-lemon-drop-polar- plunge/
+LOCATION:Riddle Point Park Beach\, Lake Lemon\, 7599 N Tunnel Road\, Union
+ ville\, IN
+URL:https://wfhb.org/events/5th-annual-lemon-drop-polar-plunge-at-lake-lem
+ on/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rainbow Elders Second Monday Social Hour
+DTSTART;TZID=America/Indiana/Indianapolis:20270111T170000
+DTEND;TZID=America/Indiana/Indianapolis:20270111T190000
+UID:11f3055334b2f2d923043f8c59e70f89@wfhb.org
+DESCRIPTION:Second Monday Social Hour : 1/11/2027\, 5-7 PM Bucceto’s Piz
+ za & Pasta (115 E. Ind. 46 Bypass\, Bloomington\, near Best Buy and Starbu
+ cks at corner with E. Third St.).
+LOCATION:Bucceto's Pizza & Pasta\, 115 E. Ind. 46 Bypass\, near Best Buy a
+ nd Starbucks at corner of East Third St.\, Bloomington\, IN
+URL:https://wfhb.org/events/rainbow-elders-second-monday-social-hour-8/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270112T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270112T213000
+UID:e6f4fda714d1b1ac7ecfba86c3830f0d@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270113T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270113T200000
+UID:a678046e5bb3f32b6748b7875621164b@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270113T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270113T220000
+UID:03d7220bb81145b6294ffae083958c9d@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Violin Concerto Competition – Jean Sibelius: Violin Concerto in 
+ D Minor\, Op. 47
+DTSTART;TZID=America/Indiana/Indianapolis:20270113T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270113T220000
+UID:0fa2a01b00a317ce904a8a7a5a383aa6@wfhb.org
+DESCRIPTION:
+LOCATION:Ford-Crawford Hall\, 200 South Eagleson Avenue\, on the second fl
+ oor of the Simon Music Center\, Bloomington\, IN
+URL:https://wfhb.org/events/violin-concerto-competition-jean-sibelius-viol
+ in-concerto-in-d-minor-op-47/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rainbow Elders Third Friday Breakfast
+DTSTART;TZID=America/Indiana/Indianapolis:20270115T100000
+DTEND;TZID=America/Indiana/Indianapolis:20270115T120000
+UID:f625b5f5b0d5e2e37890ef4b94ac077c@wfhb.org
+DESCRIPTION:
+LOCATION:Village Inn Restaurant\, 3619 W. Ind. 46\, just east of Ellettsvi
+ lle\, Bloomington\, IN
+URL:https://wfhb.org/events/rainbow-elders-third-friday-breakfast-8/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rushmore (1998)
+DTSTART;TZID=America/Indiana/Indianapolis:20270115T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270115T210000
+UID:811a80c45cba5016b9b961f5d47661a4@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/rushmore-1998/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:A Jacobs Celebration of the Life and Legacy of Dr. Martin Luther K
+ ing Jr.
+DTSTART;TZID=America/Indiana/Indianapolis:20270117T160000
+DTEND;TZID=America/Indiana/Indianapolis:20270117T180000
+UID:93711b06f1025f0505eb1f0a29362074@wfhb.org
+DESCRIPTION:“Both main elevators of the Simon Music Building—near Ford
+ -Crawford Hall (southeast) and Auer Hall (northwest)—are undergoing crit
+ ical maintenance from December 7\, 2026\, through January 15\, 2027. There
+  will be no wheelchair access to Ford-Crawford Hall while the southeast el
+ evator is out of service. For events in Auer Hall\, email somfac@iu.edu in
+  advance for mobility arrangements.”
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/a-jacobs-celebration-of-the-life-and-legacy-of
+ -dr-martin-luther-king-jr/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Last Dive (2025)
+DTSTART;TZID=America/Indiana/Indianapolis:20270117T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270117T210000
+UID:686115f8e687251ecef81895c63cd9c5@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-last-dive-2025/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dr. Martin Luther King Jr. Birthday Celebration Event: MLK & the B
+ lack Press: 200 Years of Pleading Our Own Cause
+DTSTART;TZID=America/Indiana/Indianapolis:20270118T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270118T200000
+UID:0dba858131e1044ed24ba8323825ae64@wfhb.org
+DESCRIPTION:Through remarks from community leaders\, performances by the A
+ frican American Choral Ensemble\, and a keynote speech from award-winning 
+ investigative journalist Sandra Chapman\, this event will explore the rela
+ tionship between the American press and the civil rights movement led by D
+ r. King and his contemporaries.  Presented by The Dr. Martin Luther King 
+ Jr. Birthday Celebration Commission. BCT Event Link: https://buskirkchumle
+ y.org/ events/2027-dr-martin-luther- king-jr-birthday-celebration- event-j
+ anuary-18-2027/ MLK Commission Web Link: https://bloomington.in.gov/ board
+ s/mlk —
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/dr-martin-luther-king-jr-birthday-celebration-
+ event-mlk-the-black-press-200-years-of-pleading-our-own-cause/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270119T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270119T213000
+UID:2445e64a7285f44936f2accf3d201652@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270120T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270120T200000
+UID:c667f989b9431028d9390ddc6fae1c2c@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270120T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270120T220000
+UID:5d8c0e0ca3d3ba7dc726d608ff50963c@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Royal Tenenbaums (2001)
+DTSTART;TZID=America/Indiana/Indianapolis:20270122T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270122T210000
+UID:cc0369bad9ce21727106fcffdef04e4f@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-royal-tenenbaums-2001/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Faculty/Guest Chamber Music Recital
+DTSTART;TZID=America/Indiana/Indianapolis:20270122T200000
+DTEND;TZID=America/Indiana/Indianapolis:20270122T220000
+UID:c7b24d72e6a945e7ff0a4967b1fef638@wfhb.org
+DESCRIPTION:Weiss Kaplan Stumpf Trio: Yaël Weiss\, piano\; Mark Kaplan\, 
+ violin\; Peter Stumpf\, cello
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/faculty-guest-chamber-music-recital/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Concert Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270123T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270123T213000
+UID:031c5a690ab0d3401566dfefa165571e@wfhb.org
+DESCRIPTION:
+LOCATION:Musical Arts Center (MAC)\, 101 N. Jordan Ave.\,  Bloomington\, 
+  IN
+URL:https://wfhb.org/events/concert-orchestra/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Philharmonic Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270124T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270124T160000
+UID:6e80cfb45ddb32d7172c2f1214d47394@wfhb.org
+DESCRIPTION:
+LOCATION:Musical Arts Center (MAC)\, 101 N. Jordan Ave.\,  Bloomington\, 
+  IN
+URL:https://wfhb.org/events/philharmonic-orchestra/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Nuisance Bear (2026)
+DTSTART;TZID=America/Indiana/Indianapolis:20270124T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270124T210000
+UID:bd41ece3b6449988a1f531fc4cdba09d@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/nuisance-bear-2026/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Talking Conservation | Water\, Wetlands\, and the Law
+DTSTART;TZID=America/Indiana/Indianapolis:20270125T173000
+DTEND;TZID=America/Indiana/Indianapolis:20270125T183000
+UID:c997dd44adb6b4cf7bb742e7d60f156f@wfhb.org
+DESCRIPTION:Professor Bruce Huber of Notre Dame Law School discusses India
+ na’s wetlands and the current state of their legal protection. Snacks an
+ d beverages will be provided. Registration is requested ( https://secure. 
+ lglforms.com/form_engine/s/ R1hfW2_XMs9BW9jovgXCoA ). Talking Conservation
+  is a public lecture series hosted by Conservation Law Center exploring th
+ e ideas\, people\, and legal frameworks shaping the future of land\, water
+ \, wildlife\, and healthy communities. Learn more at https://conservationl
+ awcenter. org/talkingconservation/
+LOCATION:McCalla School of Fine Arts (IU)\, 525 E. 9th Street\,  Bloomingt
+ on\,  IN
+URL:https://wfhb.org/events/talking-conservation-water-wetlands-and-the-la
+ w/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270126T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270126T213000
+UID:2984e639e7585e926ceb0d08c8721ce6@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270127T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270127T200000
+UID:54963bb08fb3ac29d71eb2c210711c8a@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270127T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270127T220000
+UID:27ebc2768b09287fa363816e74369831@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Fantastic Mr. Fox (2009)
+DTSTART;TZID=America/Indiana/Indianapolis:20270129T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270129T210000
+UID:517ac28f863f58b35066ef73b3896eab@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/fantastic-mr-fox-2009/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Biscuits & Gravy Cook-Off to support Mother Hubbard's Cupboard
+DTSTART;TZID=America/Indiana/Indianapolis:20270130T110000
+DTEND;TZID=America/Indiana/Indianapolis:20270130T130000
+UID:2ad6093eecef8037de48ef5ba5fb771d@wfhb.org
+DESCRIPTION:Attendees can sample 20 versions of biscuits and gravy\, vote 
+ for the People’s Choice Award for best B&G\, and watch as a panel of jud
+ ges determines the Judges’ Choice for most creative\, best vegetarian\, 
+ and best overall. All proceeds support Mother Hubbard’s Cupboard’s wor
+ k to build access to nutritious food in ways that cultivate dignity\, agen
+ cy\, and community.
+LOCATION:The Tap Room at Upland Profile Brewery\, 4060 Profile Parkway\, B
+ loomington\, IN
+URL:https://wfhb.org/events/biscuits-gravy-cook-off-to-support-mother-hubb
+ ards-cupboard/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Chamber Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270130T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270130T213000
+UID:0a16ac23e594e355c6f7a99ca3094410@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/chamber-orchestra/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bloomington Bach Cantata Project
+DTSTART;TZID=America/Indiana/Indianapolis:20270131T143000
+DTEND;TZID=America/Indiana/Indianapolis:20270131T163000
+UID:257a3348a44bfdf8b71bb78de3eabdb4@wfhb.org
+DESCRIPTION:Brian Ford\, director J. S. Bach: “Es wartet alles auf dich
+ \, BWV 187”
+LOCATION:St. Thomas Lutheran Church\, 3800 E. 3rd St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/bloomington-bach-cantata-project/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The End of the Century: The Story of the Ramones - 4K Restoration
+DTSTART;TZID=America/Indiana/Indianapolis:20270131T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270131T210000
+UID:a95af625c7f5de51bef5c6f8897636b6@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-end-of-the-century-the-story-of-the-ramone
+ s-4k-restoration/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Moms Unhinged Standup Comedy Show
+DTSTART;TZID=America/Indiana/Indianapolis:20270201T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270201T210000
+UID:61110f454baf163ba397d2ecde39e07d@wfhb.org
+DESCRIPTION:Presented by Go Big Productions.
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/moms-unhinged-standup-comedy-show/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270202T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270202T213000
+UID:595bce115acd553f3f90862a1c92fbdc@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Piano Concerto Competition – Sergei Rachmaninoff\, Piano Concert
+ o No. 3 in D Minor\, Op. 30
+DTSTART;TZID=America/Indiana/Indianapolis:20270203T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270203T170000
+UID:052d73f4cec59b4a8e4b30da5eb50101@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/piano-concerto-competition-sergei-rachmaninoff
+ -piano-concerto-no-3-in-d-minor-op-30/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270203T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270203T200000
+UID:c43b9e9f4053937235341cc3b87b6275@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270203T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270203T220000
+UID:d1cc7fb2b17df9365aab68c9f759b6c8@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Night (Songs and Tunes)
+DTSTART;TZID=America/Indiana/Indianapolis:20270204T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270204T210000
+UID:09dac948e8c07646c650dd96b01a1763@wfhb.org
+DESCRIPTION:All Ages and Abilities Welcome!
+LOCATION:Bloomington Farm Stop\, 902 W. Kirkwood Ave.\, Bloomington
+URL:https://wfhb.org/events/irish-music-night-songs-and-tunes/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270204T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270204T213000
+UID:1fcf3a18e1e9565c1ac65ff0ee5a1da7@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Grand Budapest Hotel (2014)
+DTSTART;TZID=America/Indiana/Indianapolis:20270205T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270205T210000
+UID:d417349e63fa9d255e61d32fd5ed0084@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-grand-budapest-hotel-2014/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270205T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270205T213000
+UID:b9e1fbb684a9bbe02d4e320c2bf1f00f@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Snowy Day
+DTSTART;TZID=America/Indiana/Indianapolis:20270205T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270205T213000
+UID:1131abbdf95be0e2109faa60642b250a@wfhb.org
+DESCRIPTION:Music by Joel Thompson\; Libretto by Andrea Davis Pinkney A yo
+ ung boy wakes to find his world magically transformed overnight—blankete
+ d in fresh\, glittering snow. Ezra Jack Keats’ 1962 book is a joyful\, w
+ onder-filled adventure through the city streets that became an equally del
+ ightful opera: the tale of Peter’s first snow day on his own. NB: Pre-sh
+ ow Opera Insights talk at 6:30 in the North Lobby
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-snowy-day/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Snowy Day
+DTSTART;TZID=America/Indiana/Indianapolis:20270206T170000
+DTEND;TZID=America/Indiana/Indianapolis:20270206T190000
+UID:930730042d3079e760304f75d18a0bd2@wfhb.org
+DESCRIPTION:Music by Joel Thompson\; Libretto by Andrea Davis Pinkney A yo
+ ung boy wakes to find his world magically transformed overnight—blankete
+ d in fresh\, glittering snow. Ezra Jack Keats’ 1962 book is a joyful\, w
+ onder-filled adventure through the city streets that became an equally del
+ ightful opera: the tale of Peter’s first snow day on his own. NB: Pre-sh
+ ow Opera Insights talk at 4:00 pm in the North Lobby
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-snowy-day-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:3rd Annual Bloomington Winter Blues Fest 2027
+DTSTART;TZID=America/Indiana/Indianapolis:20270206T183000
+DTEND;TZID=America/Indiana/Indianapolis:20270206T203000
+UID:9138fd1e6340795c11e942e8c5f73fdb@wfhb.org
+DESCRIPTION:
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/3rd-annual-bloomington-winter-blues-fest-2027/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270206T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270206T213000
+UID:99ce04a7a700388138ec2d9b828e3676@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:University Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270206T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270206T213000
+UID:5b4509c04b676d4e2c66bff1cab1e986@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/university-orchestra/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T160000
+UID:ba4c6d72b6fd66a851c0ecf6f87cb976@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Snowy Day
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T150000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T170000
+UID:f4925889f8eef94f4884870918f7155c@wfhb.org
+DESCRIPTION:Music by Joel Thompson\; Libretto by Andrea Davis Pinkney. A y
+ oung boy wakes to find his world magically transformed overnight—blanket
+ ed in fresh\, glittering snow. Ezra Jack Keats’ 1962 book is a joyful\, 
+ wonder-filled adventure through the city streets that became an equally de
+ lightful opera: the tale of Peter’s first snow day on his own. NB: Pre-s
+ how Opera Insights talk at 2:00 in the North Lobby
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-snowy-day-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Art of Adventure (2025)
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T210000
+UID:a8597126b4861b70fb2e471d7e6b2061@wfhb.org
+DESCRIPTION:Presented by The Buskirk-Chumley Theater and Pillar Arts.
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/the-art-of-adventure-2025/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Brent Wallarab Jazz Ensemble
+DTSTART;TZID=America/Indiana/Indianapolis:20270208T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270208T213000
+UID:e5afe3eee013e77a13efce8cdb9c5a69@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/brent-wallarab-jazz-ensemble-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270209T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270209T213000
+UID:8d39cb7381d1f71e782caec6e495e0a4@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Symphonic Band – Eric M. Smedley\, conductor
+DTSTART;TZID=America/Indiana/Indianapolis:20270209T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270209T213000
+UID:fa92fce6152be5a856e79cd291e213aa@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/symphonic-band-eric-m-smedley-conductor-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270210T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270210T200000
+UID:432e735b3b139422b08bb6fecb8751f2@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270210T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270210T220000
+UID:1f244f2acfb73b798b6c3e2aba7ef43a@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Conductors Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270210T200000
+DTEND;TZID=America/Indiana/Indianapolis:20270210T213000
+UID:0271a8db5edec4fd8cb394ac94e92e56@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/conductors-orchestra-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Talking Conservation | Environmental Justice: Past\, Present\, and
+  (Near) Future
+DTSTART;TZID=America/Indiana/Indianapolis:20270211T170000
+DTEND;TZID=America/Indiana/Indianapolis:20270211T180000
+UID:4b3188f69d94890630c0b6c4845afd5a@wfhb.org
+DESCRIPTION:Professor Cliff Villa of the University of New Mexico School o
+ f Law discusses how environmental justice work has changed over time. Snac
+ ks and beverages will be provided. Registration is requested ( https://sec
+ ure. lglforms.com/form_engine/s/ 3MuHxrDz8KWG4QVxpTalNQ ). Talking Conserv
+ ation is a public lecture series hosted by Conservation Law Center explori
+ ng the ideas\, people\, and legal frameworks shaping the future of land\, 
+ water\, wildlife\, and healthy communities. Learn more at https://conserva
+ tionlawcenter. org/talkingconservation/
+LOCATION:Mauer School of Law\, Room 120\, 211 South Indiana Avenue\, Bloom
+ ington\, IN
+URL:https://wfhb.org/events/talking-conservation-environmental-justice-pas
+ t-present-and-near-future/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270211T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270211T213000
+UID:3d64ea98b16e38aacbf25dd93a8f29f7@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:New Music Ensemble – David Dzubay\, director/conductor
+DTSTART;TZID=America/Indiana/Indianapolis:20270211T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270211T213000
+UID:013a059b047c87a220c772b37f483c01@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/new-music-ensemble-david-dzubay-director-condu
+ ctor/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270212T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270212T213000
+UID:25c97775fb6be3938ffe8e54ff13cfd7@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People\, performances at 2:00 & 7:30 pm
+DTSTART;TZID=America/Indiana/Indianapolis:20270213T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270213T160000
+UID:97f639db8510c997fbdb0fb64ef8f146@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people-performances-at-200-730
+ -pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Stardust Turns 100: A Celebration of Hoagy Carmichael
+DTSTART;TZID=America/Indiana/Indianapolis:20270213T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270213T213000
+UID:3d4b8a8f976ff0a5df587b70877371a5@wfhb.org
+DESCRIPTION:Bloomington native and IU alumnus Hoagy Carmichael wrote his l
+ egendary “Stardust” in 1927\, recording it at the fabled Gennett Recor
+ ds in Richmond\, Indiana: the first of its over 1\,500 recordings and the 
+ first of his 50 hit records. This season\, the Singing Hoosiers and the Ja
+ zz Studies Department join forces to celebrate the centenary of this iconi
+ c song and the man who wrote it.
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/stardust-turns-100-a-celebration-of-hoagy-carm
+ ichael/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270214T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270214T160000
+UID:dc87a83331bb9eb5c9de05ad1d63a961@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Chamber Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270214T150000
+DTEND;TZID=America/Indiana/Indianapolis:20270214T170000
+UID:ca484a2aa7584ed443b3d19daa386d68@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/chamber-orchestra-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Tom Walsh Jazz Ensemble
+DTSTART;TZID=America/Indiana/Indianapolis:20270215T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270215T213000
+UID:692f78b4fafd65f9b2ab6df8a31801ae@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/tom-walsh-jazz-ensemble-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270216T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270216T213000
+UID:2e97f379917d4aa911bfb9cfc5e1ae7b@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:University Singers
+DTSTART;TZID=America/Indiana/Indianapolis:20270216T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270216T213000
+UID:a954a91217942a2811d5d79298792f98@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/university-singers/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270217T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270217T200000
+UID:ce2bc335a45a888444117c3e3b8de5e2@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270217T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270217T220000
+UID:5d7c80d4d5b7967e548b09059c4362e4@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270218T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270218T213000
+UID:ef95673c9ed18887b051e6d3fcb928d3@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Wind Ensemble – Don McKinney\, conductor
+DTSTART;TZID=America/Indiana/Indianapolis:20270218T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270218T213000
+UID:cffc5a5769ab5968f4ae9f3eec0cd242@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/wind-ensemble-don-mckinney-conductor/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270219T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270219T213000
+UID:b9313396603823867f96fc809437b956@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Concert Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270219T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270219T213000
+UID:a54beae03efa3040f5945e0bc008800a@wfhb.org
+DESCRIPTION:
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/concert-orchestra-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People\, performances at 2:00 & 7:30 pm
+DTSTART;TZID=America/Indiana/Indianapolis:20270220T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270220T160000
+UID:1a2708b8823d14a98a8c5260716be04c@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people-performances-at-200-730
+ -pm/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Enemy of the People
+DTSTART;TZID=America/Indiana/Indianapolis:20270221T140000
+DTEND;TZID=America/Indiana/Indianapolis:20270221T160000
+UID:2e62d2fda618450fd5784a6a8e60d845@wfhb.org
+DESCRIPTION:Presented by Constellation Stage & Screen This Tony-nominated 
+ adaptation of Henrik Ibsen’s masterpiece follows a small-town doctor who
+  discovers a catastrophe that risks the lives of everyone in town. After r
+ aising the alarm\, he is shaken to his core as those in power\, including 
+ his own brother\, not only try to silence him—they try to destroy him. S
+ ee Constellation’s website for more information\, including a detailed p
+ erformance schedule. Learn more and find tickets at https://seeconstellati
+ on.org/ mainstage/enemy-of-the-people/
+LOCATION:Waldron Auditorium\, 122 South Walnut Street\, Bloomington\, IN
+URL:https://wfhb.org/events/an-enemy-of-the-people-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Five Friends Master Class Series Faculty/Guest Master Class – M
+ ichelle DeYoung\, mezzo-soprano\; guest\, Alfred Walker\, bass-baritone
+DTSTART;TZID=America/Indiana/Indianapolis:20270222T170000
+DTEND;TZID=America/Indiana/Indianapolis:20270222T190000
+UID:ce0b1f5c6f359348e46e9094e558bfce@wfhb.org
+DESCRIPTION:
+LOCATION:Recital Hall\, on the ground floor of Merrill Hall\, 1201 E. Thir
+ d Street\, Bloomington
+URL:https://wfhb.org/events/five-friends-master-class-series-faculty-guest
+ -master-class-michelle-deyoung-mezzo-soprano-guest-alfred-walker-bass-bari
+ tone/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270223T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270223T213000
+UID:aae821e0fa1684fdbde908a8b9baa9ac@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:University Chorale and Conductors Orchestra
+DTSTART;TZID=America/Indiana/Indianapolis:20270223T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270223T213000
+UID:d60e59be3985969638a89bab8fc5133b@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/university-chorale-and-conductors-orchestra/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270224T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270224T200000
+UID:8246c56323053700ff84db120fa796a7@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270224T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270224T220000
+UID:1f603e9cf9ae446586282d4294f149d1@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Ponce Project Music Foundation Recital
+DTSTART;TZID=America/Indiana/Indianapolis:20270224T200000
+DTEND;TZID=America/Indiana/Indianapolis:20270224T213000
+UID:17c644a606801563d2e866c4d3a13743@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/ponce-project-music-foundation-recital/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Salón Latino Chamber Music Recital
+DTSTART;TZID=America/Indiana/Indianapolis:20270225T200000
+DTEND;TZID=America/Indiana/Indianapolis:20270225T220000
+UID:7f51ccbc757ffa8df3e647399490b227@wfhb.org
+DESCRIPTION:
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/salon-latino-chamber-music-recital/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Concentus – Joanna Blendulf and Dana Marsh\, directors
+DTSTART;TZID=America/Indiana/Indianapolis:20270228T160000
+DTEND;TZID=America/Indiana/Indianapolis:20270228T180000
+UID:d8e0ecb8fabd691e2e567e6f3a8389f2@wfhb.org
+DESCRIPTION:Presented by the Historical Performance Institute
+LOCATION:Auer Hall\, on the second floor of the Simon Music Center\, 200 S
+ . Eagleson Ave.\, Bloomington
+URL:https://wfhb.org/events/concentus-joanna-blendulf-and-dana-marsh-direc
+ tors-3/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270302T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270302T213000
+UID:00186560bbf18878c008a7e0acd05bd9@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270303T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270303T200000
+UID:a362b656058ccc790e37c98116f6da10@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270303T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270303T220000
+UID:36074fc5b1eb02d73b60c3be9d8e1841@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Night (Songs and Tunes)
+DTSTART;TZID=America/Indiana/Indianapolis:20270304T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270304T210000
+UID:68455d250b450a1d0e1b603d52844fc1@wfhb.org
+DESCRIPTION:All Ages and Abilities Welcome!
+LOCATION:Bloomington Farm Stop\, 902 W. Kirkwood Ave.\, Bloomington
+URL:https://wfhb.org/events/irish-music-night-songs-and-tunes/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:“Die lustigen Weiber von Windsor” by Otto Nicolai
+DTSTART;TZID=America/Indiana/Indianapolis:20270306T193000
+DTEND;TZID=America/Indiana/Indianapolis:20270306T213000
+UID:b12d3a0b092570a3d5de937866882700@wfhb.org
+DESCRIPTION:Sir John Falstaff\, a notoriously drunk and womanizing has-bee
+ n knight\, tries to court two married women for his financial advantage. M
+ istress Ford and Mistress Page decide to teach the old sot a lesson\, and 
+ he is the victim of a series of pranks\, first by them\, and then by the w
+ hole town\, until he finally sees the light. Carter Hammond presents an Op
+ era Insights: Pre-show talk at 6:30 in the north lobby.
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/die-lustigen-weiber-von-windsor-by-otto-nicola
+ i/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:“Die lustigen Weiber von Windsor” by Otto Nicolai
+DTSTART;TZID=America/Indiana/Indianapolis:20270307T150000
+DTEND;TZID=America/Indiana/Indianapolis:20270307T170000
+UID:c300f0b5b42856ca49adde8ecbdf4bb7@wfhb.org
+DESCRIPTION:Sir John Falstaff\, a notoriously drunk and womanizing has-bee
+ n knight\, tries to court two married women for his financial advantage. M
+ istress Ford and Mistress Page decide to teach the old sot a lesson\, and 
+ he is the victim of a series of pranks\, first by them\, and then by the w
+ hole town\, until he finally sees the light. Carter Hammond presents an Op
+ era Insights: Pre-show talk at 2:00 in the north lobby.
+LOCATION:IU Musical Arts Center\, 101 North Eagleson Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/die-lustigen-weiber-von-windsor-by-otto-nicola
+ i-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Irish Music Session
+DTSTART;TZID=America/Indiana/Indianapolis:20270309T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270309T213000
+UID:825e6ceb1904e4b950d17ede4d4e5706@wfhb.org
+DESCRIPTION:
+LOCATION:The Runcible Spoon Café\, 412 E. 6th St.\,  Bloomington\,  IN
+URL:https://wfhb.org/events/irish-music-session-2/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270310T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270310T200000
+UID:4656a85401ace5deba170b60081f10be@wfhb.org
+DESCRIPTION:
+LOCATION:Brown County Inn\, 51 State Road 46 E\,  Nashville\, IN
+URL:https://wfhb.org/events/open-mic-19/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Open Mic
+DTSTART;TZID=America/Indiana/Indianapolis:20270310T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270310T220000
+UID:a84abd917f02332388882f37fcf4e5c3@wfhb.org
+DESCRIPTION:15 minute time slots\, 812-822-3415 to preregister after 5pm
+LOCATION:Max's Place\, 1280 N. College Ave. Suite 3\,  Bloomington\, IN
+URL:https://wfhb.org/events/open-mic-20/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:James McMurtry with Betty Soo
+DTSTART;TZID=America/Indiana/Indianapolis:20270311T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270311T210000
+UID:d6f1bd0f3c42c1079eb41109edbdc302@wfhb.org
+DESCRIPTION:Presented by Bloomington Roots Foundation\, Inc.
+LOCATION:Buskirk-Chumley Theater\, 114 East Kirkwood Avenue\,  Bloomington
+ \, IN
+URL:https://wfhb.org/events/james-mcmurtry-with-betty-soo/
+X-SOURCE:WFHB Community Calendar
+END:VEVENT
+END:VCALENDAR

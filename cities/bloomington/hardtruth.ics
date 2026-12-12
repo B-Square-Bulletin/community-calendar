@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hard Truth Distilling Co.//hardtruth.com//
+X-WR-CALNAME:Hard Truth Distilling Co.
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Brunch with Santa
+DTSTART;TZID=America/Indiana/Indianapolis:20261212T100000
+DTEND;TZID=America/Indiana/Indianapolis:20261212T130000
+UID:tribe-8898@hardtruth.com
+DESCRIPTION:Brunch with Santa at Hard Truth Distilling Co.Gather your love
+ d ones and celebrate the season with a magical morning at Hard Truth! Join
+  us for a heartwarmingBrunch with Santa\, where holiday cheer meets delici
+ ous eats.Date:December 12Time:10:00 AM – 1:00 PMLocation:Hard Truth Dist
+ illing Co.Highlights:Seasonal brunch favoritesPhotos and wish-sharing with
+  SantaHoliday crafts for all agesHot chocolate barBring your camera and yo
+ ur holiday spirit!*Seatings are 1.5 hour. Events occur rain or shine.
+URL:https://hardtruth.com/event/brunch-with-santa-2/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:New Year&#8217\;s Dinner
+DTSTART;TZID=America/Indiana/Indianapolis:20261231T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261231T200000
+UID:tribe-9017@hardtruth.com
+DESCRIPTION:Celebrate the incoming New Year with a rich four-course meal\,
+  champagne\, and festive cheer. Enjoy a thoughtfully crafted dining experi
+ ence in an elegant setting as we raise a glass to cherished memories\, new
+  beginnings\, and the year ahead.*Ticket reservations are based on arrival
+  time.
+URL:https://hardtruth.com/event/new-years-dinner/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+END:VCALENDAR

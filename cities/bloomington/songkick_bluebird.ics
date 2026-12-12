@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Bluebird//songkick.com//
+X-WR-CALNAME:The Bluebird
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+SUMMARY:Hairbangers Ball
+DTSTART:20261219T210000
+DTEND:20261219T210000
+UID:56c6f8603152ac52df58e7db2f894e33@songkick.com
+DESCRIPTION:Hairbangers Ball at Bluebird at 2026-12-19T21:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43548232-hairbangers-ball-at-bluebird
+ ?utm_medium=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hyryder
+DTSTART:20270108T210000
+DTEND:20270108T210000
+UID:9e24daae9ae1580d72cc6047cae89745@songkick.com
+DESCRIPTION:Hyryder at Bluebird at 2027-01-08T21:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43540139-hyryder-at-bluebird?utm_medi
+ um=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Rod Tuffcurls\, The Benchpress
+DTSTART:20270122T210000
+DTEND:20270122T210000
+UID:368538ea3391d9ae32e29777d8d0105d@songkick.com
+DESCRIPTION:Rod Tuffcurls at Bluebird at 2027-01-22T21:00:00-0500
+LOCATION:Bluebird\, 216 N. Walnut St.\, Bloomington\, IN\, 47404
+URL:http://www.songkick.com/concerts/43523776-rod-tuffcurls-at-bluebird?ut
+ m_medium=organic&utm_source=microformat
+X-SOURCE:The Bluebird
+END:VEVENT
+END:VCALENDAR

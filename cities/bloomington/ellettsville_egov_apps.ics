@@ -1,0 +1,395 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+METHOD:PUBLISH
+PRODID:Data::ICal 0.24
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20250211T211105Z
+DESCRIPTION:[1]Utilities\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=14
+DTEND:20261214T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20261214T220000Z
+LAST-MODIFIED:20261207T205508Z
+LOCATION:Utilities
+SEQUENCE:0
+SUMMARY:Rescheduled Parks & Recreation Board Meeting
+UID:27721833.7497573
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=854
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T154843Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20261214T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20261214T220000Z
+LAST-MODIFIED:20261207T205424Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:3176931.45162643
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=710
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143148Z
+DESCRIPTION:
+DTEND:20261215T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20261214T233000Z
+LAST-MODIFIED:20231030T143148Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:3655770.94258143
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=574
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241211T160546Z
+DESCRIPTION:
+DTEND:20261227T045959Z
+DTSTAMP:20261212T175541Z
+DTSTART:20261224T050000Z
+LAST-MODIFIED:20241211T160546Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Christmas Holiday - Town Offices Closed
+UID:59751196.9889457
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=788
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143358Z
+DESCRIPTION:
+DTEND:20261229T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20261228T233000Z
+LAST-MODIFIED:20231030T143358Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:2004656.9255399
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=614
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143542Z
+DESCRIPTION:
+DTEND:20270102T045959Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270101T050000Z
+LAST-MODIFIED:20231030T143542Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Offices Closed in Observance of the New Year Holiday
+UID:64037326.2228248
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=620
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20250211T211105Z
+DESCRIPTION:[1]Town Hall Meeting Room\n\n   1. https://ellettsville.in.us/e
+ gov/apps/locations/facilities.egov?view=detail&id=7
+DTEND:20270104T223000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270104T220000Z
+LAST-MODIFIED:20250211T211105Z
+LOCATION:Town Hall Meeting Room
+SEQUENCE:0
+SUMMARY:Parks & Recreation Board Meeting
+UID:10112640.4204642
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=855
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20260113T140635Z
+DESCRIPTION:[1]Town Hall Meeting Room\n\n   1. https://ellettsville.in.us/e
+ gov/apps/locations/facilities.egov?view=detail&id=7
+DTEND:20270106T000000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270105T230000Z
+LAST-MODIFIED:20260113T140635Z
+LOCATION:Town Hall Meeting Room
+SEQUENCE:0
+SUMMARY:Plan Commission Meeting
+UID:49175355.6956272
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=939
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20230330T190838Z
+DESCRIPTION:   First Thursday of every month beginning at 6:00 p.m. in Town
+  Hall.
+DTEND:20270107T233000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270107T230000Z
+LAST-MODIFIED:20230330T192032Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Plan Commission Meeting
+UID:49539351.0885691
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=477
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T154843Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270109T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270109T220000Z
+LAST-MODIFIED:20241127T154843Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:8799358.27504248
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=711
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20250321T160441Z
+DESCRIPTION:[1]Town Hall Meeting Room\n\n   1. https://ellettsville.in.us/e
+ gov/apps/locations/facilities.egov?view=detail&id=7
+DTEND:20270111T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270111T220000Z
+LAST-MODIFIED:20250321T160441Z
+LOCATION:Town Hall Meeting Room
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:36454973.3658414
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=901
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143148Z
+DESCRIPTION:
+DTEND:20270112T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270111T233000Z
+LAST-MODIFIED:20231030T143148Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:16485632.5245371
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=575
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20250211T203516Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270114T000000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270113T230000Z
+LAST-MODIFIED:20250211T203516Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Board of Zoning Appeals Meeting
+UID:17171929.8834532
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=820
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20210107T202906Z
+DESCRIPTION:
+DTEND:20270119T045959Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270118T050000Z
+LAST-MODIFIED:20221102T161452Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Offices Closed-Martin Luther King\, Jr. Day
+UID:80732794.8759816
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=154
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T155205Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270123T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270123T220000Z
+LAST-MODIFIED:20241127T155205Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:48746968.3532446
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=761
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143358Z
+DESCRIPTION:
+DTEND:20270126T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270125T233000Z
+LAST-MODIFIED:20231030T143358Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:72101511.47838
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=615
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20250211T211105Z
+DESCRIPTION:[1]Town Hall Meeting Room\n\n   1. https://ellettsville.in.us/e
+ gov/apps/locations/facilities.egov?view=detail&id=7
+DTEND:20270201T223000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270201T220000Z
+LAST-MODIFIED:20250211T211105Z
+LOCATION:Town Hall Meeting Room
+SEQUENCE:0
+SUMMARY:Parks & Recreation Board Meeting
+UID:97823717.2393051
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=856
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20230330T190838Z
+DESCRIPTION:   First Thursday of every month beginning at 6:00 p.m. in Town
+  Hall.
+DTEND:20270204T233000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270204T230000Z
+LAST-MODIFIED:20230330T192032Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Plan Commission Meeting
+UID:92854513.7321105
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=478
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143148Z
+DESCRIPTION:
+DTEND:20270209T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270208T233000Z
+LAST-MODIFIED:20231030T143148Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:14924165.7558925
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=576
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T154843Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270209T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270209T220000Z
+LAST-MODIFIED:20241127T154843Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:76210057.5898888
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=712
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20210108T131202Z
+DESCRIPTION:
+DTEND:20270216T045959Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270215T050000Z
+LAST-MODIFIED:20221102T162907Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Offices Closed-President's Day
+UID:38082457.9307856
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=164
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20231030T143358Z
+DESCRIPTION:
+DTEND:20270223T003000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270222T233000Z
+LAST-MODIFIED:20231030T143358Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Town Council Meeting
+UID:47952318.0431098
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=616
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T155205Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270223T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270223T220000Z
+LAST-MODIFIED:20241127T155205Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:54439030.4253504
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=762
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20230330T190838Z
+DESCRIPTION:   First Thursday of every month beginning at 6:00 p.m. in Town
+  Hall.
+DTEND:20270304T233000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270304T230000Z
+LAST-MODIFIED:20230330T192032Z
+LOCATION:
+SEQUENCE:0
+SUMMARY:Plan Commission Meeting
+UID:9850224.52163697
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=479
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Ellettsville Town Government
+CREATED:20241127T154843Z
+DESCRIPTION:[1]Town Hall\n\n   1. https://ellettsville.in.us/egov/apps/loca
+ tions/facilities.egov?view=detail&id=6
+DTEND:20270309T230000Z
+DTSTAMP:20261212T175541Z
+DTSTART:20270309T220000Z
+LAST-MODIFIED:20241127T154843Z
+LOCATION:Town Hall
+SEQUENCE:0
+SUMMARY:Redevelopment Commission Meeting
+UID:73953596.3696795
+URL:https://ellettsville.in.us/egov/apps/events/calendar.egov?view=detail\;
+ id=713
+END:VEVENT
+END:VCALENDAR

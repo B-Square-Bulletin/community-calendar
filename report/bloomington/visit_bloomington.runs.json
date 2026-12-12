@@ -1,0 +1,154 @@
+{
+  "runs": [
+    {
+      "date": "2026-10-24",
+      "fetched": 1930,
+      "emitted": 784
+    },
+    {
+      "date": "2026-10-25",
+      "fetched": 1888,
+      "emitted": 747
+    },
+    {
+      "date": "2026-10-26",
+      "fetched": 1873,
+      "emitted": 736
+    },
+    {
+      "date": "2026-10-28",
+      "fetched": 1862,
+      "emitted": 719
+    },
+    {
+      "date": "2026-10-29",
+      "fetched": 1847,
+      "emitted": 708
+    },
+    {
+      "date": "2026-10-29",
+      "fetched": 1886,
+      "emitted": 748
+    },
+    {
+      "date": "2026-10-30",
+      "fetched": 1886,
+      "emitted": 738
+    },
+    {
+      "date": "2026-10-31",
+      "fetched": 1873,
+      "emitted": 713
+    },
+    {
+      "date": "2026-11-11",
+      "fetched": 1861,
+      "emitted": 713
+    },
+    {
+      "date": "2026-11-11",
+      "fetched": 1856,
+      "emitted": 720
+    },
+    {
+      "date": "2026-11-12",
+      "fetched": 1843,
+      "emitted": 713
+    },
+    {
+      "date": "2026-11-13",
+      "fetched": 1831,
+      "emitted": 704
+    },
+    {
+      "date": "2026-11-14",
+      "fetched": 1808,
+      "emitted": 685
+    },
+    {
+      "date": "2026-11-15",
+      "fetched": 1778,
+      "emitted": 659
+    },
+    {
+      "date": "2026-11-17",
+      "fetched": 1759,
+      "emitted": 633
+    },
+    {
+      "date": "2026-11-18",
+      "fetched": 1761,
+      "emitted": 630
+    },
+    {
+      "date": "2026-11-18",
+      "fetched": 1752,
+      "emitted": 635
+    },
+    {
+      "date": "2026-11-30",
+      "fetched": 803,
+      "emitted": 442
+    },
+    {
+      "date": "2026-12-01",
+      "fetched": 797,
+      "emitted": 440
+    },
+    {
+      "date": "2026-12-02",
+      "fetched": 789,
+      "emitted": 436
+    },
+    {
+      "date": "2026-12-03",
+      "fetched": 801,
+      "emitted": 443
+    },
+    {
+      "date": "2026-12-05",
+      "fetched": 784,
+      "emitted": 408
+    },
+    {
+      "date": "2026-12-05",
+      "fetched": 760,
+      "emitted": 408
+    },
+    {
+      "date": "2026-12-07",
+      "fetched": 727,
+      "emitted": 368
+    },
+    {
+      "date": "2026-12-08",
+      "fetched": 739,
+      "emitted": 376
+    },
+    {
+      "date": "2026-12-08",
+      "fetched": 739,
+      "emitted": 376
+    },
+    {
+      "date": "2026-12-09",
+      "fetched": 735,
+      "emitted": 375
+    },
+    {
+      "date": "2026-12-10",
+      "fetched": 722,
+      "emitted": 367
+    },
+    {
+      "date": "2026-12-11",
+      "fetched": 706,
+      "emitted": 354
+    },
+    {
+      "date": "2026-12-12",
+      "fetched": 681,
+      "emitted": 334
+    }
+  ]
+}
