@@ -153,7 +153,7 @@ These curate or aggregate events from multiple venues:
 | BloomingtonOnline: Shopping | Google Calendar | ~18 | Markets, deals |
 | Let's Go! Bloomington | Google Calendar | — | Indie venues, shows, art openings |
 | BloomingtonArts.Today | Scraper | ~115 | Hand-curated arts calendar; 88% overlap with authoritative feeds |
-| Brown County Events | ICS | ~94 | browncounty.com CVB — aggregates Nashville/Brown County venues |
+| Brown County Events | ICS | ~62 | browncounty.com CVB (MEC v7.32.0) — aggregates Nashville/Brown County venues; upstream outage 2026-10-03, recovered by 2026-12-12 (607 occurrence-expanded events in DB) |
 | B-Square Bulletin (4 feeds) | Google Calendar | ~9162 | Government, misc civic, Critical Mass, BPTC meetings (mostly historical, future-filtered) |
 | IU beINvolved Student Orgs | ICS | ~16900 | CampusLabs — all student org events campus-wide |
 | Limestone Post | CitySpark scraper | ~488 | Community aggregator; 29% overlap with existing, 344 unique events (sports, trivia, gallery, faith) |
