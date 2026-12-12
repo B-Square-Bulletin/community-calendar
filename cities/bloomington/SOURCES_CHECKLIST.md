@@ -153,7 +153,7 @@ These curate or aggregate events from multiple venues:
 | BloomingtonOnline: Shopping | Google Calendar | ~18 | Markets, deals |
 | Let's Go! Bloomington | Google Calendar | — | Indie venues, shows, art openings |
 | BloomingtonArts.Today | Scraper | ~115 | Hand-curated arts calendar; 88% overlap with authoritative feeds |
-| Brown County Events | ICS | ~94 | browncounty.com CVB — aggregates Nashville/Brown County venues |
+| Brown County Events | ICS | ~62 | browncounty.com CVB (MEC v7.32.0) — aggregates Nashville/Brown County venues; upstream outage 2026-10-03, recovered by 2026-12-12 (607 occurrence-expanded events in DB) |
 | B-Square Bulletin (4 feeds) | Google Calendar | ~9162 | Government, misc civic, Critical Mass, BPTC meetings (mostly historical, future-filtered) |
 | IU beINvolved Student Orgs | ICS | ~16900 | CampusLabs — all student org events campus-wide |
 | Limestone Post | CitySpark scraper | ~488 | Community aggregator; 29% overlap with existing, 344 unique events (sports, trivia, gallery, faith) |
@@ -432,6 +432,11 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-12-12: Brown County Events MEC feed recovered (issue #184)
+- The MEC iCal export (`https://browncounty.com/events/?mec-ical-feed=1`) returned page HTML / 504 from 2026-10-03 — an upstream outage, not a moved URL: the plugin hooks the export globally on `init`, so `/events/` vs `/calendar/` does not matter (the October `/calendar/` repoint, PR #213, was closed for that reason). The 2026-10-09 build artifact was 16 bytes (`error code: 504`), classified `not_ics`; ~106 events dropped.
+- Verified 2026-12-12: live probe with the project User-Agent → 200 `text/calendar`, 89,696 bytes, 62 VEVENTs (35 RRULE), MEC v7.32.0. The production build the same day downloaded the same ICS (archive `20ab215f`), its feed-health report shows no `broken_feed` for the source, and the DB holds 607 occurrence-expanded events for the registered row (`feeds` id 42, `ics_url`, `active`; 598 upcoming, `max(updated_at)` = that build). No code, feed-row, or database change was needed — the upstream site healed itself between 2026-10-10 and 2026-12-12.
+- Note: a DB row count alone does not prove health — the stale sweep only deletes sources that ran in a build (`supabase/functions/load-events/scope.ts`), so a failed source keeps its rows. Judge this source by the live/build checks above and the daily feed-health report.
 
 ### 2026-12-11: Gallery at the Vault (Eventbrite) source dropped — wrong city, and the Bloomington gallery has closed
 - The registered organizer `https://www.eventbrite.com/o/31640015525` (`eventbrite_gallery_vault.ics`, registered 2026-10-10 in the Eventbrite batch, #205) is not Bloomington's gallery: the organizer page links `galleryvault.org`, which is Gallery at the VAULT at 68 Main Street, Springfield, **Vermont** — a Vermont State Craft Center (verified 2026-12-11). Its events were wrong-city noise, not Bloomington coverage.
