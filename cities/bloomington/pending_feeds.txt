@@ -41,3 +41,9 @@
 # Off Night Productions
 # cmd: python scrapers/offnight.py --output cities/bloomington/off_night_productions.ics
 cities/bloomington/off_night_productions.ics
+
+# Edgewood Athletics
+https://www.rbbschools.net/fs/calendar-manager/events.ics?calendar_ids%5B%5D=8
+
+# Edgewood Junior High Athletics
+https://www.rbbschools.net/fs/calendar-manager/events.ics?calendar_ids%5B%5D=12

@@ -302,7 +302,7 @@ Refresh pass, 8 lenses (see Discovery Run Log). All feeds below fetched and veri
 | Eastern Greene Thunderbirds | `/in/bloomfield/eastern-greene-thunderbirds/` |
 | Lighthouse Christian Academy Lions | `/in/bloomington/lighthouse-christian-academy-lions/` |
 
-Edgewood alone shows 84 aggregator-only events today. Also: third-party IU football ICS at `https://ics.calendarlabs.com/2134/a7e56915/Indiana_Hoosiers_Football_Schedule.ics` (valid VCALENDAR; unofficial source — caveat emptor).
+Edgewood's 84 aggregator-only events (July 2026 count) were a symptom of the MaxPreps one-week slice — the district Finalsite athletics calendars (ids 8/12) were skipped on the assumption MaxPreps covers athletics. Both were registered 2026-12-12 (#368; see run log). Also: third-party IU football ICS at `https://ics.calendarlabs.com/2134/a7e56915/Indiana_Hoosiers_Football_Schedule.ics` (valid VCALENDAR; unofficial source — caveat emptor).
 
 ## Discovered 2026-07-17 — Needs Scraper
 
@@ -324,7 +324,7 @@ Edgewood alone shows 84 aggregator-only events today. Also: third-party IU footb
 | Bloomington Brewing Co. | `bloomington_brewing.py` (new) | 0 seasonal | Per-event Squarespace ICS from sitemap (correct domain: bloomingtonbrew.com); populates at next festival |
 | Gaden KhachoeShing Monastery | `eventbrite.py` | 0 blocked | Organizer page CAPTCHA-gated locally; wire-and-wait for CI |
 | Exodus Refugee Immigration | `eventbrite.py` | 0 expected | Wire-and-wait per plan; re-probe near World Refugee Day |
-| Edgewood School District / High School / Junior High | Finalsite direct ICS (calendar_ids 7 / 3 / 11) | 102 / 103 / 499 | The Asheville Finalsite URL pattern works on rbbschools.net; athletics IDs 8/12 skipped (MaxPreps covers) |
+| Edgewood School District / High School / Junior High | Finalsite direct ICS (calendar_ids 7 / 3 / 11) | 102 / 103 / 499 | The Asheville Finalsite URL pattern works on rbbschools.net; athletics IDs 8/12 registered 2026-12-12 (#368) — MaxPreps never covered beyond the current week |
 | Monroe County Democratic Party | Google Calendar ICS (adopted from B-Square's feeds table) | 204 | The only feed in their table we lacked (Chronically Dave is their curator's my-picks feed — fork-local; Ellettsville Town Gov we already had) |
 
 **Resolved without code:** Waldron Arts Center — `spektrix.py`'s Constellation output is 100% Waldron (65/65 events; `window.eventsListing` is the same Spektrix data re-rendered). Nothing to build.
@@ -337,7 +337,7 @@ Edgewood alone shows 84 aggregator-only events today. Also: third-party IU footb
 | Indivisible South Central Indiana | `mobilize.py` slug `indivisiblesouthcentralindiana` | Confirmed Bloomington + Ellettsville events; distinct from implemented Indivisible Central Indiana |
 | Orbit Room | Dice widget (partner `WMJ4RCOX`) → Bandsintown `bandsintown.com/v/10090230-the-orbit-room` | 14 aggregator-only events; WFHB also covers it |
 | Waldron Arts Center | Constellation's `window.eventsListing` JSON on seeconstellation.org | Verify whether existing `constellation.py` (Spektrix) already captures Waldron events before writing anything |
-| Edgewood HS non-athletic events | Finalsite CMS at rbbschools.net | ICS behind UI interaction; athletics covered via MaxPreps above |
+| Edgewood HS non-athletic events | Finalsite CMS at rbbschools.net | ICS behind UI interaction; athletics covered via Finalsite ids 8/12 (registered 2026-12-12, #368) — the MaxPreps Edgewood row (feeds id 107) is retired with `remove_feed(107)` once a build proves the Finalsite feed landing |
 | Tibetan Mongolian Buddhist Cultural Center | `tmbcc.py` (static HTML) | Implemented — parsed from `/events` cards + `/news` titles after the 2026 site rebuild |
 | Brown County government | CivicEngage: POST `chkCalendarID=14` to `/iCalendar.aspx` | Button exists; needs form-style request |
 | Owen County Public Library (Spencer) | JSON API `https://owenlib.org/api/events` (87 events) | Payload CMS JSON — trivial adapter, not ICS |
@@ -432,6 +432,12 @@ Annual events with reliable dates but no feeds — a once-a-season curator sweep
 ---
 
 ## Discovery Run Log
+
+### 2026-12-12: Edgewood athletics registered from Finalsite ICS ids 8/12 (issue #368)
+- Root cause (#366): Edgewood athletics were missing (2 future DB rows) because the district Finalsite athletics calendars were skipped on 2026-07-17 assuming MaxPreps covers athletics, while the MaxPreps `/events/` page exposes only the current week. Limestone Post carried 86 Edgewood events the whole time.
+- Test pulls 2026-12-12 (`add_feed.py --test` ✅ both): id 8 `Edgewood Athletics` — 454 VEVENTs, 402 future, 107 within 90 days, range 2026-11-12→2027-12-11; id 12 `Edgewood Junior High Athletics` — 39 VEVENTs, 16 future (all within 90 days, to 2027-01-21). Id 8 carries future home games for all six former Limestone-only opponents (Culver Academies, Northview, Owen Valley, Indian Creek, Greencastle, Vincennes Lincoln). Registered via `add_feed.py` into `pending_feeds.txt`; the next build inserts the rows and `feeds.txt` regenerates from the DB (never hand-edit it).
+- Accepted caveats: id 8's file carries far-future events (to Dec 2027) that pass through per the id-7 precedent, and 5 `CANCELED -`-prefixed titles (swimming/wrestling) — the pipeline has no CANCELED filter, so those surface as titled; noted, not a reason to drop the feed.
+- Sequencing: the MaxPreps row (feeds id 107, `maxpreps_edgewood.ics`) is removed with `remove_feed(107)` only after a build proves the Finalsite feed landing in the live DB (dozens+ `Edgewood Athletics` rows in the coming 90 days, was 2) — replacing, not running alongside (North's DB shows MaxPreps+Eventlink title-format duplicates persist through dedupe). Registering ids 8/12 clears only the Edgewood block (24 rows) of the #234 Limestone retirement gate; Toddler Sports (14), Curiosity Lab (3), Cosmic Songwriter (3) and Oliver igloo (3) still pause it.
 
 ### 2026-12-12: Hoosier Fly Fishers Tribe iCal feed self-healed (issue #187)
 - At triage (2026-10-11) the Tribe iCal export (`https://www.hoosierflyfishers.com/events/list/?ical=1`) returned HTTP 200 with a 0-byte `text/html` body, classified `not_ics` / `broken_feed` — a false positive: the club had no upcoming events posted (events page: "0 events found"; Tribe REST `total: 0`; latest past event Sep 15, 2026). The club meets the third Tuesday of each month and posts only 2–5 days ahead, so the export legitimately goes empty between postings (also 2026-11-18–27, count 0 in the feed-health history).
