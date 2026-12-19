@@ -1,0 +1,367 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:icalendar-ruby
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:EJHS Athletics
+BEGIN:VTIMEZONE
+TZID:America/New_York
+BEGIN:DAYLIGHT
+DTSTART:20270314T030000
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3
+TZNAME:EDT
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:20261101T010000
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11
+TZNAME:EST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:2094404f-cbe3-5615-b45d-1eec6fef02a8
+DTSTART;TZID=America/New_York:20261119T180000
+DTEND;TZID=America/New_York:20261119T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Boys Basketball @ OVMS (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:b95b91bf-7e39-5f6a-b6d1-49f0199e2ef2
+DTSTART;TZID=America/New_York:20261119T180000
+DTEND;TZID=America/New_York:20261119T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:8th Grade Boys Basketball vs  OVMS (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:88a9f8d9-6292-5c4b-a0f5-207068aa86d0
+DTSTART;TZID=America/New_York:20261123T180000
+DTEND;TZID=America/New_York:20261123T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:6th Grade Girls Basketball vs  Owen Valley (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:29c2aeed-3a1f-5d57-a531-2e529d35c441
+DTSTART;TZID=America/New_York:20261130T183000
+DTEND;TZID=America/New_York:20261130T203000
+DESCRIPTION:Location: EJHS Multi-Purpose Room
+LOCATION:
+SUMMARY:6th Grade Boys' Basketball Open Gym
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:7ec91ac7-9c1a-571e-8542-8b49967a7ba4
+DTSTART;TZID=America/New_York:20261201T180000
+DTEND;TZID=America/New_York:20261201T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:8th Grade Boys Basketball vs  Jackson Creek (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:f3970899-c6d6-525a-a93a-74cadaa0ad1a
+DTSTART;TZID=America/New_York:20261201T180000
+DTEND;TZID=America/New_York:20261201T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:6th Grade Girls' Basketball @ Indian Creek (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:09dfb104-bd54-5843-b1ff-990018acbfd3
+DTSTART;TZID=America/New_York:20261201T180000
+DTEND;TZID=America/New_York:20261201T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Boys Basketball @ Jackson Creek (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:15430a06-641a-50f9-b04f-25a7918b3429
+DTSTART;TZID=America/New_York:20261201T183000
+DTEND;TZID=America/New_York:20261201T203000
+DESCRIPTION:Location: EJHS Multi-Purpose Room
+LOCATION:
+SUMMARY:6th Grade Boys' Basketball Tryouts
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:3459e5a3-48e8-5672-a97e-1188a681bc83
+DTSTART;TZID=America/New_York:20261203T180000
+DTEND;TZID=America/New_York:20261203T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:7th Grade Boys Basketball vs Bedford (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:d6bcda18-f1e4-5fef-af8b-b42f34ba0229
+DTSTART;TZID=America/New_York:20261203T180000
+DTEND;TZID=America/New_York:20261203T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:6th Grade Girls' Basketball @ OVMS (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:6ad8d4c7-6ecc-5d78-b83e-a9fb8f31fb63
+DTSTART;TZID=America/New_York:20261203T190000
+DTEND;TZID=America/New_York:20261203T210000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:8th Grade Boys Basketball vs  Bedford (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:ec4cd88c-ff41-5a65-9b99-dbd26bc9003b
+DTSTART;TZID=America/New_York:20261205T100000
+DTEND;TZID=America/New_York:20261205T120000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th & 8th Grade Boys' Basketball @ Loogootee Round Robin (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:4fc87591-421b-511e-b211-2d96e5a37ce5
+DTSTART;TZID=America/New_York:20261207T180000
+DTEND;TZID=America/New_York:20261207T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:7th Grade Boys Basketball vs John Wooden MS (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:6b3d9e25-4619-59f8-92b4-5b20725585f3
+DTSTART;TZID=America/New_York:20261207T180000
+DTEND;TZID=America/New_York:20261207T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Boys' Basketball @ John Wooden MS (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:17d5729b-8522-5529-87f2-67861be0ed6d
+DTSTART;TZID=America/New_York:20261209T180000
+DTEND;TZID=America/New_York:20261209T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:6th Grade Girls' Basketball @ Brown County (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:a388384d-7cd4-5c82-bf97-d048b32f0f46
+DTSTART;TZID=America/New_York:20261210T180000
+DTEND;TZID=America/New_York:20261210T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Boys Basketball (B Team Only) @ Batchelor (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:91e0654a-e40b-5bde-9a24-454923d0b421
+DTSTART;TZID=America/New_York:20261210T180000
+DTEND;TZID=America/New_York:20261210T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Boys' Basketball (B Team Only) @ Batchelor (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:b67f5d47-438e-51cd-a983-6da6e9af2127
+DTSTART;TZID=America/New_York:20261214T180000
+DTEND;TZID=America/New_York:20261214T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:6th Grade Girls Basketball vs  Eastern (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:c3adbd8b-b052-52ff-9323-48e2e290d8ad
+DTSTART;TZID=America/New_York:20261214T180000
+DTEND;TZID=America/New_York:20261214T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Boys' Basketball @ Cloverdale (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:8b067d56-7f14-524f-9b04-e0c53af572d1
+DTSTART;TZID=America/New_York:20261214T190000
+DTEND;TZID=America/New_York:20261214T210000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Boys' Basketball @ Cloverdale (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:cc537f91-7da5-512d-a86f-3a18d162e073
+DTSTART;TZID=America/New_York:20261215T180000
+DTEND;TZID=America/New_York:20261215T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:6th Grade Girls Basketball vs  Indian Creek (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:01e98fa0-8017-5e78-8400-bd86ad36b07a
+DTSTART;TZID=America/New_York:20261216T180000
+DTEND;TZID=America/New_York:20261216T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:7th Grade Boys Basketball vs St. Charles (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:cbaa0a72-2b7b-5ac7-a0cb-a5a0aa86c505
+DTSTART;TZID=America/New_York:20261216T190000
+DTEND;TZID=America/New_York:20261216T210000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:8th Grade Boys Basketball vs St. Charles (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:6f527c05-dc4b-52d1-9328-fa18f7461653
+DTSTART;TZID=America/New_York:20270106T180000
+DTEND;TZID=America/New_York:20270106T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Girls' Basketball @ North Daviess (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:9a0ed2f0-9555-5576-8585-a3f6a785ef91
+DTSTART;TZID=America/New_York:20270106T190000
+DTEND;TZID=America/New_York:20270106T210000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Girls' Basketball @ North Daviess (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:e41057c8-a789-56ce-9cd7-e98a215eae70
+DTSTART;TZID=America/New_York:20270107T180000
+DTEND;TZID=America/New_York:20270107T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:7th Grade Boys Basketball vs North Clay (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:815879a1-bb74-50de-9e62-befd5dc551cc
+DTSTART;TZID=America/New_York:20270107T180000
+DTEND;TZID=America/New_York:20270107T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Boys' Basketball @ North Clay (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:26735621-4a04-5d09-95d8-4d5efb487958
+DTSTART;TZID=America/New_York:20270107T180000
+DTEND;TZID=America/New_York:20270107T200000
+DESCRIPTION:
+LOCATION:
+SUMMARY:6th Grade Boys' Basketball @ Indian Creek (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:7c399114-56c1-54f1-8d0d-6cd92c039eda
+DTSTART;TZID=America/New_York:20270109T090000
+DTEND;TZID=America/New_York:20270109T110000
+DESCRIPTION:
+LOCATION:
+SUMMARY:7th Grade Boys' Basketball @ Southport Shootout (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:a9ad878f-836a-51cd-9c21-a9504ef00310
+DTSTART;TZID=America/New_York:20270109T100000
+DTEND;TZID=America/New_York:20270109T120000
+DESCRIPTION:
+LOCATION:
+SUMMARY:6th Grade Girls' Basketball Patriot Invite @ OVMS (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:f9d08e2d-87ea-5e4a-9332-24f1fda5fd2c
+DTSTART;TZID=America/New_York:20270109T103000
+DTEND;TZID=America/New_York:20270109T123000
+DESCRIPTION:
+LOCATION:
+SUMMARY:8th Grade Boys' Basketball @ Southport Shootout (AWAY)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:1c634ea6-4f11-5890-a533-713aed4e0c74
+DTSTART;TZID=America/New_York:20270121T180000
+DTEND;TZID=America/New_York:20270121T200000
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:7th Grade Boys Basketball vs Brown County (HOME)
+END:VEVENT
+BEGIN:VEVENT
+X-SOURCE:Edgewood Junior High Athletics
+DTSTAMP:20261219T030421Z
+UID:593ecb69-920d-575c-b29b-e949549ec8f1
+DTSTART;TZID=America/New_York:20270121T191500
+DTEND;TZID=America/New_York:20270121T211500
+DESCRIPTION:Ticket Prices: $6Event Tickets: We accept both cash and cards. 
+ You can also purchase tickets online here: EJHS Tickets.
+LOCATION:
+SUMMARY:8th Grade Boys Basketball vs Brown County (HOME)
+END:VEVENT
+END:VCALENDAR
