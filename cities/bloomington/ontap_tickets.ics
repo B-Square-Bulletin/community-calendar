@@ -1,0 +1,517 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//On Tap Tickets//ontaptickets.com//
+X-WR-CALNAME:On Tap Tickets
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:80's Galentine's DJ Brunch
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T120000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T150000
+UID:c1362ca888bf065630da36e63990b42a@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/35ca5f57-a32e-4d02-81cd-c51e57d4a314.png/35ca5f57-a32
+ e-4d02-81cd-c51e57d4a314.png
+DESCRIPTION:Grab your girls\, pull out your old threads and join us for ou
+ r DJ Galentine's Brunch featuring DJ Nasty Boy Noel!
+GEO:41.418239;-87.3302233
+LOCATION:Off Square Brewing\, 11000 Delaware Parkway\, Crown Point\, 46307
+URL:https://event.ontaptickets.com/events/80s-galentines-dj-brunch
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Movie Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270208T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270208T200000
+UID:15c658294204cccbcd435e2d609b70ee@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/8711df79-28b9-46f9-a57a-bfdc2a3dd865.png/8711df79-28b
+ 9-46f9-a57a-bfdc2a3dd865.png
+DESCRIPTION:Every Monday during Fall &amp\; Winter we have themed cocktail
+  and movie selection for the week.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/movie-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speaker Series: The Nature of Oak Species with Andrew Hipp
+DTSTART;TZID=America/Indiana/Indianapolis:20270211T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270211T190000
+UID:f9693907c0aa6f466de1fedd2e0a054f@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/ac96f3a5-aba5-47be-b772-bcb80915efb4.png/ac96f3a5-aba
+ 5-47be-b772-bcb80915efb4.png
+DESCRIPTION:“The Nature of Oak Species” with Andrew Hipp\, PhDThursday
+ \, February 11\, 2027 6PM Gothic Chapel Andrew Hipp will focus on oak spec
+ ies\, hybridization\, and how we know that oaks form species at all. He wi
+ ll also discuss how gene exchange may help them respond to climate.Andrew 
+ Hipp PhD | Director of the Herbarium and Lead Scientist in Plant Systemati
+ cs (The Morton Arboretum) ISA Certified Arborist CEUs available. Tickets 
+ are $10. Speaker Series is held in our Gothic Chapel\, reached through our
+  34th Street Gothic Gate entrance at 3402 Blvd. Place\, Indpls\, 46074.
+GEO:39.8175064;-86.1649622
+LOCATION:Crown Hill Cemetery Gothic Chapel\, 3402 Boulevard Place\, Indian
+ apolis\, 46208
+URL:https://event.ontaptickets.com/events/speaker-series-the-nature-of-oak
+ -species-with-andrew-hipp
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Meet the Makers: Artist Series
+DTSTART;TZID=America/Indiana/Indianapolis:20270213T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270213T220000
+UID:2d6a6e397c141c4fd5879901bcf9f206@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/c26dccef-7a5f-4d2a-bf8a-b03cf6b25861.png/c26dccef-7a5
+ f-4d2a-bf8a-b03cf6b25861.png
+DESCRIPTION:Meet the Makers: Artist SeriesThrough the evening\, you will m
+ eet the Artists behind the labels of our coveted Artist Series. While we l
+ earn about the artist and their inspiration you will be tasting the spirit
+ s within the limited series.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/meet-the-makers-artist-series
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Live Music
+DTSTART;TZID=America/Indiana/Indianapolis:20270213T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270213T210000
+UID:26bcddef4c86ad9a8cde607390d4fb59@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/cfb63873-2af5-42d9-9949-a32517b09e04.png/cfb63873-2af
+ 5-42d9-9949-a32517b09e04.png
+DESCRIPTION:Live Music in the Bottle Shop every 2nd Saturday of the month.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/live-music
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Movie Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270215T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270215T200000
+UID:fc72444dc20d37697568b6273ae29715@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/8711df79-28b9-46f9-a57a-bfdc2a3dd865.png/8711df79-28b
+ 9-46f9-a57a-bfdc2a3dd865.png
+DESCRIPTION:Every Monday during Fall &amp\; Winter we have themed cocktail
+  and movie selection for the week.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/movie-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Flower Boys Workshop
+DTSTART;TZID=America/Indiana/Indianapolis:20270218T183000
+DTEND;TZID=America/Indiana/Indianapolis:20270218T200000
+UID:673a5bd449a8815cab5214233ad272f6@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/d1f2f59f-2301-4a15-98cd-85df576eade6.png/d1f2f59f-230
+ 1-4a15-98cd-85df576eade6.png
+DESCRIPTION:Every 3rd Thursday of the month Flower Boys hosts a floral wor
+ kshop in the barrel room.Tickets are $68.00 Click the link to RSVP &amp\; 
+ buy workshop tickets below.https://www.flowerboysindy.com/floralclasses
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/flower-boys-workshop
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Swan Lake by International Ballet Stars in Fort Wayne\, IN
+DTSTART;TZID=America/Indiana/Indianapolis:20270218T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270218T211000
+UID:9bb10b37a04d52ed4af26f0079dc9c0d@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/3421395/event_image/Evvnt_cover_Swan_Lake.jpg
+DESCRIPTION:Fort Wayne\, IN get ready - Swan Lake is coming to the Embassy
+  Theatre for one unforgettable night!\n\nExperience the world's most belov
+ ed ballet like never before. Following acclaimed\, sold-out runs across No
+ rth America\, International Ballet Stars returns with a breathtaking produ
+ ction set to Tchaikovsky's iconic score and performed by a world-class int
+ ernational cast representing four continents.\nFrom the moonlit lakeside w
+ here Princess Odette is held under a powerful spell\, to the dazzling roya
+ l ballroom where the seductive Odile delivers the legendary 32 fouettés -
+  every scene is filled with drama\, precision\, and unforgettable beauty.
+ \n\nThis large-scale\, immersive\, Broadway-caliber production brings toge
+ ther over 150 handcrafted costumes\, richly detailed sets\, and an excepti
+ onal company of dancers to create a spectacular live experience. Elegant\,
+  emotional\, and visually stunning\, Swan Lake is more than a ballet - it 
+ is a night at the theater you will remember long after the final curtain.
+ \n\nA timeless story of love\, betrayal\, and redemption\, captivating aud
+ iences of all generations.\n\nThe performance is presented in two acts and
+  runs 2 hours and 15 minutes\, including one 20-minute intermission.\nArti
+ stic Direction: Artem Yachmennikov - Former Principal Dancer\, San Francis
+ co Ballet & Dutch National Ballet.\n\nOne night only - secure your seats n
+ ow!\n\nFor more info on the cast\, synopsis and FAQ\, visit: international
+ balletstars.com\nTrailer: https://youtu.be/N-lvD5VmSeg\n\n🔔 Subscribe f
+ or updates on upcoming performances across North America!\n🌐 Website: h
+ ttps://internationalballetstars.com\n📘 Facebook: International Ballet S
+ tars\n📸 Instagram: @internationalballetstars\n\nOn Sale from  Friday\, 
+ August 7\, 2026! 
+GEO:41.0757369;-85.1397624
+LOCATION:Embassy Theatre\, 125 West Jefferson Boulevard\, Fort Wayne\, 468
+ 02
+URL:https://internationalballetstars.com/events/fort-wayne-in
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Frigid Digits Winter Beer Fest 2027
+DTSTART;TZID=America/Indiana/Indianapolis:20270220T130000
+DTEND;TZID=America/Indiana/Indianapolis:20270220T170000
+UID:94b4be07367908a729e13046aa0327c8@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/a1897576-40d6-4bbe-8457-8e782e4e4d11.png/a1897576-40d
+ 6-4bbe-8457-8e782e4e4d11.png
+DESCRIPTION:Centerpoint Brewing Company\, in partnership with Indiana On
+  Tap &amp\; OnTapTickets\, is excited to present the 10th Annual "Frigid D
+ igits" Winter Beer Fest on Saturday\, Feb. 20th\, 2027.The event will take
+  place from 1pm - 5pm and will again feature UNLIMITED SAMPLES from ~40+ I
+ ndiana craft breweries and distilleries! Like previous years\, this one-o
+ f-a-kind winter festival is boldly going where few Indiana events have gon
+ e before in February... outdoors! The event will be held near Centerpoint 
+ Brewing Company at 1328 Roosevelt Avenue in Indianapolis. Live DJ music 
+ will complement the event and local food trucks will again be onsite to gr
+ eet hungry attendees. All attendees will also be allowed convenient access
+  into Centerpoint's taproom for additional beers\, seating\, and yes--warm
+ er temperatures for those who need it. Tickets are now on sale with an op
+ portunity to save big by purchasing online\, in advance: Early Bird Ticke
+ ts (Available from through Jan. 18th)) GA - $47.50Advance Sale Tickets 
+ (Available from Jan. 19th - Start of Event) GA - $47.50Gate Sales (If Av
+ ailable) GA - $55*Designated Drivers may purchase tickets AT the gate the
+  day of the event (for $20).You must be 21 years or older to attend the ev
+ ent--this includes Designated Drivers. Attendees must show a valid I.D. at
+  the gate. All ticket sales are final. No exceptions. Parking is easy and 
+ plentiful with a large lot less than a block from the event site. What are
+  you waiting for? Purchase your tickets today!
+GEO:39.785036;-86.136166
+LOCATION:Frigid Digits Winter Beer Fest\, 1328 Roosevelt Avenue\, Indianap
+ olis\, 46202
+URL:https://event.ontaptickets.com/events/frigid-digits-winter-beer-fest-2
+ 027
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Movie Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270222T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270222T200000
+UID:3d07b7fb1f54f3e447ce85cdf62ec96d@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/8711df79-28b9-46f9-a57a-bfdc2a3dd865.png/8711df79-28b
+ 9-46f9-a57a-bfdc2a3dd865.png
+DESCRIPTION:Every Monday during Fall &amp\; Winter we have themed cocktail
+  and movie selection for the week.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/movie-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:An Evening with The Freetown Village Singers
+DTSTART;TZID=America/Indiana/Indianapolis:20270225T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270225T190000
+UID:87f6edb622ef07799081703b61d4ed78@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/9f188d71-4d2e-4ec0-be74-0d7c487cd61e.jpg/9f188d71-4d2
+ e-4ec0-be74-0d7c487cd61e.jpg
+DESCRIPTION:The Freetown Village Singers will bring history to life throug
+ h an engaging blend of storytelling and song\, preserving African American
+  traditions through traditional folk music and Negro spirituals. These spi
+ rituals have long offered strength—healing\, comfort\, inspiration\, and
+  hope—and their messages remain deeply relevant today. Through rich a ca
+ ppella harmonies and captivating narratives\, the Singers interpret the de
+ eper meanings behind songs once heard in churches\, fields\, and gathering
+  places more than a century ago. Come listen\, learn\, and be moved as the
+  Freetown Village Singers share this essential American music and reveal t
+ he often‑hidden messages woven into its lyrics—messages that continue 
+ to speak to us now. 
+GEO:39.8174897;-86.1649491
+LOCATION:Crown Hill Foundation\, 3402 Boulevard Place\, Indianapolis\, 462
+ 08
+URL:https://event.ontaptickets.com/events/an-evening-with-the-freetown-vil
+ lage-singers
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bingo Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270301T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270301T200000
+UID:8cfcefb61fcaee6e5e88f8384cc80563@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/22b287d6-7f6f-4176-87d7-7b6b328f42f3.png/22b287d6-7f6
+ f-4176-87d7-7b6b328f42f3.png
+DESCRIPTION:Bingo every Monday in the Spring and Summer with sponsored pri
+ zes from 8th Day Distillery and local Indiana businesses.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/bingo-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sip to Support
+DTSTART;TZID=America/Indiana/Indianapolis:20270304T160000
+DTEND;TZID=America/Indiana/Indianapolis:20270304T170000
+UID:4ec88631ef61fe38be8e2b10186acce2@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.mktg.evvnt.com/uploads/category
+ /stock_image/9/aafb8d0125.webp
+DESCRIPTION:Join us for our monthly Sip to Support! Every first Thursday o
+ f the month we partner with a non-profit/organization the we donate 20% of
+  our proceeds to.
+GEO:39.7846373;-86.1335855
+LOCATION:8th Day Distillery\, 1125 East Brookside Avenue\, Indianapolis\, 
+ 46202
+URL:https://event.ontaptickets.com/events/sip-to-support-247098
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:First Friday at the Bottle Shop!
+DTSTART;TZID=America/Indiana/Indianapolis:20270305T160000
+DTEND;TZID=America/Indiana/Indianapolis:20270305T230000
+UID:5b0ca93833390351929dc6ededd17cfc@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/9461d23f-24bd-4f83-8eae-43a9180c64ab.png/9461d23f-24b
+ d-4f83-8eae-43a9180c64ab.png
+DESCRIPTION:Join us every First Friday of the month to enjoy cocktails/moc
+ ktails as we support local artists in the bottle shop and throughout Facto
+ ry Arts District.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/first-friday-at-the-bottle-shop
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:2027 Whiskey Row 5K
+DTSTART;TZID=America/Indiana/Indianapolis:20270306T080000
+DTEND;TZID=America/Indiana/Indianapolis:20270306T110000
+UID:5b85cab6e36e6b5ba841ccd67e14f37d@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/3242168/event_image/WR5K-30.jpg
+DESCRIPTION:Let’s get down and derby! The Louisville Triple Crown of Run
+ ning® presented by the Courier Journal\, is back in 2027 with three unfor
+ gettable events. \n\nThe Triple Crown kicks off with Whiskey Row 5K on Mar
+ ch 6 and the Derby City 10K® on March 15\, both finishing outside the ico
+ nic Louisville Slugger Field. The grand finale? The University of Louisvil
+ le 10 Mile®  on April 3\, ending with an exclusive finish on the 50-yard 
+ line at L&N Federal Credit Union\, where you’ll celebrate your victory l
+ ike a true champion.\n\nTake on one event or the full trio of races to ear
+ n the exclusive Triple Crown of Running Finisher Medal. Don’t worry\, yo
+ u won’t get “colt” feet because you’ll have the Derby City faithfu
+ l to cheer you on at all three events. And when you come into each homestr
+ etch\, you’ll cross the finish line into post-race parties where you’l
+ l refuel with refreshments\, entertainment\, and more.
+GEO:38.2564367;-85.7445522
+LOCATION:Louisville\, KY\, 401 East Main Street\, Louisville\, 40202
+URL:https://venturesendurance.enmotive.com/events/register/2027-whiskey-ro
+ w-5k
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bingo Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270308T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270308T200000
+UID:e0bc73b81c9ea0fdd25957391db0541b@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/22b287d6-7f6f-4176-87d7-7b6b328f42f3.png/22b287d6-7f6
+ f-4176-87d7-7b6b328f42f3.png
+DESCRIPTION:Bingo every Monday in the Spring and Summer with sponsored pri
+ zes from 8th Day Distillery and local Indiana businesses.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/bingo-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Speaker Series: The Quaker Way of Death (Tom Hamm)
+DTSTART;TZID=America/Indiana/Indianapolis:20270311T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270311T190000
+UID:abe1a29d5e2c00f81dc1e1965a53f9a8@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/34d428e4-4d4f-4bc8-9148-45d10fe53a3d.jpg/34d428e4-4d4
+ f-4bc8-9148-45d10fe53a3d.jpg
+DESCRIPTION:Speaker: Tom Hamm Quakers have always been a small and distinc
+ tive group\, but they were among Indiana's first settlers and have had a s
+ ignificant impact on the state's history. One of their distinctive practic
+ es\, at least before 1900\, was how they approached death. This talk will 
+ look at Quaker attitudes toward funerals\, graveyards\, obituaries\, and "
+ a good death" generally.Tickets are $10. Speaker Series is held in our Got
+ hic Chapel\, reached through our 34th Street Gothic Gate entrance at 3402 
+ Blvd. Place\, Indpls\, 46074.
+GEO:39.8175064;-86.1649622
+LOCATION:Crown Hill Cemetery Gothic Chapel\, 3402 Boulevard Place\, Indian
+ apolis\, 46208
+URL:https://event.ontaptickets.com/events/speaker-series-the-quaker-way-of
+ -death-tom-hamm
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:New Castle On Tap 2027
+DTSTART;TZID=America/Indiana/Indianapolis:20270313T130000
+DTEND;TZID=America/Indiana/Indianapolis:20270313T170000
+UID:e3f675ac2bd6392e5dcb2d020267824b@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/4a22cf88-52b6-478e-a641-454e09f36ae0.jpg/4a22cf88-52b
+ 6-478e-a641-454e09f36ae0.jpg
+DESCRIPTION:New Castle Main Street\, in partnership with Indiana On Tap &
+ amp\; OnTapTickets is excited to present the 6th Annual 'New Castle On Tap
+  - St. Paddy's Day Festival'!This event will be held on Saturday\, March 
+ 13th from 1pm - 5pm at the beautiful Arts Park Pavilion (at the Arts Asso
+ ciation of Henry County) in downtown New Castle\, Indiana. It will again b
+ e an outdoor event (underneath a massive\, covered roof) with heating tent
+ s onsite if needed.THIS IS AGAIN BEING PLANNED AS ONE OF THE BIGGEST AND M
+ OST ANTICIPATED EVENTS OF THE YEAR IN NEW CASTLE! SIMPLY PUT\, IT'S GOING 
+ TO BE A PARTY!This 21+ event will feature unlimited pours from ~20+ craft 
+ breweries\, wineries &amp\; distilleries from all over the state\, with an
+  estimated 100+ beers\, wines &amp\; spirits available to try! The event w
+ ill feature several area food partners with a wide variety of food options
+  available. (Your unlimited drink samples and entertainment are included w
+ ith your ticket. The only optional purchase is food). There will also be 
+ some incredible live music on the big stage to be announced soon!Never bee
+ n to a craft beer\, wine &amp\; spirits festival? Imagine hopping from boo
+ th to booth\, meeting breweries\, wineries and distilleries from all over 
+ the state\, trying their great beverages\, all while enjoying live music a
+ nd more with your friends! This is an experience you don't want to miss!Yo
+ u must be 21 years or older to attend the event--this includes Designated 
+ Drivers. Attendees must show a valid I.D. at the gate. ﻿All ticket sales
+  are final. This is a rain or shine event.Tickets are now on sale with an 
+ opportunity to buy online\, in advance\, to save!Early Bird Tickets (Avai
+ lable through February 12th) - $37.50Advance Sale Tickets (Available fro
+ m Feb. 143h - Event Start) - $42.50Gate Sales (If tickets are still avai
+ lable) - $50*Designated Driver tickets may be purchased at the gate\, the
+  day of the event\, for $20 each.
+GEO:39.9302369;-85.3672933
+LOCATION:Arts Park Pavilion\, 218 South 15th Street\, New Castle\, 47362
+URL:https://event.ontaptickets.com/events/new-castle-on-tap-2027
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Live Music
+DTSTART;TZID=America/Indiana/Indianapolis:20270313T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270313T210000
+UID:e7ecfa22f5010e0b17fb8eaeb61e28c3@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/cfb63873-2af5-42d9-9949-a32517b09e04.png/cfb63873-2af
+ 5-42d9-9949-a32517b09e04.png
+DESCRIPTION:Live Music in the Bottle Shop every 2nd Saturday of the month.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/live-music
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bingo Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270315T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270315T200000
+UID:01796e20c8cdb4d258af48e0aef2463f@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/22b287d6-7f6f-4176-87d7-7b6b328f42f3.png/22b287d6-7f6
+ f-4176-87d7-7b6b328f42f3.png
+DESCRIPTION:Bingo every Monday in the Spring and Summer with sponsored pri
+ zes from 8th Day Distillery and local Indiana businesses.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/bingo-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Flower Boys Workshop
+DTSTART;TZID=America/Indiana/Indianapolis:20270318T183000
+DTEND;TZID=America/Indiana/Indianapolis:20270318T200000
+UID:110a34ea642f31ab25274018bb3b6e20@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/d1f2f59f-2301-4a15-98cd-85df576eade6.png/d1f2f59f-230
+ 1-4a15-98cd-85df576eade6.png
+DESCRIPTION:Every 3rd Thursday of the month Flower Boys hosts a floral wor
+ kshop in the barrel room.Tickets are $68.00 Click the link to RSVP &amp\; 
+ buy workshop tickets below.https://www.flowerboysindy.com/floralclasses
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/flower-boys-workshop
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:2027 Derby City 10K®
+DTSTART;TZID=America/Indiana/Indianapolis:20270320T073000
+DTEND;TZID=America/Indiana/Indianapolis:20270320T110000
+UID:701f6058e3a6fdbb16cdbf7aff46d9ce@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/3256118/event_image/MCC_6261.jpg
+DESCRIPTION:Let’s get down and derby! The Louisville Triple Crown of Run
+ ning® presented by the Courier Journal\, is back in 2027 with three unfor
+ gettable events.\n\nThe Triple Crown kicks off with Whiskey Row 5K on Marc
+ h 6 and the Derby City 10K® on March 15\, both finishing outside the icon
+ ic Louisville Slugger Field. The grand finale? The University of Louisvill
+ e 10 Mile®  on April 3\, ending with an exclusive finish on the 50-yard l
+ ine at L&N Federal Credit Union\, where you’ll celebrate your victory li
+ ke a true champion.\n\nTake on one event or the full trio of races to earn
+  the exclusive Triple Crown of Running Finisher Medal. Don’t worry\, you
+  won’t get “colt” feet because you’ll have the Derby City faithful
+  to cheer you on at all three events. And when you come into each homestre
+ tch\, you’ll cross the finish line into post-race parties where you’ll
+  refuel with refreshments\, entertainment\, and more.
+GEO:38.25198;-85.7575
+LOCATION:401 E MAIN ST\, Louisville\, 40202
+URL:https://venturesendurance.enmotive.com/events/register/2027-derby-city
+ -10k
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Spring Menu Shakedown
+DTSTART;TZID=America/Indiana/Indianapolis:20270321T183000
+DTEND;TZID=America/Indiana/Indianapolis:20270321T210000
+UID:b429653c4dc5a1f696995e896535c001@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/5ec23618-ceb8-400a-bed2-e8d4269f9b0e.png/5ec23618-ceb
+ 8-400a-bed2-e8d4269f9b0e.png
+DESCRIPTION:It's that time of year again! We're creating our spring season
+ al menu. Come help us curate our most vibrant cocktails of the year.Sample
+  &amp\; savor an assortment of artisan concoctions from our team of barten
+ ders. Prepare for seasonal flavors during a high energy experience as we t
+ rust you to take notes and give feedback on what makes the menu.As we sip 
+ and compare notes Pieces of 8 will be serving guests three courses based a
+ round our bartenders' ingredients.Tickets on sales now.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/spring-menu-shakedown
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Bingo Monday
+DTSTART;TZID=America/Indiana/Indianapolis:20270322T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270322T200000
+UID:a40f883d46c42f679947630fce024b29@ontaptickets.com
+ATTACH;FMTTYPE=image/jpeg:https://cdn.prod.discovery.evvnt.com/uploads/eve
+ nt_image/event_image/22b287d6-7f6f-4176-87d7-7b6b328f42f3.png/22b287d6-7f6
+ f-4176-87d7-7b6b328f42f3.png
+DESCRIPTION:Bingo every Monday in the Spring and Summer with sponsored pri
+ zes from 8th Day Distillery and local Indiana businesses.
+GEO:39.7836018;-86.1339785
+LOCATION:1125 E Brookside Ave\, Indianapolis\, 46202
+URL:https://event.ontaptickets.com/events/bingo-monday
+X-SOURCE:On Tap Tickets
+X-SOURCE-URL:https://www.ontaptickets.com/event-calendar.html
+END:VEVENT
+END:VCALENDAR

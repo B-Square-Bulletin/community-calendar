@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hard Truth Distilling Co.//hardtruth.com//
+X-WR-CALNAME:Hard Truth Distilling Co.
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:New Year&#8217\;s Dinner
+DTSTART;TZID=America/Indiana/Indianapolis:20261231T170000
+DTEND;TZID=America/Indiana/Indianapolis:20261231T200000
+UID:tribe-9017@hardtruth.com
+DESCRIPTION:Celebrate the incoming New Year with a rich four-course meal\,
+  champagne\, and festive cheer. Enjoy a thoughtfully crafted dining experi
+ ence in an elegant setting as we raise a glass to cherished memories\, new
+  beginnings\, and the year ahead.*Ticket reservations are based on arrival
+  time.
+URL:https://hardtruth.com/event/new-years-dinner/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+END:VCALENDAR
