@@ -1,0 +1,53 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hard Truth Distilling Co.//hardtruth.com//
+X-WR-CALNAME:Hard Truth Distilling Co.
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:90&#8217\;s Game Night
+DTSTART;TZID=America/Indiana/Indianapolis:20270112T160000
+DTEND;TZID=America/Indiana/Indianapolis:20270112T180000
+UID:tribe-9037@hardtruth.com
+DESCRIPTION:The 90s called\, and they want their game night back! 📺Dust
+  off those Tamagotchis\, break out your best 90s duds\, and get ready for 
+ a totally sweet evening at Hard Truth’s Tours & Tastings Center!We’re 
+ throwing it back to the decade of iconic games\, neon everything\, and gru
+ nge music. Challenge your friends\, show off your knowledge of 90s trivia
+ \, and relive the fun of your favorite childhood games\, like Yahtzee\, So
+ rry\, Trivial Pursuit\, and more\, all while sipping on 90s-themed Hard Tr
+ uth cocktails.
+URL:https://hardtruth.com/event/90s-game-night/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:80&#8217\;s Prom
+DTSTART;TZID=America/Indiana/Indianapolis:20270123T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270123T220000
+UID:tribe-9028@hardtruth.com
+DESCRIPTION:Step back in time for the ultimate throwback party!Join us for
+  80’s Prom – night of neon lights\, big hair\, and unforgettable vibes
+ . Dress to impress in your best 80’s attire and dance the night away to 
+ all your favorite hits from the decade that defined pop culture.Enjoy clas
+ sic appetizers and sip on retro punch bowl cocktails that will take you st
+ raight back to the glory days.Whether you’re reliving your prom or exper
+ iencing it for the first time\, this is your chance to party like its 1985
+ !
+URL:https://hardtruth.com/event/80s-prom/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cask &#038\; Still
+DTSTART;TZID=America/Indiana/Indianapolis:20270129T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270129T203000
+UID:tribe-9044@hardtruth.com
+DESCRIPTION:Be among the first to experience ourFour Grain Bourbon Bottled
+ -in-BondandWheated Bourbon Bottled-in-Bond Single Barrelbefore the officia
+ l release on March 6th.At the Cask & Still Social\, immerse yourself in th
+ e world of exceptional whiskey\, delectable food\, and engaging conversati
+ on with whiskey experts for $60. Enjoy a laid-back\, welcoming atmosphere 
+ as you connect with fellow enthusiasts and savor the rich flavors of Sweet
+  Mash Whiskeys with signature cocktails and a curated selection of sampl
+URL:https://hardtruth.com/event/cask-and-still/
+X-SOURCE:Hard Truth Distilling Co.
+END:VEVENT
+END:VCALENDAR

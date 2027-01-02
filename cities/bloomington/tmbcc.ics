@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tibetan Mongolian Buddhist Cultural Center//tmbcc.org//
+X-WR-CALNAME:Tibetan Mongolian Buddhist Cultural Center
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Losar 2027\, year of the Fire Sheep
+DTSTART;TZID=America/Indiana/Indianapolis:20270207T090000
+DTEND;TZID=America/Indiana/Indianapolis:20270207T110000
+UID:872cc9d91d9662f7c48ea5e3de22b821@tmbcc.org
+DESCRIPTION:Tibetan New Year: mandala offering for His Holiness\, smoke pu
+ ja before the Cultural Building\, then tea and khapse.
+LOCATION:Tibetan Mongolian Buddhist Cultural Center\, 3655 Snoddy Rd\, Blo
+ omington\, IN 47401
+URL:https://tmbcc.org/events#losar
+X-SOURCE:Tibetan Mongolian Buddhist Cultural Center
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Tibetan Uprising Day
+DTSTART;TZID=America/Indiana/Indianapolis:20270310T090000
+DTEND;TZID=America/Indiana/Indianapolis:20270310T110000
+UID:919c03119239116b0d160accc08d0039@tmbcc.org
+DESCRIPTION:Prayers and a walk to the Jangchub Chorten in memory of all wh
+ o lost their lives.
+LOCATION:Tibetan Mongolian Buddhist Cultural Center\, 3655 Snoddy Rd\, Blo
+ omington\, IN 47401
+URL:https://tmbcc.org/events#march10
+X-SOURCE:Tibetan Mongolian Buddhist Cultural Center
+END:VEVENT
+END:VCALENDAR

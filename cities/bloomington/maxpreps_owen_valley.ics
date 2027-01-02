@@ -1,0 +1,53 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Owen Valley Athletics//maxpreps.com//
+X-WR-CALNAME:Owen Valley Athletics
+X-WR-TIMEZONE:America/Indiana/Indianapolis
+BEGIN:VEVENT
+SUMMARY:Seymour Girls Varsity Basketball vs. Owen Valley
+DTSTART;TZID=America/Indiana/Indianapolis:20270101T150000
+DTEND;TZID=America/Indiana/Indianapolis:20270101T161500
+UID:c5ed279c090bcd4d0872841e2c6bd5ee@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nNo result has been reported for the 
+ Seymour varsity basketball neutral tournament game vs. Owen Valley (Spence
+ r\, IN).
+URL:https://www.maxpreps.com/in/basketball/girls/game/owen-valley-spencer-
+ vs-seymour/1-1-2027/?c=0272dc97-f8f7-4a42-874a-6c5e9767dd7d
+X-SOURCE:Owen Valley Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Martinsville Girls Varsity Basketball @ Owen Valley
+DTSTART;TZID=America/Indiana/Indianapolis:20270101T190000
+DTEND;TZID=America/Indiana/Indianapolis:20270101T201500
+UID:b717ffb499d0f38b4b8d26a1936413ad@maxpreps.com
+DESCRIPTION:Girls Varsity Basketball\nOn 1/1\, the Martinsville varsity ba
+ sketball team lost their away tournament game against Owen Valley (Spencer
+ \, IN) by a score of 67-38.
+URL:https://www.maxpreps.com/in/basketball/girls/game/martinsville-vs-owen
+ -valley-spencer/1-1-2027/?c=80bf02b1-ee8f-416d-8f1c-254c5a394e17
+X-SOURCE:Owen Valley Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Owen Valley Boys JV Basketball @ Riverton Parke
+DTSTART;TZID=America/Indiana/Indianapolis:20270102T163000
+DTEND;TZID=America/Indiana/Indianapolis:20270102T174500
+UID:abc0d44df74ff3322660327c3729e875@maxpreps.com
+DESCRIPTION:Boys JV Basketball\nThe Owen Valley JV basketball team has an 
+ away non-conference game @  Riverton Parke (Montezuma\, IN) today @ 4:30p.
+URL:https://www.maxpreps.com/in/basketball/game/owen-valley-spencer-vs-riv
+ erton-parke-montezuma/jv/1-2-2027/?c=f90b6b11-c6b0-402b-8774-c87bbce3573b
+X-SOURCE:Owen Valley Athletics
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Owen Valley Boys Varsity Basketball @ Riverton Parke
+DTSTART;TZID=America/Indiana/Indianapolis:20270102T180000
+DTEND;TZID=America/Indiana/Indianapolis:20270102T191500
+UID:59781fbae2dffa095ebf7d0531afc257@maxpreps.com
+DESCRIPTION:Boys Varsity Basketball\nThe Owen Valley varsity basketball te
+ am has an away non-conference game @  Riverton Parke (Montezuma\, IN) toda
+ y @ 6p.
+URL:https://www.maxpreps.com/in/basketball/game/owen-valley-spencer-vs-riv
+ erton-parke-montezuma/1-2-2027/?c=82618ca8-bf2f-4c0b-9016-177504ef80c3
+X-SOURCE:Owen Valley Athletics
+END:VEVENT
+END:VCALENDAR
